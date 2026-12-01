@@ -2,6 +2,22 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.7.1
+
+The v2 hubs are moving to sending every enum by name, like v2 REST; production still sends numbers. The real-time clients now read both, in any letter case, so this release works before and after the server change.
+
+### Fixed
+
+- Enum fields of the hub payloads — MT4: `TradeUpdatePayload.Kind` and `Cmd`, `UserUpdatePayload.Kind`, `SymbolUpdatePayload.Kind` and `TradeMode`, `MarginCallPayload.ControllingType` and `LevelType`; MT5: the five `Kind` fields — accept the number or the name. A value the SDK does not know no longer ends the stream: a number is kept as received, a name it cannot map reads as `-1`.
+
+### Added
+
+- Enums `TradeCommand`, `TradeMode`, `MarginControllingType`, `MarginLevelType`, and typed accessors `TradeUpdatePayload.Command`, `SymbolUpdatePayload.Mode`, `MarginCallPayload.Controlling`, `MarginCallPayload.MarginLevel`.
+
+### Compatibility
+
+The `int` fields `Cmd`, `TradeMode`, `ControllingType` and `LevelType` keep their type and still hold the number (a name is read as its number), so 0.7.0 code compiles and behaves the same; the accessors above are the additive typed view. The `Kind` enums keep their members.
+
 ## 0.7.0
 
 The real-time clients (`client.Realtime.MT4(...)` / `client.Realtime.MT5(...)` and the standalone hub clients) now survive a lost connection, and the MT5 hub client covers every feed the server serves. Additive: nothing that worked in 0.6.1 changed its behavior except the reconnect schedule described below.

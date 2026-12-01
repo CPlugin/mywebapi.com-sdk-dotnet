@@ -287,6 +287,8 @@ await hub.SubscribeToTicksBatchAsync("EURUSD", intervalMs: 200, maxBatchSize: 20
 
 A batched subscription receives no per-tick `OnTick` events; a batch is sent when its oldest tick has waited `intervalMs` milliseconds or as soon as `maxBatchSize` ticks are buffered.
 
+Enum values of the hub payloads (`kind`, `cmd`, `tradeMode`, ...) arrive by name; numbers from older servers are accepted too, and an unknown value never ends a stream.
+
 ### Reconnect, resubscribe and gaps
 
 A lost connection is restored by itself — on by default, no code needed. The client waits 0 s, 2 s, 10 s and 30 s before the first four attempts, then retries every 30 s until you call `StopAsync`; every attempt fetches a fresh access token from the client's token provider. While it works:

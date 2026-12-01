@@ -45,23 +45,23 @@ public sealed record MT5TicksBatchPayload(string Symbol, IReadOnlyList<MT5TickPa
 // *   accept their names). A field the trade server did not report is null.
 
 /// <summary>What happened to an account record.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(TolerantEnumConverter<MT5UserUpdateKind>))]
 public enum MT5UserUpdateKind { Added, Updated, Deleted, Archived, Restored }
 
 /// <summary>What happened to a deal record.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(TolerantEnumConverter<MT5DealUpdateKind>))]
 public enum MT5DealUpdateKind { Added, Updated, Deleted }
 
 /// <summary>What happened to an order record.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(TolerantEnumConverter<MT5OrderUpdateKind>))]
 public enum MT5OrderUpdateKind { Added, Updated, Deleted }
 
 /// <summary>What happened to a position record.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(TolerantEnumConverter<MT5PositionUpdateKind>))]
 public enum MT5PositionUpdateKind { Added, Updated, Deleted }
 
 /// <summary>What happened to a symbol configuration.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter))]
+[JsonConverter(typeof(TolerantEnumConverter<MT5SymbolUpdateKind>))]
 public enum MT5SymbolUpdateKind { Added, Updated, Deleted }
 
 /// <summary>Pushed by <c>OnDealClean</c>, <c>OnOrderClean</c> and <c>OnPositionClean</c>: every cached
