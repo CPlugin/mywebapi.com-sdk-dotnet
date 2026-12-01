@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.7.0</Version>
+    <Version>0.7.1</Version>
     <Authors>CPlugin</Authors>
     <Company>CPlugin</Company>
     <!-- * Project URL is the product site; the source repository is RepositoryUrl (shown on nuget.org as "Source repository"). -->
@@ -9,7 +9,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- * Platform names only as nominative compatibility wording (owner decision 03.10.2026); package IDs stay neutral. -->
-    <PackageReleaseNotes>0.7.0: real-time clients reconnect by themselves (0 s, 2 s, 10 s, 30 s, then every 30 s until stopped) with a fresh access token each time, repeat every active subscription after a reconnect, and keep server streams going across it; new Reconnecting, Reconnected, Closed and SubscriptionReplayFailed events. Events that happened while the connection was down are not replayed by the server: reconcile with the REST reads when Reconnected fires. The MT5 hub client now covers the user, deal, order, position and symbol feeds and the all-symbol tick subscription, with typed payloads. Full notes: https://github.com/CPlugin/mywebapi.com-sdk-dotnet/blob/v0.7.0/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>0.7.1: the real-time clients accept every enum of the v2 hub payloads by name (any case) as well as by number, so they work before and after the server starts sending names. An unknown value no longer ends a stream. Typed accessors added for the numeric fields. Full notes: https://github.com/CPlugin/mywebapi.com-sdk-dotnet/blob/v0.7.1/CHANGELOG.md</PackageReleaseNotes>
     <PackageTags>mt4;mt5;metatrader;metatrader4;metatrader5;mt4-api;mt5-api;broker;forex;trading;trading-platform;rest-api;websocket;signalr;real-time;sdk;openapi;cplugin;mywebapi;webapi</PackageTags>
     <!-- * SourceLink (built into the .NET 8+ SDK) + debug symbols for nuget.org. -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
