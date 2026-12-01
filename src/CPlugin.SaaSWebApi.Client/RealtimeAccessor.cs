@@ -25,19 +25,24 @@ public sealed class RealtimeAccessor
 
     /// <summary>Create an <see cref="MT4V2SignalRClient"/> for <paramref name="tradePlatform"/>.
     /// Call <see cref="MT4V2SignalRClient.StartAsync"/> to open the connection; attach
-    /// callback handlers before starting to catch the initial server pushes.</summary>
-    public MT4V2SignalRClient MT4(Guid tradePlatform, Action<IHubConnectionBuilder>? configureConnection = null)
+    /// callback handlers before starting to catch the initial server pushes.
+    /// A lost connection is restored by itself; pass <c>automaticReconnect: false</c> to opt out.</summary>
+    public MT4V2SignalRClient MT4(
+        Guid tradePlatform, Action<IHubConnectionBuilder>? configureConnection = null, bool automaticReconnect = true)
     {
         if (tradePlatform == Guid.Empty)
             throw new ArgumentException("tradePlatform must be a non-empty GUID.", nameof(tradePlatform));
-        return new MT4V2SignalRClient(TokenFactory(), _client.ApiBaseUrl, tradePlatform, configureConnection);
+        return new MT4V2SignalRClient(TokenFactory(), _client.ApiBaseUrl, tradePlatform, configureConnection,
+            automaticReconnect: automaticReconnect);
     }
 
     /// <summary>Create an <see cref="MT5V2SignalRClient"/> for <paramref name="tradePlatform"/>.</summary>
-    public MT5V2SignalRClient MT5(Guid tradePlatform, Action<IHubConnectionBuilder>? configureConnection = null)
+    public MT5V2SignalRClient MT5(
+        Guid tradePlatform, Action<IHubConnectionBuilder>? configureConnection = null, bool automaticReconnect = true)
     {
         if (tradePlatform == Guid.Empty)
             throw new ArgumentException("tradePlatform must be a non-empty GUID.", nameof(tradePlatform));
-        return new MT5V2SignalRClient(TokenFactory(), _client.ApiBaseUrl, tradePlatform, configureConnection);
+        return new MT5V2SignalRClient(TokenFactory(), _client.ApiBaseUrl, tradePlatform, configureConnection,
+            automaticReconnect: automaticReconnect);
     }
 }
