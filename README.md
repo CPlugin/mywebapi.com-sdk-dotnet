@@ -4,7 +4,7 @@
 
 Two NuGet packages, one version and release cycle (root namespaces in code are `CPlugin.SaaSWebApi.*`):
 
-- **`MyWebApi.Sdk`** — the full SDK: `CPluginWebApiClient` with a generated method for **every** v2 endpoint across both supported platform families, OAuth2 client_credentials with transparent refresh, safe-method-only 401 replay, typed `ApiError`, cursor pagination, SignalR real-time clients with auto-reconnect, optional DI integration.
+- **`MyWebApi.Sdk`** — the full SDK: `CPluginWebApiClient` with a generated method for **every** v2 endpoint across both supported platform families, OAuth2 client_credentials with transparent refresh, safe-method-only 401 replay, typed `ApiError`, cursor pagination, SignalR real-time clients with automatic reconnect, resubscribe and stream continuation (MT5: users, deals, orders, positions, symbols), optional DI integration.
 - **`MyWebApi.Sdk.Models`** — generated POCO DTOs + v2 response envelopes only. Zero dependencies beyond `System.Text.Json`. Use this when you build your own HTTP layer.
 
 The WebAPI works with MetaTrader 4 and MetaTrader 5 servers, so a .NET service — on Linux as well as Windows — gets REST and WebSocket (SignalR) access to a broker's trade server without installing native Windows platform libraries.
@@ -259,7 +259,7 @@ SignalR hub method calls addressed to a platform, and the v2 hub connection itse
 
 ## Real-time / SignalR
 
-Both v2 hubs are first-class (`Microsoft.AspNetCore.SignalR.Client`, auto-reconnect). The `Realtime` accessor shares the REST client's cached token — no second OAuth round-trip:
+Both v2 hubs are first-class (`Microsoft.AspNetCore.SignalR.Client`). The `Realtime` accessor shares the REST client's cached token — no second OAuth round-trip:
 
 ```csharp
 await using var hub = client.Realtime.MT4(tradePlatform); // or client.Realtime.MT5(...)
@@ -275,7 +275,7 @@ await foreach (var tick in hub.StreamTicksAsync("EURUSD", ct))
     Console.WriteLine($"{tick.Symbol} {tick.Bid}/{tick.Ask}");
 ```
 
-The `client.Realtime.MT4(...)` hub streams ticks, trades, margin-call events, user updates, and symbol config changes; the `client.Realtime.MT5(...)` hub streams ticks and margin-call updates (trades and user/symbol updates are deferred server-side).
+The `client.Realtime.MT4(...)` hub streams ticks, trades, margin-call events, user updates, and symbol config changes. The `client.Realtime.MT5(...)` hub delivers ticks (per symbol, all symbols, batched), margin calls, and the account, deal, order, position and symbol feeds (see below).
 
 Both hubs also deliver ticks in batches — one event per batch instead of one per tick:
 
@@ -286,6 +286,56 @@ await hub.SubscribeToTicksBatchAsync("EURUSD", intervalMs: 200, maxBatchSize: 20
 ```
 
 A batched subscription receives no per-tick `OnTick` events; a batch is sent when its oldest tick has waited `intervalMs` milliseconds or as soon as `maxBatchSize` ticks are buffered.
+
+### Reconnect, resubscribe and gaps
+
+A lost connection is restored by itself — on by default, no code needed. The client waits 0 s, 2 s, 10 s and 30 s before the first four attempts, then retries every 30 s until you call `StopAsync`; every attempt fetches a fresh access token from the client's token provider. While it works:
+
+- **Subscriptions survive.** The client remembers every active `SubscribeTo*` call with its arguments and repeats it on the new connection before `Reconnected` is raised. `UnsubscribeFrom*` removes the record. Handlers you attached stay attached.
+- **Streams survive.** A stream you consume with `await foreach` calls the stream method again on the new connection and keeps yielding into the same loop. It ends only when you cancel it, stop the client, or the server completes it.
+- **Events are available.** `Reconnecting`, `Reconnected` and `Closed` (final: after `StopAsync`, or after a lost connection when you opted out), plus `SubscriptionReplayFailed` when the server refuses to restore one subscription (the others are still restored).
+
+**Gaps are not replayed.** Whatever happened on the platform while the connection was down — ticks, trades, account changes — is NOT sent again by the server. When `Reconnected` fires, read the current state through the REST calls and carry on from the live feed:
+
+```csharp
+hub.Reconnected += async () =>
+{
+    var positions = await client.MT5(tradePlatform).PositionRequestByGroupAsync(@"real\*"); // reconcile with REST
+    Resync(positions.Items);
+};
+```
+
+To switch it off, pass `automaticReconnect: false` to `client.Realtime.MT4/MT5(...)` (or to the hub client constructor): a lost connection then ends the stream with an error and raises `Closed`. Calls you make directly on `hub.GetConnection()` are not remembered; use the client's own `SubscribeTo*` methods.
+
+### MT5 record feeds
+
+The MT5 hub client wraps the five record feeds, each with typed payloads (`kind` tells added, updated, deleted; users also archived and restored):
+
+```csharp
+await using var hub = client.Realtime.MT5(tradePlatform);
+
+hub.OnPosition(p => Console.WriteLine($"{p.Kind} position {p.Position} of {p.Login}: {p.Symbol} {p.Volume}"));
+hub.OnPositionSync(_ => Console.WriteLine("position snapshot complete"));
+hub.OnPositionClean(c => Console.WriteLine($"forget positions of {c.Login}"));
+hub.OnOrder(o => Console.WriteLine($"{o.Kind} order {o.Order} {o.Symbol}"));
+hub.OnDeal(d => Console.WriteLine($"{d.Kind} deal {d.Deal}"));
+hub.OnUser(u => Console.WriteLine($"{u.Kind} account {u.Login}"));
+hub.OnSymbol(s => Console.WriteLine($"{s.Kind} symbol {s.Symbol}"));
+
+await hub.StartAsync();
+await hub.SubscribeToPositionsAsync();   // also SubscribeToUsers/Deals/Orders/SymbolsAsync
+```
+
+| Subscribe / unsubscribe | Events |
+|---|---|
+| `SubscribeToUsersAsync` / `UnsubscribeFromUsersAsync` | `OnUser` |
+| `SubscribeToDealsAsync` / `UnsubscribeFromDealsAsync` | `OnDeal`, `OnDealClean` |
+| `SubscribeToOrdersAsync` / `UnsubscribeFromOrdersAsync` | `OnOrder`, `OnOrderClean`, `OnOrderSync` |
+| `SubscribeToPositionsAsync` / `UnsubscribeFromPositionsAsync` | `OnPosition`, `OnPositionClean`, `OnPositionSync` |
+| `SubscribeToSymbolsAsync` / `UnsubscribeFromSymbolsAsync` | `OnSymbol`, `OnSymbolSync` |
+| `SubscribeToAllTicksAsync` / `UnsubscribeFromAllTicksAsync` | `OnTick` for every symbol |
+
+`...Clean` means all cached records of that kind for one account were dropped; `...Sync` means the trade server finished pushing the full snapshot. User payloads carry no passwords, one-time-password secrets or MQID.
 
 ## Examples
 

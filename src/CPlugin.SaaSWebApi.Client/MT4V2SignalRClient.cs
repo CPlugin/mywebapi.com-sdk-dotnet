@@ -28,6 +28,12 @@ namespace CPlugin.SaaSWebApi.Client;
 ///   <item><description>Consume streams with <c>await foreach</c>.</description></item>
 ///   <item><description><see cref="StopAsync"/> / <see cref="DisposeAsync"/>.</description></item>
 /// </list>
+/// <para>Reconnect: a lost connection is restored by itself (waits of 0 s, 2 s, 10 s and 30 s, then
+/// every 30 s until <see cref="StopAsync"/>), each attempt with a fresh access token. Every active
+/// <c>SubscribeTo*</c> call is repeated before <see cref="Reconnected"/> is raised, and a server stream
+/// consumed with <c>await foreach</c> carries on over the new connection. Events that happened while
+/// the connection was down are not replayed by the server — reconcile with the REST reads when
+/// <see cref="Reconnected"/> fires. Pass <c>automaticReconnect: false</c> to opt out.</para>
 /// <para>For static-token mode the client owns nothing extra. For client_credentials,
 /// it owns the dedicated token-endpoint <see cref="HttpClient"/> (created on construction)
 /// and disposes it on <see cref="DisposeAsync"/>. When created through the Realtime
@@ -36,26 +42,57 @@ namespace CPlugin.SaaSWebApi.Client;
 public sealed class MT4V2SignalRClient : IAsyncDisposable
 {
     private readonly string _hubUrl;
-    private readonly Func<bool, CancellationToken, Task<string>> _accessTokenFactory;
     private readonly IDisposable[] _ownedDisposables;
-    private readonly Action<IHubConnectionBuilder>? _configure;
 
-    // * Handlers attached before StartAsync are queued here and drained onto the
-    //   HubConnection BEFORE the handshake (see DeferredRegistration).
-    private readonly object _gate = new();
-    private readonly List<DeferredRegistration> _pending = new();
-
-    // ! Serialises StartAsync: without it two concurrent starts would both build a
-    // ! HubConnection, and the loser's connection would leak (started, unreferenced).
-    private readonly SemaphoreSlim _startLock = new(1, 1);
-
-    private HubConnection? _connection;
+    // * Connection, handler queue, subscription record and stream continuation live in the session.
+    private readonly HubSession _session;
 
     /// <summary>The trade platform GUID bound to this client.</summary>
     public Guid TradePlatform { get; }
 
     /// <summary>Fully-qualified hub URL, including the <c>tradePlatform</c> query parameter.</summary>
     internal string HubUrl => _hubUrl;
+
+    /// <summary>Raised when the connection is lost and the client starts trying to restore it.
+    /// The argument is the error that dropped the connection, if any.</summary>
+    public event Func<Exception?, Task>? Reconnecting
+    {
+        add => _session.Reconnecting += value;
+        remove => _session.Reconnecting -= value;
+    }
+
+    /// <summary>Raised after the connection is restored and every active subscription has been
+    /// repeated. Events that happened while the connection was down are NOT replayed by the
+    /// server: use this notification to reconcile with the REST reads.</summary>
+    public event Func<Task>? Reconnected
+    {
+        add => _session.Reconnected += value;
+        remove => _session.Reconnected -= value;
+    }
+
+    /// <summary>Raised when the connection is closed for good: after <see cref="StopAsync"/>,
+    /// or after a lost connection when automatic reconnect is switched off.</summary>
+    public event Func<Exception?, Task>? Closed
+    {
+        add => _session.Closed += value;
+        remove => _session.Closed -= value;
+    }
+
+    /// <summary>Raised when the server refuses to restore one subscription after a reconnect
+    /// (for example a symbol that no longer exists). The other subscriptions are still restored.</summary>
+    public event Func<SubscriptionReplayFailure, Task>? SubscriptionReplayFailed
+    {
+        add => _session.SubscriptionReplayFailed += value;
+        remove => _session.SubscriptionReplayFailed -= value;
+    }
+
+    /// <summary>Waits between reconnect attempts; <c>null</c> means 0 s, 2 s, 10 s, 30 s and then
+    /// every 30 s. Settable so tests need not wait for the real delays.</summary>
+    internal IReadOnlyList<TimeSpan>? ReconnectSchedule
+    {
+        get => _session.ReconnectSchedule;
+        set => _session.ReconnectSchedule = value;
+    }
 
     /// <summary>Construct from <see cref="MT4V2ClientOptions"/>. Same discriminator as
     /// the REST client — set <see cref="MT4V2ClientOptions.Token"/> for static-token
@@ -65,23 +102,27 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     /// <see cref="IHubConnectionBuilder"/> before <c>Build()</c> — pass a logging
     /// configurator, custom protocol, etc.</param>
     /// <param name="hubUrlOverride">Override the default <c>{BaseUrl}/hubs/mt4/v2</c>.</param>
+    /// <param name="automaticReconnect">Restore a lost connection by itself (0 s, 2 s, 10 s, 30 s, then
+    /// every 30 s until stopped), repeat the active subscriptions and keep server streams going.
+    /// On by default; pass <c>false</c> to opt out.</param>
     public MT4V2SignalRClient(
         MT4V2ClientOptions opts,
         Action<IHubConnectionBuilder>? configureConnection = null,
-        string? hubUrlOverride = null)
+        string? hubUrlOverride = null,
+        bool automaticReconnect = true)
     {
         if (opts is null) throw new ArgumentNullException(nameof(opts));
         opts.Validate();
         TradePlatform = opts.TradePlatform;
-        _configure = configureConnection;
         _hubUrl = BuildHubUrl(hubUrlOverride ?? (opts.BaseUrl!.TrimEnd('/') + "/hubs/mt4/v2"), opts.TradePlatform);
 
+        Func<bool, CancellationToken, Task<string>> accessTokenFactory;
         if (opts.UsesStaticToken)
         {
             // ! Token is captured by value at construction. Refresh-on-401 is not
             // ! supported in static-token mode.
             var staticToken = opts.Token!;
-            _accessTokenFactory = (_, _) => Task.FromResult(staticToken);
+            accessTokenFactory = (_, _) => Task.FromResult(staticToken);
             _ownedDisposables = Array.Empty<IDisposable>();
         }
         else
@@ -95,9 +136,11 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
             var provider = new ClientAccessTokenProvider(
                 tokenCache, discovery, tokenHttp,
                 opts.ClientId!, opts.ClientSecret!, opts.Scopes);
-            _accessTokenFactory = provider.GetAccessTokenAsync;
+            accessTokenFactory = provider.GetAccessTokenAsync;
             _ownedDisposables = new IDisposable[] { tokenHttp };
         }
+
+        _session = NewSession(accessTokenFactory, configureConnection, automaticReconnect);
     }
 
     /// <summary>Injected-provider constructor used by <c>CPluginWebApiClient.Realtime</c> —
@@ -107,14 +150,23 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
         string baseUrl,
         Guid tradePlatform,
         Action<IHubConnectionBuilder>? configureConnection = null,
-        string? hubUrlOverride = null)
+        string? hubUrlOverride = null,
+        bool automaticReconnect = true)
     {
         TradePlatform = tradePlatform;
-        _configure = configureConnection;
         _hubUrl = BuildHubUrl(hubUrlOverride ?? (baseUrl.TrimEnd('/') + "/hubs/mt4/v2"), tradePlatform);
-        _accessTokenFactory = accessTokenFactory;
         _ownedDisposables = Array.Empty<IDisposable>(); // parent owns the token machinery
+        _session = NewSession(accessTokenFactory, configureConnection, automaticReconnect);
     }
+
+    private HubSession NewSession(
+        Func<bool, CancellationToken, Task<string>> accessTokenFactory,
+        Action<IHubConnectionBuilder>? configureConnection,
+        bool automaticReconnect) =>
+        new(_hubUrl, accessTokenFactory, configureConnection, automaticReconnect,
+            // * Default sink so stream-only consumers don't trigger the "no handler for
+            //   OnMT4ConnectionStatus" warning (the server always pushes one after handshake).
+            conn => conn.On("OnMT4ConnectionStatus", (ConnectionStatusPayload _) => { }));
 
     private static string BuildHubUrl(string baseHub, Guid tradePlatform)
     {
@@ -127,88 +179,20 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     /// <summary>Open the SignalR connection. Idempotent — returns immediately if
     /// already connected; restarts the existing connection if it was stopped.
     /// Safe to call concurrently — starts are serialised internally.</summary>
-    public async Task StartAsync(CancellationToken ct = default)
-    {
-        await _startLock.WaitAsync(ct).ConfigureAwait(false);
-        try
-        {
-            await StartCoreAsync(ct).ConfigureAwait(false);
-        }
-        finally
-        {
-            _startLock.Release();
-        }
-    }
-
-    private async Task StartCoreAsync(CancellationToken ct)
-    {
-        if (_connection is not null)
-        {
-            if (_connection.State == HubConnectionState.Connected) return;
-            await _connection.StartAsync(ct).ConfigureAwait(false);
-            return;
-        }
-
-        var builder = new HubConnectionBuilder()
-            .WithUrl(_hubUrl, opt =>
-            {
-                // ! AccessTokenProvider is a Func<Task<string?>> — SignalR calls it on
-                // ! every (re)connect. Negotiate-time HTTP and the WebSocket transport
-                // ! both receive the same token via this hook. Our provider memoises
-                // ! via TokenCache so concurrent reconnect storms don't N-times the IdP.
-                opt.AccessTokenProvider = async () =>
-                {
-                    var t = await _accessTokenFactory(false, default).ConfigureAwait(false);
-                    return t;
-                };
-            })
-            .WithAutomaticReconnect();
-
-        _configure?.Invoke(builder);
-
-        var conn = builder.Build();
-
-        // * Default sink so stream-only consumers don't trigger the "no handler for
-        //   OnMT4ConnectionStatus" warning (the server always pushes one after handshake).
-        conn.On("OnMT4ConnectionStatus", (ConnectionStatusPayload _) => { });
-
-        // ! Drain queued handlers BEFORE conn.StartAsync() so the post-handshake
-        // ! OnMT4ConnectionStatus push cannot race past them.
-        lock (_gate)
-        {
-            _connection = conn;
-            foreach (var d in _pending) d.Materialize(conn);
-            _pending.Clear();
-        }
-
-        await conn.StartAsync(ct).ConfigureAwait(false);
-    }
+    public Task StartAsync(CancellationToken ct = default) => _session.StartAsync(ct);
 
     /// <summary>Close the SignalR connection. Safe to call on a connection that was
-    /// never started or has already been closed.</summary>
-    public async Task StopAsync(CancellationToken ct = default)
-    {
-        if (_connection is null) return;
-        await _connection.StopAsync(ct).ConfigureAwait(false);
-    }
+    /// never started or has already been closed. Ends every stream and forgets the active
+    /// subscriptions, so a later <see cref="StartAsync"/> begins from a clean connection.</summary>
+    public Task StopAsync(CancellationToken ct = default) => _session.StopAsync(ct);
 
     /// <summary>Returns the underlying <see cref="HubConnection"/> for advanced use
     /// (manual <c>.On()</c>/<c>.InvokeAsync()</c> calls not covered by the typed
-    /// helpers below). Throws if not started yet.</summary>
-    public HubConnection GetConnection() =>
-        _connection ?? throw new InvalidOperationException("SignalR client not started — call StartAsync() first.");
+    /// helpers below). Throws if not started yet. Calls made on it directly are not
+    /// remembered and are not repeated after a reconnect.</summary>
+    public HubConnection GetConnection() => _session.GetConnection();
 
-    // * Attach now when the connection exists; otherwise queue for StartAsync to drain.
-    private IDisposable Register(Func<HubConnection, IDisposable> attach)
-    {
-        lock (_gate)
-        {
-            if (_connection is not null) return attach(_connection);
-            var deferred = new DeferredRegistration(attach);
-            _pending.Add(deferred);
-            return deferred;
-        }
-    }
+    private IDisposable Register(Func<HubConnection, IDisposable> attach) => _session.Register(attach);
 
     // ===== Callback-style handlers (registrable before StartAsync) =====
 
@@ -238,10 +222,10 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
         Register(c => c.On("OnSymbolUpdate", handler));
 
     public Task SubscribeToTicksAsync(string symbol, CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("SubscribeToTicks", symbol, ct);
+        _session.SubscribeAsync($"Ticks:{symbol}", "SubscribeToTicks", new object?[] { symbol }, true, ct);
 
     public Task UnsubscribeFromTicksAsync(string symbol, CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("UnsubscribeFromTicks", symbol, ct);
+        _session.UnsubscribeAsync($"Ticks:{symbol}", "UnsubscribeFromTicks", new object?[] { symbol }, ct);
 
     /// <summary>Subscribe to ticks of one symbol as batches for the callback model (see
     /// <see cref="OnTicksBatch"/>). The server sends a batch when its oldest tick has waited
@@ -261,7 +245,8 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
         int intervalMs = 200,
         int maxBatchSize = 200,
         CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("SubscribeToTicksBatch", symbol, intervalMs, maxBatchSize, ct);
+        _session.SubscribeAsync($"TicksBatch:{symbol}", "SubscribeToTicksBatch",
+            new object?[] { symbol, intervalMs, maxBatchSize }, true, ct);
 
     /// <summary>Subscribe to symbol-configuration changes of the bound platform for the
     /// callback model (see <see cref="OnSymbolUpdate"/>); every change arrives as one
@@ -269,13 +254,13 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     /// Use <see cref="StreamSymbolUpdatesAsync"/> for the stream model. Requires a started
     /// connection.</summary>
     public Task SubscribeToSymbolsAsync(CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("SubscribeToSymbols", ct);
+        _session.SubscribeAsync("Symbols", "SubscribeToSymbols", Array.Empty<object?>(), true, ct);
 
     /// <summary>Stop the symbol-configuration subscription made with
     /// <see cref="SubscribeToSymbolsAsync"/>. Tick subscriptions are not affected.
     /// Requires a started connection.</summary>
     public Task UnsubscribeFromSymbolsAsync(CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("UnsubscribeFromSymbols", ct);
+        _session.UnsubscribeAsync("Symbols", "UnsubscribeFromSymbols", Array.Empty<object?>(), ct);
 
     /// <summary>Stop the batched subscription of this connection for the given symbol
     /// made with <see cref="SubscribeToTicksBatchAsync"/>. Ticks of other symbols and the
@@ -283,7 +268,7 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     /// <param name="symbol">Symbol passed to <see cref="SubscribeToTicksBatchAsync"/>.</param>
     /// <param name="ct">Cancellation token.</param>
     public Task UnsubscribeFromTicksBatchAsync(string symbol, CancellationToken ct = default) =>
-        GetConnection().InvokeAsync("UnsubscribeFromTicksBatch", symbol, ct);
+        _session.UnsubscribeAsync($"TicksBatch:{symbol}", "UnsubscribeFromTicksBatch", new object?[] { symbol }, ct);
 
     // ===== Stream-style helpers =====
 
@@ -291,29 +276,26 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     /// <paramref name="symbol"/> is <c>null</c>, every symbol's ticks flow through.</summary>
     public IAsyncEnumerable<TickPayload> StreamTicksAsync(string? symbol = null, CancellationToken ct = default) =>
         symbol is null
-            ? GetConnection().StreamAsync<TickPayload>("StreamTicks", ct)
-            : GetConnection().StreamAsync<TickPayload>("StreamTicks", symbol, ct);
+            ? _session.StreamAsync<TickPayload>("StreamTicks", Array.Empty<object?>(), ct)
+            : _session.StreamAsync<TickPayload>("StreamTicks", new object?[] { symbol }, ct);
 
     public IAsyncEnumerable<MarginCallPayload> StreamMarginCallUpdatesAsync(CancellationToken ct = default) =>
-        GetConnection().StreamAsync<MarginCallPayload>("StreamMarginCallUpdates", ct);
+        _session.StreamAsync<MarginCallPayload>("StreamMarginCallUpdates", Array.Empty<object?>(), ct);
 
     public IAsyncEnumerable<TradeUpdatePayload> StreamTradesAsync(CancellationToken ct = default) =>
-        GetConnection().StreamAsync<TradeUpdatePayload>("StreamTrades", ct);
+        _session.StreamAsync<TradeUpdatePayload>("StreamTrades", Array.Empty<object?>(), ct);
 
     public IAsyncEnumerable<UserUpdatePayload> StreamUserUpdatesAsync(CancellationToken ct = default) =>
-        GetConnection().StreamAsync<UserUpdatePayload>("StreamUserUpdates", ct);
+        _session.StreamAsync<UserUpdatePayload>("StreamUserUpdates", Array.Empty<object?>(), ct);
 
     public IAsyncEnumerable<SymbolUpdatePayload> StreamSymbolUpdatesAsync(CancellationToken ct = default) =>
-        GetConnection().StreamAsync<SymbolUpdatePayload>("StreamSymbolUpdates", ct);
+        _session.StreamAsync<SymbolUpdatePayload>("StreamSymbolUpdates", Array.Empty<object?>(), ct);
 
     // ===== Disposal =====
 
     public async ValueTask DisposeAsync()
     {
-        if (_connection is not null)
-        {
-            await _connection.DisposeAsync().ConfigureAwait(false);
-        }
+        await _session.DisposeAsync().ConfigureAwait(false);
         foreach (var d in _ownedDisposables)
         {
             try { d.Dispose(); } catch { /* best-effort */ }

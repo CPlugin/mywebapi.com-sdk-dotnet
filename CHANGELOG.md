@@ -2,6 +2,28 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.7.0
+
+The real-time clients (`client.Realtime.MT4(...)` / `client.Realtime.MT5(...)` and the standalone hub clients) now survive a lost connection, and the MT5 hub client covers every feed the server serves. Additive: nothing that worked in 0.6.1 changed its behavior except the reconnect schedule described below.
+
+### Added
+
+- **Automatic reconnect, by the documented schedule.** A lost connection is restored by itself: waits of 0 s, 2 s, 10 s and 30 s, then every 30 s until `StopAsync` (the previous default gave up after four attempts). Every attempt asks the token provider for a fresh access token. A clean close by the server (a deploy, a drain) is followed by a reconnect too. On by default; pass `automaticReconnect: false` to the hub client constructor or to `Realtime.MT4/MT5(...)` to opt out.
+- **Subscriptions survive a reconnect.** The client remembers every active `SubscribeTo*` call with its arguments and repeats them on the new connection before `Reconnected` is raised; `UnsubscribeFrom*` removes the record; handlers stay attached. `StopAsync` forgets the records, so a restart is a clean connection.
+- **Streams survive a reconnect.** A stream consumed with `await foreach` (`StreamTicksAsync`, `StreamTradesAsync`, `StreamMarginCallUpdatesAsync`, ...) calls the stream method again on the new connection and keeps yielding into the same enumerator. It ends when the caller cancels, when the client is stopped, or when the server completes it.
+- **Events** on both hub clients: `Reconnecting`, `Reconnected`, `Closed` and `SubscriptionReplayFailed` (the server refused to restore one subscription; the others are still restored).
+- **MT5 record feeds**, with typed payloads: `SubscribeToUsersAsync` / `UnsubscribeFromUsersAsync` with `OnUser`; `SubscribeToDealsAsync` / `UnsubscribeFromDealsAsync` with `OnDeal`, `OnDealClean`; `SubscribeToOrdersAsync` / `UnsubscribeFromOrdersAsync` with `OnOrder`, `OnOrderClean`, `OnOrderSync`; `SubscribeToPositionsAsync` / `UnsubscribeFromPositionsAsync` with `OnPosition`, `OnPositionClean`, `OnPositionSync`; `SubscribeToSymbolsAsync` / `UnsubscribeFromSymbolsAsync` with `OnSymbol`, `OnSymbolSync`. Payloads: `MT5UserUpdatePayload`, `MT5DealUpdatePayload`, `MT5OrderUpdatePayload`, `MT5PositionUpdatePayload`, `MT5SymbolUpdatePayload`, `MT5CleanPayload`, `MT5SyncPayload` and the `MT5*UpdateKind` enumerations. The server sends `kind` as a number; the client reads the number and the name.
+- **`SubscribeToAllTicksAsync` / `UnsubscribeFromAllTicksAsync`** on the MT5 hub client (ticks of every symbol through `OnTick`).
+
+### Honest about gaps
+
+The server does not replay events that happened while a connection was down. After `Reconnected`, read the current state through the REST calls (accounts, positions, orders, symbols) and continue from the live feed.
+
+### Changed
+
+- Public constructors of `MT4V2SignalRClient` / `MT5V2SignalRClient` and `RealtimeAccessor.MT4/MT5` take an optional trailing `automaticReconnect` parameter (source-compatible; recompile callers that bind to the old signature).
+- Calls made directly on `GetConnection()` are not remembered and not repeated after a reconnect; use the client's own `SubscribeTo*` methods.
+
 ## [0.6.1]
 
 ### Fixed
