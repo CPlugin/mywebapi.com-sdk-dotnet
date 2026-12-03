@@ -221,6 +221,31 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     public IDisposable OnSymbolUpdate(Action<SymbolUpdatePayload> handler) =>
         Register(c => c.On("OnSymbolUpdate", handler));
 
+    /// <summary>Register a handler for server-pushed <c>OnTicks</c> callbacks — ticks of every
+    /// symbol of the platform, collected over 200 ms, for subscriptions made with
+    /// <see cref="SubscribeToAllTicksAsync"/>. For the stream model use
+    /// <see cref="StreamAllTicksAsync"/>. May be called before <see cref="StartAsync"/>.</summary>
+    public IDisposable OnTicks(Action<TicksPayload> handler) =>
+        Register(c => c.On("OnTicks", handler));
+
+    /// <summary>Register a handler for server-pushed <c>OnTicksOHLC</c> callbacks — one candle per
+    /// symbol that ticked, once per period, for subscriptions made with
+    /// <see cref="SubscribeToTicksOhlcAsync"/>. May be called before <see cref="StartAsync"/>.</summary>
+    public IDisposable OnTicksOhlc(Action<TicksOhlcPayload> handler) =>
+        Register(c => c.On("OnTicksOHLC", handler));
+
+    /// <summary>Register a handler for server-pushed <c>OnMarginUpdate</c> callbacks — margin-level
+    /// snapshots of the accounts, once per second, for subscriptions made with
+    /// <see cref="SubscribeToMarginUpdatesAsync"/>. May be called before <see cref="StartAsync"/>.</summary>
+    public IDisposable OnMarginUpdate(Action<MarginUpdatesPayload> handler) =>
+        Register(c => c.On("OnMarginUpdate", handler));
+
+    /// <summary>Register a handler for server-pushed <c>OnOnlineUpdate</c> callbacks — an account
+    /// went online or offline, for subscriptions made with <see cref="SubscribeToOnlineUpdatesAsync"/>.
+    /// May be called before <see cref="StartAsync"/>.</summary>
+    public IDisposable OnOnlineUpdate(Action<OnlineUpdatePayload> handler) =>
+        Register(c => c.On("OnOnlineUpdate", handler));
+
     public Task SubscribeToTicksAsync(string symbol, CancellationToken ct = default) =>
         _session.SubscribeAsync($"Ticks:{symbol}", "SubscribeToTicks", new object?[] { symbol }, true, ct);
 
@@ -270,14 +295,72 @@ public sealed class MT4V2SignalRClient : IAsyncDisposable
     public Task UnsubscribeFromTicksBatchAsync(string symbol, CancellationToken ct = default) =>
         _session.UnsubscribeAsync($"TicksBatch:{symbol}", "UnsubscribeFromTicksBatch", new object?[] { symbol }, ct);
 
+    /// <summary>Subscribe to ticks of every symbol of the platform for the callback model (see
+    /// <see cref="OnTicks"/>); the server collects them and sends one event every 200 ms. Repeating
+    /// the call replaces the previous subscription. Requires a started connection.</summary>
+    public Task SubscribeToAllTicksAsync(CancellationToken ct = default) =>
+        _session.SubscribeAsync("AllTicks", "SubscribeToAllTicks", Array.Empty<object?>(), true, ct);
+
+    /// <summary>Stop the subscription made with <see cref="SubscribeToAllTicksAsync"/>. Requires a
+    /// started connection.</summary>
+    public Task UnsubscribeFromAllTicksAsync(CancellationToken ct = default) =>
+        _session.UnsubscribeAsync("AllTicks", "UnsubscribeFromAllTicks", Array.Empty<object?>(), ct);
+
+    /// <summary>Subscribe to OHLC candles for the callback model (see <see cref="OnTicksOhlc"/>): one
+    /// event per period with a candle for every symbol that ticked. Repeating the call replaces the
+    /// previous subscription, so a new period takes effect. Requires a started connection.</summary>
+    /// <param name="periodSeconds">Candle length in seconds: 1..60, default 60. Any other value is
+    /// refused before a call is made, as the server would refuse it.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="periodSeconds"/> is outside 1..60.</exception>
+    public Task SubscribeToTicksOhlcAsync(int periodSeconds = 60, CancellationToken ct = default)
+    {
+        if (periodSeconds is < 1 or > 60)
+            throw new ArgumentOutOfRangeException(nameof(periodSeconds), periodSeconds, "periodSeconds must be 1..60.");
+        return _session.SubscribeAsync("TicksOhlc", "SubscribeToTicksOHLC", new object?[] { periodSeconds }, true, ct);
+    }
+
+    /// <summary>Stop the subscription made with <see cref="SubscribeToTicksOhlcAsync"/>. Requires a
+    /// started connection.</summary>
+    public Task UnsubscribeFromTicksOhlcAsync(CancellationToken ct = default) =>
+        _session.UnsubscribeAsync("TicksOhlc", "UnsubscribeFromTicksOHLC", Array.Empty<object?>(), ct);
+
+    /// <summary>Subscribe to margin-level snapshots of the accounts of the platform for the callback
+    /// model (see <see cref="OnMarginUpdate"/>); one event per second. Repeating the call replaces the
+    /// previous subscription. Requires a started connection.</summary>
+    public Task SubscribeToMarginUpdatesAsync(CancellationToken ct = default) =>
+        _session.SubscribeAsync("MarginUpdates", "SubscribeToMarginUpdates", Array.Empty<object?>(), true, ct);
+
+    /// <summary>Stop the subscription made with <see cref="SubscribeToMarginUpdatesAsync"/>. Requires
+    /// a started connection.</summary>
+    public Task UnsubscribeFromMarginUpdatesAsync(CancellationToken ct = default) =>
+        _session.UnsubscribeAsync("MarginUpdates", "UnsubscribeFromMarginUpdates", Array.Empty<object?>(), ct);
+
+    /// <summary>Subscribe to accounts going online or offline for the callback model (see
+    /// <see cref="OnOnlineUpdate"/>). Repeating the call replaces the previous subscription.
+    /// Requires a started connection.</summary>
+    public Task SubscribeToOnlineUpdatesAsync(CancellationToken ct = default) =>
+        _session.SubscribeAsync("OnlineUpdates", "SubscribeToOnlineUpdates", Array.Empty<object?>(), true, ct);
+
+    /// <summary>Stop the subscription made with <see cref="SubscribeToOnlineUpdatesAsync"/>. Requires
+    /// a started connection.</summary>
+    public Task UnsubscribeFromOnlineUpdatesAsync(CancellationToken ct = default) =>
+        _session.UnsubscribeAsync("OnlineUpdates", "UnsubscribeFromOnlineUpdates", Array.Empty<object?>(), ct);
+
     // ===== Stream-style helpers =====
 
     /// <summary>Returns an <see cref="IAsyncEnumerable{T}"/> of ticks. When
     /// <paramref name="symbol"/> is <c>null</c>, every symbol's ticks flow through.</summary>
     public IAsyncEnumerable<TickPayload> StreamTicksAsync(string? symbol = null, CancellationToken ct = default) =>
-        symbol is null
-            ? _session.StreamAsync<TickPayload>("StreamTicks", Array.Empty<object?>(), ct)
-            : _session.StreamAsync<TickPayload>("StreamTicks", new object?[] { symbol }, ct);
+        // ! SignalR does not apply C# default parameter values: the hub method is always invoked with its
+        //   one argument, null for "every symbol".
+        _session.StreamAsync<TickPayload>("StreamTicks", new object?[] { symbol }, ct);
+
+    /// <summary>Returns an <see cref="IAsyncEnumerable{T}"/> of the ticks of every symbol of the
+    /// platform — the stream twin of <see cref="SubscribeToAllTicksAsync"/>. The stream carries on
+    /// after a reconnect; ticks of the gap are not replayed.</summary>
+    public IAsyncEnumerable<TickPayload> StreamAllTicksAsync(CancellationToken ct = default) =>
+        _session.StreamAsync<TickPayload>("StreamAllTicks", Array.Empty<object?>(), ct);
 
     public IAsyncEnumerable<MarginCallPayload> StreamMarginCallUpdatesAsync(CancellationToken ct = default) =>
         _session.StreamAsync<MarginCallPayload>("StreamMarginCallUpdates", Array.Empty<object?>(), ct);

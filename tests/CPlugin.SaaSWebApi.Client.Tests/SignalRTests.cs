@@ -131,10 +131,14 @@ public class SignalRTests
         using var r1 = mt4.OnMT4ConnectionStatus(_ => { });
         using var r2 = mt4.OnTick(_ => { });
         using var r2b = mt4.OnSymbolUpdate(_ => { });
+        using var r2c = mt4.OnTicks(_ => { });
+        using var r2d = mt4.OnTicksOhlc(_ => { });
+        using var r2e = mt4.OnMarginUpdate(_ => { });
+        using var r2f = mt4.OnOnlineUpdate(_ => { });
 
         var mt5 = new MT5V2SignalRClient(StaticOpts());
         using var r3 = mt5.OnMT5ConnectionStatus(_ => { });
-        using var r4 = mt5.OnMarginCall(_ => { });
+        using var r4 = mt5.OnPosition(_ => { });
     }
 
     [Fact]

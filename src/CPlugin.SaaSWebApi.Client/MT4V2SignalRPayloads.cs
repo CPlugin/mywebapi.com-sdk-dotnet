@@ -29,6 +29,38 @@ public sealed record TickPayload
 /// <param name="Ticks">Ticks accumulated since the previous batch, oldest first.</param>
 public sealed record TicksBatchPayload(string Symbol, IReadOnlyList<TickPayload> Ticks);
 
+/// <summary>Ticks of every symbol collected over 200 ms, pushed by <c>OnTicks</c>.</summary>
+/// <param name="Ticks">Ticks of the window, in arrival order.</param>
+public sealed record TicksPayload(IReadOnlyList<TickPayload> Ticks);
+
+/// <summary>A bid and an ask price.</summary>
+public sealed record BidAskPayload(double Bid, double Ask);
+
+/// <summary>Candle of one symbol over one period, pushed inside <c>OnTicksOHLC</c>: each of the four
+/// prices is a bid and an ask pair.</summary>
+public sealed record OhlcPayload(
+    string        Symbol,
+    BidAskPayload Open,
+    BidAskPayload Maximum,
+    BidAskPayload Minimum,
+    BidAskPayload Close,
+    DateTime?     LastTime,
+    int           Volume);
+
+/// <summary>Candles of one period, one per symbol that ticked, pushed by <c>OnTicksOHLC</c>.</summary>
+public sealed record TicksOhlcPayload(IReadOnlyList<OhlcPayload> Ticks);
+
+/// <summary>Margin-level snapshots of the accounts, pushed by <c>OnMarginUpdate</c>.</summary>
+public sealed record MarginUpdatesPayload(IReadOnlyList<MarginCallPayload> Margins);
+
+/// <summary>What happened to an account's online state (<see cref="OnlineUpdatePayload.Type"/>).
+/// <c>Add</c>: the account went online; <c>Delete</c>: it went offline.</summary>
+[JsonConverter(typeof(TolerantEnumConverter<OnlineTransactionType>))]
+public enum OnlineTransactionType { Add, Delete, Update, ChangeGrp }
+
+/// <summary>An account went online or offline, pushed by <c>OnOnlineUpdate</c>.</summary>
+public sealed record OnlineUpdatePayload(OnlineTransactionType Type, int Login);
+
 /// <summary>Margin call snapshot for one account.</summary>
 public sealed record MarginCallPayload
 {

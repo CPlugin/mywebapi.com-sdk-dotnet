@@ -4,7 +4,7 @@
 
 Two NuGet packages, one version and release cycle (root namespaces in code are `CPlugin.SaaSWebApi.*`):
 
-- **`MyWebApi.Sdk`** — the full SDK: `CPluginWebApiClient` with a generated method for **every** v2 endpoint across both supported platform families, OAuth2 client_credentials with transparent refresh, safe-method-only 401 replay, typed `ApiError`, cursor pagination, SignalR real-time clients with automatic reconnect, resubscribe and stream continuation (MT5: users, deals, orders, positions, symbols), optional DI integration.
+- **`MyWebApi.Sdk`** — the full SDK: `CPluginWebApiClient` with a generated method for **every** v2 endpoint across both supported platform families, OAuth2 client_credentials with transparent refresh, safe-method-only 401 replay, typed `ApiError`, cursor pagination, SignalR real-time clients with automatic reconnect, resubscribe and stream continuation (MT4: ticks, candles, margin, online status, symbols, trades, accounts; MT5: ticks, users, deals, orders, positions, symbols), optional DI integration.
 - **`MyWebApi.Sdk.Models`** — generated POCO DTOs + v2 response envelopes only. Zero dependencies beyond `System.Text.Json`. Use this when you build your own HTTP layer.
 
 The WebAPI works with MetaTrader 4 and MetaTrader 5 servers, so a .NET service — on Linux as well as Windows — gets REST and WebSocket (SignalR) access to a broker's trade server without installing native Windows platform libraries.
@@ -269,13 +269,31 @@ await using var hub = client.Realtime.MT4(tradePlatform); // or client.Realtime.
 hub.OnMT4ConnectionStatus(s => Console.WriteLine($"connected: {s.Connected}"));
 
 await hub.StartAsync();
-await hub.SubscribeToTicksAsync("EURUSD");
 
 await foreach (var tick in hub.StreamTicksAsync("EURUSD", ct))
     Console.WriteLine($"{tick.Symbol} {tick.Bid}/{tick.Ask}");
 ```
 
-The `client.Realtime.MT4(...)` hub streams ticks, trades, margin-call events, user updates, and symbol config changes. The `client.Realtime.MT5(...)` hub delivers ticks (per symbol, all symbols, batched), margin calls, and the account, deal, order, position and symbol feeds (see below).
+What you can stream — subscribe for the callback model (`OnXxx` handlers), or consume a stream with `await foreach`:
+
+| Platform | Feed | Callback model | Stream model |
+|---|---|---|---|
+| MT4 | Ticks of one symbol | `SubscribeToTicksAsync` + `OnTick` | `StreamTicksAsync(symbol)` |
+| MT4 | Ticks of one symbol, batched | `SubscribeToTicksBatchAsync` + `OnTicksBatch` | — |
+| MT4 | Ticks of every symbol | `SubscribeToAllTicksAsync` + `OnTicks` (batched every 200 ms) | `StreamAllTicksAsync` |
+| MT4 | OHLC candles (period 1..60 s) | `SubscribeToTicksOhlcAsync` + `OnTicksOhlc` | — |
+| MT4 | Margin levels of accounts (every second) | `SubscribeToMarginUpdatesAsync` + `OnMarginUpdate` | — |
+| MT4 | Margin-call events | — | `StreamMarginCallUpdatesAsync` |
+| MT4 | Accounts online and offline | `SubscribeToOnlineUpdatesAsync` + `OnOnlineUpdate` | — |
+| MT4 | Symbol configuration | `SubscribeToSymbolsAsync` + `OnSymbolUpdate` | `StreamSymbolUpdatesAsync` |
+| MT4 | Trades | — | `StreamTradesAsync` |
+| MT4 | Account changes | — | `StreamUserUpdatesAsync` |
+| MT5 | Ticks of one symbol / every symbol | `SubscribeToTicksAsync` / `SubscribeToAllTicksAsync` + `OnTick` | `StreamTicksAsync(symbol?)` |
+| MT5 | Ticks of one symbol, batched | `SubscribeToTicksBatchAsync` + `OnTicksBatch` | — |
+| MT5 | Margin-call events | — | `StreamMarginCallUpdatesAsync` |
+| MT5 | Accounts, deals, orders, positions, symbols | `SubscribeToUsers/Deals/Orders/Positions/SymbolsAsync` + `OnUser/OnDeal/OnOrder/OnPosition/OnSymbol` (see below) | — |
+
+The SDK reconnects, re-subscribes and resumes by itself; events that happened during the outage are not replayed by the server, so re-read the current state over REST after `Reconnected` (details below).
 
 Both hubs also deliver ticks in batches — one event per batch instead of one per tick:
 
@@ -341,11 +359,12 @@ await hub.SubscribeToPositionsAsync();   // also SubscribeToUsers/Deals/Orders/S
 
 ## Examples
 
-Runnable projects under `examples/` (staging, credentials via `WEBAPI_CLIENT_ID` / `WEBAPI_CLIENT_SECRET` env vars):
+Runnable projects under `examples/` (credentials via `CPLUGIN_WEBAPI_CLIENT_ID` / `CPLUGIN_WEBAPI_CLIENT_SECRET` env vars; staging by default, `CPLUGIN_WEBAPI_ENV=prod` for production):
 
 ```bash
 dotnet run --project examples/QuickStart   # auth, platform discovery, server time, paging
 dotnet run --project examples/Streaming    # live tick stream over SignalR, Ctrl+C to stop
+dotnet run --project examples/Mt5DealsPositions  # MT5 deals and positions as they happen, no polling, Ctrl+C to stop
 ```
 
 ## Regenerate
@@ -392,7 +411,7 @@ WEBAPI_E2E=1 WEBAPI_CLIENT_ID=... WEBAPI_CLIENT_SECRET=... WEBAPI_TRADE_PLATFORM
 │       ├── MT5V2SignalRClient.cs         # /hubs/mt5/v2
 │       └── DependencyInjection/          # AddCPluginWebApiSdk (net8.0 only)
 ├── tests/CPlugin.SaaSWebApi.Client.Tests/  # hermetic contract tests + gated E2E/
-├── examples/                             # QuickStart, Streaming
+├── examples/                             # QuickStart, Streaming, Mt5DealsPositions
 ├── spec/v2.json                          # OpenAPI spec snapshot (source of the generated surface)
 └── scripts/                              # fetch-spec, generate-models (NSwag), GenerateEndpoints (bespoke facade)
 ```

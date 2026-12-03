@@ -65,6 +65,12 @@ public sealed class FakeHub : Hub
     public Task UnsubscribeFromTicksBatch(string symbol) => Record(nameof(UnsubscribeFromTicksBatch), symbol);
     public Task SubscribeToAllTicks() => Record(nameof(SubscribeToAllTicks));
     public Task UnsubscribeFromAllTicks() => Record(nameof(UnsubscribeFromAllTicks));
+    public Task SubscribeToTicksOHLC(int periodSeconds) => Record(nameof(SubscribeToTicksOHLC), periodSeconds.ToString());
+    public Task UnsubscribeFromTicksOHLC() => Record(nameof(UnsubscribeFromTicksOHLC));
+    public Task SubscribeToMarginUpdates() => Record(nameof(SubscribeToMarginUpdates));
+    public Task UnsubscribeFromMarginUpdates() => Record(nameof(UnsubscribeFromMarginUpdates));
+    public Task SubscribeToOnlineUpdates() => Record(nameof(SubscribeToOnlineUpdates));
+    public Task UnsubscribeFromOnlineUpdates() => Record(nameof(UnsubscribeFromOnlineUpdates));
     public Task SubscribeToSymbols() => Record(nameof(SubscribeToSymbols));
     public Task UnsubscribeFromSymbols() => Record(nameof(UnsubscribeFromSymbols));
     public Task SubscribeToUsers() => Record(nameof(SubscribeToUsers));
@@ -90,9 +96,9 @@ public sealed class FakeHub : Hub
         return Clients.Caller.SendAsync(eventName, doc.RootElement.Clone());
     }
 
-    public async IAsyncEnumerable<int> StreamTicks(string symbol, [EnumeratorCancellation] CancellationToken ct)
+    public async IAsyncEnumerable<int> StreamTicks(string? symbol, [EnumeratorCancellation] CancellationToken ct)
     {
-        _log.Add(Context.ConnectionId, nameof(StreamTicks), symbol);
+        _log.Add(Context.ConnectionId, nameof(StreamTicks), symbol ?? "<null>");
         var n = 0;
         while (!ct.IsCancellationRequested)
         {
@@ -381,6 +387,44 @@ public class RealtimeResilienceTests
     }
 
     [Fact]
+    public async Task MT4_push_subscriptions_are_replayed_and_an_unsubscribed_one_is_not()
+    {
+        await using var server = await FakeHubServer.StartAsync();
+        await using var hub = Mt4(server, new Tokens());
+        await hub.StartAsync();
+        await hub.SubscribeToAllTicksAsync();
+        await hub.SubscribeToTicksOhlcAsync(10);
+        await hub.SubscribeToTicksOhlcAsync(5); // * the server replaces the subscription: the latest period is replayed
+        await hub.SubscribeToMarginUpdatesAsync();
+        await hub.SubscribeToOnlineUpdatesAsync();
+        await hub.SubscribeToMarginUpdatesAsync();
+        await hub.UnsubscribeFromMarginUpdatesAsync();
+
+        var reconnected = Signal();
+        hub.Reconnected += () => { reconnected.TrySetResult(true); return Task.CompletedTask; };
+        server.Sever();
+        await Within(reconnected.Task, "Reconnected");
+
+        var first = server.HubLog.Entries.First().ConnectionId;
+        Assert.Equal(
+            new[] { "SubscribeToAllTicks:", "SubscribeToTicksOHLC:5", "SubscribeToOnlineUpdates:" },
+            server.HubLog.Entries.Where(e => e.ConnectionId != first).Select(e => $"{e.Method}:{e.Args}").ToArray());
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(61)]
+    [InlineData(-1)]
+    public async Task MT4_ohlc_period_outside_1_to_60_is_refused_before_any_call(int period)
+    {
+        await using var server = await FakeHubServer.StartAsync();
+        await using var hub = Mt4(server, new Tokens());
+        await hub.StartAsync();
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => hub.SubscribeToTicksOhlcAsync(period));
+        Assert.DoesNotContain(server.HubLog.Entries, e => e.Method == "SubscribeToTicksOHLC");
+    }
+
+    [Fact]
     public async Task MT5_batch_subscription_replays_the_first_arguments()
     {
         await using var server = await FakeHubServer.StartAsync();
@@ -473,6 +517,40 @@ public class RealtimeResilienceTests
 
         Assert.Equal(2, server.HubLog.Entries.Where(x => x.Method == "StreamTicks").Select(x => x.ConnectionId).Distinct().Count());
         Assert.Contains(1, resumed);
+    }
+
+    // ! SignalR does not apply C# default parameter values: a hub method must receive every argument.
+    //   Streaming all symbols sends one null argument, never an empty argument list.
+    [Fact]
+    public async Task MT5_StreamTicks_without_a_symbol_sends_one_null_argument()
+    {
+        await using var server = await FakeHubServer.StartAsync();
+        await using var hub = Mt5(server, new Tokens());
+        await hub.StartAsync();
+        await AssertStreamTicksArgs(server, hub.StreamTicksAsync(null, default), hub.StreamTicksAsync("EURUSD", default));
+    }
+
+    [Fact]
+    public async Task MT4_StreamTicks_without_a_symbol_sends_one_null_argument()
+    {
+        await using var server = await FakeHubServer.StartAsync();
+        await using var hub = Mt4(server, new Tokens());
+        await hub.StartAsync();
+        await AssertStreamTicksArgs(server, hub.StreamTicksAsync(null, default), hub.StreamTicksAsync("EURUSD", default));
+    }
+
+    private static async Task AssertStreamTicksArgs<T>(
+        FakeHubServer server, IAsyncEnumerable<T> all, IAsyncEnumerable<T> one)
+    {
+        foreach (var stream in new[] { all, one })
+        {
+            // * The fake hub streams ints, so reading a tick fails and the client may call again; only the arguments matter.
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+            try { await foreach (var _ in stream.WithCancellation(cts.Token)) break; }
+            catch (Exception) { }
+        }
+        Assert.Equal(new[] { "<null>", "EURUSD" },
+            server.HubLog.Entries.Where(e => e.Method == "StreamTicks").Select(e => e.Args).Distinct().ToArray());
     }
 
     [Fact]
