@@ -121,4 +121,35 @@ public class HubEnumNameTests
     {
         Assert.Equal(0, Read<TradeUpdatePayload>("{\"cmd\":null,\"kind\":null}").Cmd);
     }
+
+    [Theory]
+    [InlineData("\"Delete\"", OnlineTransactionType.Delete)]
+    [InlineData("\"add\"", OnlineTransactionType.Add)]
+    [InlineData("3", OnlineTransactionType.ChangeGrp)]
+    [InlineData("\"nope\"", (OnlineTransactionType)(-1))]
+    public void OnlineUpdateType(string raw, OnlineTransactionType expected)
+    {
+        var p = Read<OnlineUpdatePayload>($"{{\"type\":{raw},\"login\":42}}");
+        Assert.Equal(expected, p.Type);
+        Assert.Equal(42, p.Login);
+    }
+
+    [Fact]
+    public void Ohlc_and_margin_batches_read_as_the_server_sends_them()
+    {
+        var ohlc = Read<TicksOhlcPayload>(
+            """{"ticks":[{"symbol":"EURUSD","open":{"bid":1.1,"ask":1.2},"maximum":{"bid":1.3,"ask":1.4},"minimum":{"bid":1.0,"ask":1.1},"close":{"bid":1.2,"ask":1.3},"lastTime":"2026-12-02T10:00:00","volume":7}]}""");
+        var c = Assert.Single(ohlc.Ticks);
+        Assert.Equal("EURUSD", c.Symbol);
+        Assert.Equal(1.4, c.Maximum.Ask);
+        Assert.Equal(7, c.Volume);
+
+        var margins = Read<MarginUpdatesPayload>(
+            """{"margins":[{"login":5,"controllingType":"Percent","levelType":"StopOut","equity":10.5}]}""");
+        var m = Assert.Single(margins.Margins);
+        Assert.Equal(MarginLevelType.StopOut, m.MarginLevel);
+
+        var ticks = Read<TicksPayload>("""{"ticks":[{"symbol":"GBPUSD","bid":1.5,"ask":1.6}]}""");
+        Assert.Equal("GBPUSD", Assert.Single(ticks.Ticks).Symbol);
+    }
 }

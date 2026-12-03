@@ -2,6 +2,31 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.8.0
+
+The MT4 real-time client now covers every feed of the MT4 v2 hub, and an MT5 event that the server never sent is removed. Released 2026-12-02.
+
+### Breaking
+
+- **`MT5V2SignalRClient.OnMarginCall` is removed.** The MT5 v2 hub has no `OnMarginCall` client method, so the handler never fired. Margin-call events of the MT5 hub are served by `StreamMarginCallUpdatesAsync`.
+- **Examples read `CPLUGIN_WEBAPI_CLIENT_ID` / `CPLUGIN_WEBAPI_CLIENT_SECRET`** (the names the website and the guide use) instead of `WEBAPI_CLIENT_ID` / `WEBAPI_CLIENT_SECRET`, and `CPLUGIN_WEBAPI_SYMBOL` instead of `WEBAPI_SYMBOL`. The environment is chosen with `CPLUGIN_WEBAPI_ENV` (`prod`, or staging by default). The gated E2E suite keeps its `WEBAPI_*` names.
+
+### Fixed
+
+- **Streaming every symbol failed.** `StreamTicksAsync()` without a symbol (MT4 and MT5) invoked the hub method with no arguments, and SignalR does not apply the C# default value, so the server refused the call. It now sends one `null` argument; the symbol-less stream works.
+
+### Added
+
+- **MT4 push subscriptions** on `MT4V2SignalRClient`, each with its handler: `SubscribeToAllTicksAsync` / `UnsubscribeFromAllTicksAsync` + `OnTicks`; `SubscribeToTicksOhlcAsync(periodSeconds = 60)` / `UnsubscribeFromTicksOhlcAsync` + `OnTicksOhlc` (a period outside 1..60 throws `ArgumentOutOfRangeException`, as the server refuses it); `SubscribeToMarginUpdatesAsync` / `UnsubscribeFromMarginUpdatesAsync` + `OnMarginUpdate`; `SubscribeToOnlineUpdatesAsync` / `UnsubscribeFromOnlineUpdatesAsync` + `OnOnlineUpdate`.
+- **`StreamAllTicksAsync`** on the MT4 client: the ticks of every symbol as a stream.
+- Payload types `TicksPayload`, `OhlcPayload`, `BidAskPayload`, `TicksOhlcPayload`, `MarginUpdatesPayload`, `OnlineUpdatePayload` and the enum `OnlineTransactionType` (read by name or number, like the other hub enums).
+- Example `examples/Mt5DealsPositions`: MT5 deals and positions as they happen, one line per event, stopped cleanly with Ctrl+C.
+- README: a table of everything the SDK can stream per platform.
+
+### Compatibility
+
+The new subscriptions are remembered and repeated after an automatic reconnect before `Reconnected` is raised, like the existing ones. Events that happened while the connection was down are not replayed by the server; re-read current state over REST after `Reconnected`. `StreamTicksAsync` and `StreamMarginCallUpdatesAsync` of the MT5 client already existed and are unchanged.
+
 ## 0.7.1
 
 The v2 hubs are moving to sending every enum by name, like v2 REST; production still sends numbers. The real-time clients now read both, in any letter case, so this release works before and after the server change.

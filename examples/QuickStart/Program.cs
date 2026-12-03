@@ -3,8 +3,9 @@
 // This example targets the STAGING environment so no production data is touched.
 // Set your credentials before running:
 //
-//     export WEBAPI_CLIENT_ID=your-client-id
-//     export WEBAPI_CLIENT_SECRET=your-client-secret
+//     export CPLUGIN_WEBAPI_CLIENT_ID=your-client-id
+//     export CPLUGIN_WEBAPI_CLIENT_SECRET=your-client-secret
+//     export CPLUGIN_WEBAPI_ENV=prod       # optional: prod, or staging (default)
 //     dotnet run --project examples/QuickStart
 //
 // You can obtain credentials from the CPlugin Toolbox:
@@ -13,11 +14,13 @@
 
 using CPlugin.SaaSWebApi.Client;
 
-var clientId = Require("WEBAPI_CLIENT_ID");
-var clientSecret = Require("WEBAPI_CLIENT_SECRET");
+var clientId = Require("CPLUGIN_WEBAPI_CLIENT_ID");
+var clientSecret = Require("CPLUGIN_WEBAPI_CLIENT_SECRET");
 
-// * Staging by default — safe for exploration without touching production data.
-using var client = new CPluginWebApiClient(CPluginEnvironment.Staging, clientId, clientSecret);
+// * Staging by default — safe for exploration; CPLUGIN_WEBAPI_ENV=prod switches to production.
+var env = Environment.GetEnvironmentVariable("CPLUGIN_WEBAPI_ENV")?.ToLowerInvariant() == "prod"
+    ? CPluginEnvironment.Prod : CPluginEnvironment.Staging;
+using var client = new CPluginWebApiClient(env, clientId, clientSecret);
 
 // -- discover platforms -------------------------------------------------------
 var platforms = await client.ListTradePlatformsAsync();

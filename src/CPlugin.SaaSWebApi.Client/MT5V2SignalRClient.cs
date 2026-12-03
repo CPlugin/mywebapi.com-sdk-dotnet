@@ -186,10 +186,6 @@ public sealed class MT5V2SignalRClient : IAsyncDisposable
     public IDisposable OnMT5ConnectionStatus(Action<MT5ConnectionStatusPayload> handler) =>
         Register(c => c.On("OnMT5ConnectionStatus", handler));
 
-    /// <summary>Register a handler for server-pushed <c>OnMarginCall</c> callbacks.</summary>
-    public IDisposable OnMarginCall(Action<MT5MarginCallPayload> handler) =>
-        Register(c => c.On("OnMarginCall", handler));
-
     /// <summary>Register a handler for server-pushed <c>OnTick</c> callbacks — ticks of the
     /// symbols subscribed with <see cref="SubscribeToTicksAsync"/> and, for every symbol of the
     /// platform, with <see cref="SubscribeToAllTicksAsync"/>. The server pushes them
@@ -368,9 +364,9 @@ public sealed class MT5V2SignalRClient : IAsyncDisposable
     /// When <paramref name="symbol"/> is <c>null</c>, every symbol's ticks flow through.
     /// The stream carries on after a reconnect; ticks of the gap are not replayed.</summary>
     public IAsyncEnumerable<MT5TickPayload> StreamTicksAsync(string? symbol = null, CancellationToken ct = default) =>
-        symbol is null
-            ? _session.StreamAsync<MT5TickPayload>("StreamTicks", Array.Empty<object?>(), ct)
-            : _session.StreamAsync<MT5TickPayload>("StreamTicks", new object?[] { symbol }, ct);
+        // ! SignalR does not apply C# default parameter values: the hub method is always invoked with its
+        //   one argument, null for "every symbol".
+        _session.StreamAsync<MT5TickPayload>("StreamTicks", new object?[] { symbol }, ct);
 
     /// <summary>Margin-call updates for the bound trade platform as an
     /// <see cref="IAsyncEnumerable{T}"/>. The stream carries on after a reconnect.</summary>

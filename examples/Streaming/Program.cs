@@ -1,21 +1,24 @@
 // Real-time streaming: live ticks over SignalR with auto-reconnect.
 //
-// Targets STAGING. Set credentials first:
+// Targets staging unless CPLUGIN_WEBAPI_ENV=prod. Set credentials first:
 //
-//     export WEBAPI_CLIENT_ID=your-client-id
-//     export WEBAPI_CLIENT_SECRET=your-client-secret
-//     export WEBAPI_SYMBOL=EURUSD          # optional, defaults to EURUSD
+//     export CPLUGIN_WEBAPI_CLIENT_ID=your-client-id
+//     export CPLUGIN_WEBAPI_CLIENT_SECRET=your-client-secret
+//     export CPLUGIN_WEBAPI_ENV=prod       # optional: prod, or staging (default)
+//     export CPLUGIN_WEBAPI_SYMBOL=EURUSD          # optional, defaults to EURUSD
 //     dotnet run --project examples/Streaming
 //
 // Press Ctrl+C to stop.
 
 using CPlugin.SaaSWebApi.Client;
 
-var clientId = Require("WEBAPI_CLIENT_ID");
-var clientSecret = Require("WEBAPI_CLIENT_SECRET");
-var symbol = Environment.GetEnvironmentVariable("WEBAPI_SYMBOL") ?? "EURUSD";
+var clientId = Require("CPLUGIN_WEBAPI_CLIENT_ID");
+var clientSecret = Require("CPLUGIN_WEBAPI_CLIENT_SECRET");
+var symbol = Environment.GetEnvironmentVariable("CPLUGIN_WEBAPI_SYMBOL") ?? "EURUSD";
 
-using var client = new CPluginWebApiClient(CPluginEnvironment.Staging, clientId, clientSecret);
+var env = Environment.GetEnvironmentVariable("CPLUGIN_WEBAPI_ENV")?.ToLowerInvariant() == "prod"
+    ? CPluginEnvironment.Prod : CPluginEnvironment.Staging;
+using var client = new CPluginWebApiClient(env, clientId, clientSecret);
 
 // * Auto-select the platform when only one exists.
 var platforms = await client.ListTradePlatformsAsync();
@@ -39,7 +42,6 @@ await using var hub = client.Realtime.MT4(tradePlatform);
 hub.OnMT4ConnectionStatus(s => Console.WriteLine($"[status] platform connected: {s.Connected}"));
 
 await hub.StartAsync(cts.Token);
-await hub.SubscribeToTicksAsync(symbol, cts.Token);
 
 try
 {
