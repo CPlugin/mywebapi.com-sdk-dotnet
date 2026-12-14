@@ -80,9 +80,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-    /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-    /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+    /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+    /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+    /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+    /// <br/>description.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ApiError
@@ -96,7 +97,7 @@ namespace CPlugin.SaaSWebApi.Models
         public WebApiErrorCode? Code { get; set; } = default!;
 
         /// <summary>
-        /// Raw MT4/MT5 manager result code, when the error came from the trading platform; otherwise null.
+        /// Raw MT4 result code when ApiError.Code is MT4Error; null otherwise. On MT5 the result name is in ApiError.Message.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("managerCode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ResultCode>))]
@@ -207,7 +208,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class BooleanApiResponse
@@ -217,9 +219,10 @@ namespace CPlugin.SaaSWebApi.Models
         public bool? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -371,7 +374,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DateTimeApiResponse
@@ -381,9 +385,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -536,11 +541,11 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class DealerBalanceRequest
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long Login { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public double Value { get; set; } = default!;
 
         /// <summary>
         /// if none specified - it will be Balance operation. Buy/Sell actions here - pointless.
@@ -549,8 +554,8 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnDealAction>))]
         public EnDealAction? Type { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public double Value { get; set; } = default!;
 
     }
 
@@ -572,7 +577,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DoubleApiResponse
@@ -582,9 +588,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -1605,8 +1612,8 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// This enumeration is used in the following methods:&lt;br /&gt;
-    /// <br/>IMTConSymbol::IECheckMode IMTConGroupSymbol::IECheckMode&lt;br /&gt;
-    /// <br/>IMTConGroupSymbol::IECheckModeDefault
+    /// <br/>IECheckMode IECheckMode&lt;br /&gt;
+    /// <br/>IECheckModeDefault
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum EnInstantMode
@@ -2253,7 +2260,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Int32ApiResponse
@@ -2263,9 +2271,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2282,7 +2291,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Int32MT4DailyReportListDictionaryApiResponse
@@ -2292,9 +2302,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<MT4DailyReport>?>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2326,7 +2337,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class JsonNodeApiResponse
@@ -2336,9 +2348,10 @@ namespace CPlugin.SaaSWebApi.Models
         public JsonNode? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2392,7 +2405,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 firewall (access) rule. Curated subset of
+    /// v2 record for a single MT4 firewall (access) rule. Curated subset of
     /// <br/>the platform's ConAccess struct — drops the 17-int Reserved padding.
     /// <br/>IpFrom/IpTo are widened from uint to long so the JSON-serialized
     /// <br/>numeric value fits inside JS Number safely (no precision loss).
@@ -2410,6 +2423,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Action { get; set; } = default!;
 
         /// <summary>
+        /// Free-form comment for the rule
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
         /// IP range start (uint widened to long for JSON safety)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ipFrom")]
@@ -2421,25 +2440,20 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("ipTo")]
         public long? IpTo { get; set; } = default!;
 
-        /// <summary>
-        /// Free-form comment for the rule
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4AccessApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 firewall (access) rule. Curated subset of
+        /// v2 record for a single MT4 firewall (access) rule. Curated subset of
         /// <br/>the platform's ConAccess struct — drops the 17-int Reserved padding.
         /// <br/>IpFrom/IpTo are widened from uint to long so the JSON-serialized
         /// <br/>numeric value fits inside JS Number safely (no precision loss).
@@ -2448,9 +2462,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Access? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2467,7 +2482,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4AccessListApiResponse
@@ -2477,9 +2493,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Access>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2502,42 +2519,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Filesystem path where full backups are written
+        /// Last archive backup completion timestamp (UTC)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fullBackupPath")]
-        public string? FullBackupPath { get; set; } = default!;
-
-        /// <summary>
-        /// Full backup schedule period (1h / 4h / 1d)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fullBackupPeriod")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<BackupExecutionPeriod>))]
-        public BackupExecutionPeriod? FullBackupPeriod { get; set; } = default!;
-
-        /// <summary>
-        /// How long full backups are retained (1m / 3m / 6m / 1y)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fullBackupStore")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<BackupStorePeriod>))]
-        public BackupStorePeriod? FullBackupStore { get; set; } = default!;
-
-        /// <summary>
-        /// Full backup time-shift in minutes
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fullBackupShift")]
-        public int? FullBackupShift { get; set; } = default!;
-
-        /// <summary>
-        /// Last full backup completion timestamp (UTC)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fullBackupLastTime")]
-        public System.DateTimeOffset? FullBackupLastTime { get; set; } = default!;
-
-        /// <summary>
-        /// Path to external processing directory
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalPath")]
-        public string? ExternalPath { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archiveLastTime")]
+        public System.DateTimeOffset? ArchiveLastTime { get; set; } = default!;
 
         /// <summary>
         /// Archive backup schedule period (5m / 15m / 30m / 1h)
@@ -2547,6 +2532,12 @@ namespace CPlugin.SaaSWebApi.Models
         public ArcBackupExecutionPeriod? ArchivePeriod { get; set; } = default!;
 
         /// <summary>
+        /// Archive backup time-shift in minutes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("archiveShift")]
+        public int? ArchiveShift { get; set; } = default!;
+
+        /// <summary>
         /// How long archive backups are retained (1w / 2w / 1m / 3m / 6m)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("archiveStore")]
@@ -2554,22 +2545,10 @@ namespace CPlugin.SaaSWebApi.Models
         public ArcBackupStorePeriod? ArchiveStore { get; set; } = default!;
 
         /// <summary>
-        /// Archive backup time-shift in minutes
+        /// Last export completion timestamp (UTC)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archiveShift")]
-        public int? ArchiveShift { get; set; } = default!;
-
-        /// <summary>
-        /// Last archive backup completion timestamp (UTC)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archiveLastTime")]
-        public System.DateTimeOffset? ArchiveLastTime { get; set; } = default!;
-
-        /// <summary>
-        /// Comma-separated list of exported securities
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exportSecurities")]
-        public string? ExportSecurities { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("exportLastTime")]
+        public System.DateTimeOffset? ExportLastTime { get; set; } = default!;
 
         /// <summary>
         /// Path to export script
@@ -2585,36 +2564,48 @@ namespace CPlugin.SaaSWebApi.Models
         public ExportExecutionPeriod? ExportPeriod { get; set; } = default!;
 
         /// <summary>
-        /// Last export completion timestamp (UTC)
+        /// Comma-separated list of exported securities
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exportLastTime")]
-        public System.DateTimeOffset? ExportLastTime { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("exportSecurities")]
+        public string? ExportSecurities { get; set; } = default!;
 
         /// <summary>
-        /// Server role in HA pair (stand-alone / master / slave)
+        /// Path to external processing directory
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("watchRole")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ServerRole>))]
-        public ServerRole? WatchRole { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("externalPath")]
+        public string? ExternalPath { get; set; } = default!;
 
         /// <summary>
-        /// Opposite server's IP:port string (not secret)
+        /// Last full backup completion timestamp (UTC)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("watchOpposite")]
-        public string? WatchOpposite { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("fullBackupLastTime")]
+        public System.DateTimeOffset? FullBackupLastTime { get; set; } = default!;
 
         /// <summary>
-        /// Watchdog IP (32-bit, raw platform representation)
+        /// Filesystem path where full backups are written
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("watchIp")]
-        public int? WatchIp { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("fullBackupPath")]
+        public string? FullBackupPath { get; set; } = default!;
 
         /// <summary>
-        /// Watchdog state
+        /// Full backup schedule period (1h / 4h / 1d)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("watchState")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WatchdogState>))]
-        public WatchdogState? WatchState { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("fullBackupPeriod")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<BackupExecutionPeriod>))]
+        public BackupExecutionPeriod? FullBackupPeriod { get; set; } = default!;
+
+        /// <summary>
+        /// Full backup time-shift in minutes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fullBackupShift")]
+        public int? FullBackupShift { get; set; } = default!;
+
+        /// <summary>
+        /// How long full backups are retained (1m / 3m / 6m / 1y)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fullBackupStore")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<BackupStorePeriod>))]
+        public BackupStorePeriod? FullBackupStore { get; set; } = default!;
 
         /// <summary>
         /// Watchdog failover mode
@@ -2624,16 +2615,42 @@ namespace CPlugin.SaaSWebApi.Models
         public WatchdogFailoverMode? WatchFailover { get; set; } = default!;
 
         /// <summary>
-        /// Watchdog response timeout, seconds
+        /// Watchdog IP (32-bit, raw platform representation)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("watchTimeout")]
-        public int? WatchTimeout { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("watchIp")]
+        public int? WatchIp { get; set; } = default!;
 
         /// <summary>
         /// Watchdog login
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("watchLogin")]
         public int? WatchLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Opposite server's IP:port string (not secret)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("watchOpposite")]
+        public string? WatchOpposite { get; set; } = default!;
+
+        /// <summary>
+        /// Server role in HA pair (stand-alone / master / slave)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("watchRole")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ServerRole>))]
+        public ServerRole? WatchRole { get; set; } = default!;
+
+        /// <summary>
+        /// Watchdog state
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("watchState")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WatchdogState>))]
+        public WatchdogState? WatchState { get; set; } = default!;
+
+        /// <summary>
+        /// Watchdog response timeout, seconds
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("watchTimeout")]
+        public int? WatchTimeout { get; set; } = default!;
 
         /// <summary>
         /// Watchdog last-seen timestamp (raw int — platform does not auto-convert)
@@ -2646,7 +2663,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4BackupApiResponse
@@ -2660,9 +2678,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Backup? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2677,7 +2696,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 backup file descriptor. Curated subset of
+    /// v2 record for a single MT4 backup file descriptor. Curated subset of
     /// <br/>the platform's `BackupInfo` — drops the 6-int reserved blob and
     /// <br/>keeps only the three consumer-facing fields.
     /// </summary>
@@ -2710,7 +2729,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4BackupInfoListApiResponse
@@ -2720,9 +2740,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4BackupInfo>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2737,7 +2758,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO returned by `AdmBalanceCheck`. Reports the difference between
+    /// Returned by `AdmBalanceCheck`. Reports the difference between
     /// <br/>the account's recorded balance and what the MT4 server recomputes from
     /// <br/>closed orders + balance operations. `Diff = 0` means the integrity
     /// <br/>check passed; non-zero means the recorded balance has drifted and would
@@ -2748,30 +2769,31 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Account login
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
         /// Difference (signed). Zero means balance integrity check passed.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("diff")]
         public double? Diff { get; set; } = default!;
+
+        /// <summary>
+        /// Account login
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4BalanceDiffApiResponse
     {
 
         /// <summary>
-        /// v2 DTO returned by `AdmBalanceCheck`. Reports the difference between
+        /// Returned by `AdmBalanceCheck`. Reports the difference between
         /// <br/>the account's recorded balance and what the MT4 server recomputes from
         /// <br/>closed orders + balance operations. `Diff = 0` means the integrity
         /// <br/>check passed; non-zero means the recorded balance has drifted and would
@@ -2781,9 +2803,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4BalanceDiff? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2800,7 +2823,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4BalanceDiffListApiResponse
@@ -2810,9 +2834,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4BalanceDiff>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2827,7 +2852,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one OHLC chart bar. Curated from the platform's `RateInfoEx`;
+    /// v2 record for one OHLC chart bar. Curated from the platform's `RateInfoEx`;
     /// <br/>drops the internal `SymbolMultiply`/`Digits` scaling helpers
     /// <br/>(callers don't need them — the platform's `buildRI` already
     /// <br/>normalised Open/High/Low/Close from raw int prices into floating point).
@@ -2837,16 +2862,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Bar timestamp (UTC, start of the bar's period)
+        /// Close price
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
-
-        /// <summary>
-        /// Open price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("open")]
-        public float? Open { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("close")]
+        public float? Close { get; set; } = default!;
 
         /// <summary>
         /// High price during the bar
@@ -2861,10 +2880,16 @@ namespace CPlugin.SaaSWebApi.Models
         public float? Low { get; set; } = default!;
 
         /// <summary>
-        /// Close price
+        /// Open price
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("close")]
-        public float? Close { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("open")]
+        public float? Open { get; set; } = default!;
+
+        /// <summary>
+        /// Bar timestamp (UTC, start of the bar's period)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
         /// Trading volume during the bar (lots × 100 in MT4 convention)
@@ -2877,7 +2902,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ChartBarListApiResponse
@@ -2887,9 +2913,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4ChartBar>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -2932,16 +2959,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Broker / company display name
+        /// Account allocation URL
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("owner")]
-        public string? Owner { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("accountUrl")]
+        public string? AccountUrl { get; set; } = default!;
 
         /// <summary>
-        /// Trade server name
+        /// Network adapters list (read only)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("adapters")]
+        public string? Adapters { get; set; } = default!;
 
         /// <summary>
         /// IP address assigned to the server
@@ -2950,29 +2977,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Address { get; set; } = default!;
 
         /// <summary>
-        /// Server port
+        /// Anti-flood control enabled flag
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("port")]
-        public int? Port { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
+        public int? AntiFlood { get; set; } = default!;
 
         /// <summary>
-        /// Socket timeout, seconds
+        /// Available bind addresses
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
-        public int? Timeout { get; set; } = default!;
-
-        /// <summary>
-        /// Demo-account subsystem type
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("demoAccountType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DemoAccountType>))]
-        public DemoAccountType? DemoAccountType { get; set; } = default!;
-
-        /// <summary>
-        /// Demo-account lifetime, days
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeOfDemo")]
-        public int? TimeOfDemo { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("bindAdresses")]
+        public System.Collections.Generic.List<int>? BindAdresses { get; set; } = default!;
 
         /// <summary>
         /// Daylight-correction setting
@@ -2981,46 +2995,11 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DaylightCorrection { get; set; } = default!;
 
         /// <summary>
-        /// Server time zone offset from UTC, in hours (DST-adjusted)
+        /// Demo-account subsystem type
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
-        public int? TimeZoneReal { get; set; } = default!;
-
-        /// <summary>
-        /// Server time zone offset from UTC, in hours
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
-        public int? TimeZone { get; set; } = default!;
-
-        /// <summary>
-        /// Time-synchronization server address
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeSync")]
-        public string? TimeSync { get; set; } = default!;
-
-        /// <summary>
-        /// Minimal authorized client version
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
-        public int? MinClient { get; set; } = default!;
-
-        /// <summary>
-        /// Minimal authorized API version
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
-        public int? MinApi { get; set; } = default!;
-
-        /// <summary>
-        /// Data-feed switch timeout, seconds
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("feederTimeout")]
-        public int? FeederTimeout { get; set; } = default!;
-
-        /// <summary>
-        /// Internal mail keep period
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keepEmails")]
-        public int? KeepEmails { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("demoAccountType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DemoAccountType>))]
+        public DemoAccountType? DemoAccountType { get; set; } = default!;
 
         /// <summary>
         /// End-of-day time: hour
@@ -3035,40 +3014,46 @@ namespace CPlugin.SaaSWebApi.Models
         public int? EndMinute { get; set; } = default!;
 
         /// <summary>
-        /// Optimization start time, minutes
+        /// Data-feed switch timeout, seconds
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationTime")]
-        public int? OptimizationTime { get; set; } = default!;
-
-        /// <summary>
-        /// Optimization last run time
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationLastTime")]
-        public int? OptimizationLastTime { get; set; } = default!;
-
-        /// <summary>
-        /// Optimization run counter
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationCounter")]
-        public int? OptimizationCounter { get; set; } = default!;
-
-        /// <summary>
-        /// Reserved for future use
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationUnused")]
-        public System.Collections.Generic.List<int>? OptimizationUnused { get; set; } = default!;
-
-        /// <summary>
-        /// Anti-flood control enabled flag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
-        public int? AntiFlood { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("feederTimeout")]
+        public int? FeederTimeout { get; set; } = default!;
 
         /// <summary>
         /// Maximum anti-flood connections
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("floodControl")]
         public int? FloodControl { get; set; } = default!;
+
+        /// <summary>
+        /// Internal mail keep period
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keepEmails")]
+        public int? KeepEmails { get; set; } = default!;
+
+        /// <summary>
+        /// Tick history keep period, days
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keepTicks")]
+        public int? KeepTicks { get; set; } = default!;
+
+        /// <summary>
+        /// Last activation date and time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastActivate")]
+        public System.DateTimeOffset? LastActivate { get; set; } = default!;
+
+        /// <summary>
+        /// Last assigned account login (read only)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
+        public int? LastLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Last assigned order ticket (read only)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastOrder")]
+        public int? LastOrder { get; set; } = default!;
 
         /// <summary>
         /// Live-update mode
@@ -3078,47 +3063,65 @@ namespace CPlugin.SaaSWebApi.Models
         public LiveUpdateMode? LiveUpdateMode { get; set; } = default!;
 
         /// <summary>
-        /// Last assigned order ticket (read only)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastOrder")]
-        public int? LastOrder { get; set; } = default!;
-
-        /// <summary>
-        /// Last assigned account login (read only)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
-        public int? LastLogin { get; set; } = default!;
-
-        /// <summary>
         /// Lost-commission account login (read only)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lostLogin")]
         public int? LostLogin { get; set; } = default!;
 
         /// <summary>
-        /// Overnight rollover mode
+        /// Minimal authorized API version
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rolloverMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RolloverMode>))]
-        public RolloverMode? RolloverMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
+        public int? MinApi { get; set; } = default!;
 
         /// <summary>
-        /// Path to the databases
+        /// Minimal authorized client version
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pathDatabase")]
-        public string? PathDatabase { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
+        public int? MinClient { get; set; } = default!;
 
         /// <summary>
-        /// Path to the history bases
+        /// Monthly statement generation schedule
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pathHistory")]
-        public string? PathHistory { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("monthlyStatementMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MonthlyStatementMode>))]
+        public MonthlyStatementMode? MonthlyStatementMode { get; set; } = default!;
 
         /// <summary>
-        /// Path to the logs
+        /// Trade server name
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pathLog")]
-        public string? PathLog { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization run counter
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationCounter")]
+        public int? OptimizationCounter { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization last run time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationLastTime")]
+        public int? OptimizationLastTime { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization start time, minutes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationTime")]
+        public int? OptimizationTime { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved for future use
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationUnused")]
+        public System.Collections.Generic.List<int>? OptimizationUnused { get; set; } = default!;
+
+        /// <summary>
+        /// Month of the last generated report
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("overmonthLastMonth")]
+        public int? OvermonthLastMonth { get; set; } = default!;
 
         /// <summary>
         /// Day of the last overnight
@@ -3139,28 +3142,47 @@ namespace CPlugin.SaaSWebApi.Models
         public int? OvernightPrevTime { get; set; } = default!;
 
         /// <summary>
-        /// Month of the last generated report
+        /// Broker / company display name
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("overmonthLastMonth")]
-        public int? OvermonthLastMonth { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("owner")]
+        public string? Owner { get; set; } = default!;
 
         /// <summary>
-        /// Network adapters list (read only)
+        /// Path to the databases
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("adapters")]
-        public string? Adapters { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("pathDatabase")]
+        public string? PathDatabase { get; set; } = default!;
 
         /// <summary>
-        /// Available bind addresses
+        /// Path to the history bases
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bindAdresses")]
-        public System.Collections.Generic.List<int>? BindAdresses { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("pathHistory")]
+        public string? PathHistory { get; set; } = default!;
 
         /// <summary>
-        /// Server version
+        /// Path to the logs
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("serverVersion")]
-        public int? ServerVersion { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("pathLog")]
+        public string? PathLog { get; set; } = default!;
+
+        /// <summary>
+        /// Server port
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("port")]
+        public int? Port { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved for future use
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
+        /// Overnight rollover mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rolloverMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RolloverMode>))]
+        public RolloverMode? RolloverMode { get; set; } = default!;
 
         /// <summary>
         /// Server build number
@@ -3169,10 +3191,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? ServerBuild { get; set; } = default!;
 
         /// <summary>
-        /// Web services access list (comma separated IP addresses)
+        /// Server version
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("webAdresses")]
-        public System.Collections.Generic.List<int>? WebAdresses { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("serverVersion")]
+        public int? ServerVersion { get; set; } = default!;
 
         /// <summary>
         /// Statement generation mode
@@ -3182,47 +3204,22 @@ namespace CPlugin.SaaSWebApi.Models
         public StatementMode? StatementMode { get; set; } = default!;
 
         /// <summary>
-        /// Monthly statement generation schedule
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("monthlyStatementMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MonthlyStatementMode>))]
-        public MonthlyStatementMode? MonthlyStatementMode { get; set; } = default!;
-
-        /// <summary>
-        /// Tick history keep period, days
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keepTicks")]
-        public int? KeepTicks { get; set; } = default!;
-
-        /// <summary>
         /// Generate statements at weekends
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("statementWeekend")]
         public int? StatementWeekend { get; set; } = default!;
 
         /// <summary>
-        /// Reserved for future use
+        /// Last stop delay
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
-        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
-
-        /// <summary>
-        /// Last activation date and time
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastActivate")]
-        public System.DateTimeOffset? LastActivate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("stopDelay")]
+        public int? StopDelay { get; set; } = default!;
 
         /// <summary>
         /// Last stop date and time
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("stopLast")]
         public System.DateTimeOffset? StopLast { get; set; } = default!;
-
-        /// <summary>
-        /// Last stop delay
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("stopDelay")]
-        public int? StopDelay { get; set; } = default!;
 
         /// <summary>
         /// Last stop reason
@@ -3232,17 +3229,48 @@ namespace CPlugin.SaaSWebApi.Models
         public ServerStopReason? StopReason { get; set; } = default!;
 
         /// <summary>
-        /// Account allocation URL
+        /// Demo-account lifetime, days
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accountUrl")]
-        public string? AccountUrl { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeOfDemo")]
+        public int? TimeOfDemo { get; set; } = default!;
+
+        /// <summary>
+        /// Time-synchronization server address
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeSync")]
+        public string? TimeSync { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone offset from UTC, in hours
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
+        public int? TimeZone { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone offset from UTC, in hours (DST-adjusted)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
+        public int? TimeZoneReal { get; set; } = default!;
+
+        /// <summary>
+        /// Socket timeout, seconds
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
+        public int? Timeout { get; set; } = default!;
+
+        /// <summary>
+        /// Web services access list (comma separated IP addresses)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("webAdresses")]
+        public System.Collections.Generic.List<int>? WebAdresses { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4CommonApiResponse
@@ -3258,9 +3286,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Common? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3284,29 +3313,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trade server name
+        /// Account allocation URL
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("accountUrl")]
+        public string? AccountUrl { get; set; } = default!;
 
         /// <summary>
-        /// Socket timeout, seconds
+        /// Anti-flood control enabled flag
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
-        public int? Timeout { get; set; } = default!;
-
-        /// <summary>
-        /// Demo-account subsystem type
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("demoAccountType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DemoAccountType>))]
-        public DemoAccountType? DemoAccountType { get; set; } = default!;
-
-        /// <summary>
-        /// Demo-account lifetime, days
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeOfDemo")]
-        public int? TimeOfDemo { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
+        public int? AntiFlood { get; set; } = default!;
 
         /// <summary>
         /// Daylight-correction setting
@@ -3315,40 +3331,11 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DaylightCorrection { get; set; } = default!;
 
         /// <summary>
-        /// Server time zone offset from UTC, in hours (DST-adjusted)
+        /// Demo-account subsystem type
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
-        public int? TimeZoneReal { get; set; } = default!;
-
-        /// <summary>
-        /// Server time zone offset from UTC, in hours
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
-        public int? TimeZone { get; set; } = default!;
-
-        /// <summary>
-        /// Minimal authorized client version
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
-        public int? MinClient { get; set; } = default!;
-
-        /// <summary>
-        /// Minimal authorized API version
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
-        public int? MinApi { get; set; } = default!;
-
-        /// <summary>
-        /// Data-feed switch timeout, seconds
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("feederTimeout")]
-        public int? FeederTimeout { get; set; } = default!;
-
-        /// <summary>
-        /// Internal mail keep period
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keepEmails")]
-        public int? KeepEmails { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("demoAccountType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DemoAccountType>))]
+        public DemoAccountType? DemoAccountType { get; set; } = default!;
 
         /// <summary>
         /// End-of-day time: hour
@@ -3363,40 +3350,46 @@ namespace CPlugin.SaaSWebApi.Models
         public int? EndMinute { get; set; } = default!;
 
         /// <summary>
-        /// Optimization start time, minutes
+        /// Data-feed switch timeout, seconds
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationTime")]
-        public int? OptimizationTime { get; set; } = default!;
-
-        /// <summary>
-        /// Optimization last run time
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationLastTime")]
-        public int? OptimizationLastTime { get; set; } = default!;
-
-        /// <summary>
-        /// Optimization run counter
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationCounter")]
-        public int? OptimizationCounter { get; set; } = default!;
-
-        /// <summary>
-        /// Reserved for future use
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optimizationUnused")]
-        public System.Collections.Generic.List<int>? OptimizationUnused { get; set; } = default!;
-
-        /// <summary>
-        /// Anti-flood control enabled flag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
-        public int? AntiFlood { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("feederTimeout")]
+        public int? FeederTimeout { get; set; } = default!;
 
         /// <summary>
         /// Maximum anti-flood connections
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("floodControl")]
         public int? FloodControl { get; set; } = default!;
+
+        /// <summary>
+        /// Internal mail keep period
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keepEmails")]
+        public int? KeepEmails { get; set; } = default!;
+
+        /// <summary>
+        /// Tick history keep period, days
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keepTicks")]
+        public int? KeepTicks { get; set; } = default!;
+
+        /// <summary>
+        /// Last activation date and time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastActivate")]
+        public System.DateTimeOffset? LastActivate { get; set; } = default!;
+
+        /// <summary>
+        /// Last assigned account login (read only)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
+        public int? LastLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Last assigned order ticket (read only)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastOrder")]
+        public int? LastOrder { get; set; } = default!;
 
         /// <summary>
         /// Live-update mode
@@ -3406,29 +3399,65 @@ namespace CPlugin.SaaSWebApi.Models
         public LiveUpdateMode? LiveUpdateMode { get; set; } = default!;
 
         /// <summary>
-        /// Last assigned order ticket (read only)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastOrder")]
-        public int? LastOrder { get; set; } = default!;
-
-        /// <summary>
-        /// Last assigned account login (read only)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
-        public int? LastLogin { get; set; } = default!;
-
-        /// <summary>
         /// Lost-commission account login (read only)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lostLogin")]
         public int? LostLogin { get; set; } = default!;
 
         /// <summary>
-        /// Overnight rollover mode
+        /// Minimal authorized API version
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rolloverMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RolloverMode>))]
-        public RolloverMode? RolloverMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
+        public int? MinApi { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal authorized client version
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
+        public int? MinClient { get; set; } = default!;
+
+        /// <summary>
+        /// Monthly statement generation schedule
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("monthlyStatementMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MonthlyStatementMode>))]
+        public MonthlyStatementMode? MonthlyStatementMode { get; set; } = default!;
+
+        /// <summary>
+        /// Trade server name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization run counter
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationCounter")]
+        public int? OptimizationCounter { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization last run time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationLastTime")]
+        public int? OptimizationLastTime { get; set; } = default!;
+
+        /// <summary>
+        /// Optimization start time, minutes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationTime")]
+        public int? OptimizationTime { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved for future use
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optimizationUnused")]
+        public System.Collections.Generic.List<int>? OptimizationUnused { get; set; } = default!;
+
+        /// <summary>
+        /// Month of the last generated report
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("overmonthLastMonth")]
+        public int? OvermonthLastMonth { get; set; } = default!;
 
         /// <summary>
         /// Day of the last overnight
@@ -3449,22 +3478,23 @@ namespace CPlugin.SaaSWebApi.Models
         public int? OvernightPrevTime { get; set; } = default!;
 
         /// <summary>
-        /// Month of the last generated report
+        /// Overnight rollover mode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("overmonthLastMonth")]
-        public int? OvermonthLastMonth { get; set; } = default!;
-
-        /// <summary>
-        /// Server version
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("serverVersion")]
-        public int? ServerVersion { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("rolloverMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RolloverMode>))]
+        public RolloverMode? RolloverMode { get; set; } = default!;
 
         /// <summary>
         /// Server build number
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("serverBuild")]
         public int? ServerBuild { get; set; } = default!;
+
+        /// <summary>
+        /// Server version
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("serverVersion")]
+        public int? ServerVersion { get; set; } = default!;
 
         /// <summary>
         /// Statement generation mode
@@ -3474,41 +3504,22 @@ namespace CPlugin.SaaSWebApi.Models
         public StatementMode? StatementMode { get; set; } = default!;
 
         /// <summary>
-        /// Monthly statement generation schedule
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("monthlyStatementMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MonthlyStatementMode>))]
-        public MonthlyStatementMode? MonthlyStatementMode { get; set; } = default!;
-
-        /// <summary>
-        /// Tick history keep period, days
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keepTicks")]
-        public int? KeepTicks { get; set; } = default!;
-
-        /// <summary>
         /// Generate statements at weekends
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("statementWeekend")]
         public int? StatementWeekend { get; set; } = default!;
 
         /// <summary>
-        /// Last activation date and time
+        /// Last stop delay
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastActivate")]
-        public System.DateTimeOffset? LastActivate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("stopDelay")]
+        public int? StopDelay { get; set; } = default!;
 
         /// <summary>
         /// Last stop date and time
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("stopLast")]
         public System.DateTimeOffset? StopLast { get; set; } = default!;
-
-        /// <summary>
-        /// Last stop delay
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("stopDelay")]
-        public int? StopDelay { get; set; } = default!;
 
         /// <summary>
         /// Last stop reason
@@ -3518,17 +3529,36 @@ namespace CPlugin.SaaSWebApi.Models
         public ServerStopReason? StopReason { get; set; } = default!;
 
         /// <summary>
-        /// Account allocation URL
+        /// Demo-account lifetime, days
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accountUrl")]
-        public string? AccountUrl { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeOfDemo")]
+        public int? TimeOfDemo { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone offset from UTC, in hours
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
+        public int? TimeZone { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone offset from UTC, in hours (DST-adjusted)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
+        public int? TimeZoneReal { get; set; } = default!;
+
+        /// <summary>
+        /// Socket timeout, seconds
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
+        public int? Timeout { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4CommonShortApiResponse
@@ -3543,9 +3573,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4CommonShort? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3560,7 +3591,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 mutator DTO for MT4 server-wide common settings: a partial record over the platform's
+    /// Request record for MT4 server-wide common settings: a partial record over the platform's
     /// <br/>`ConCommon` struct.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -3568,22 +3599,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trade server display name.
+        /// Anti-flood threshold (requests per second).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Broker / company display name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("owner")]
-        public string? Owner { get; set; } = default!;
-
-        /// <summary>
-        /// Server time zone offset from UTC, in hours.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
-        public int? TimeZone { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
+        public int? AntiFlood { get; set; } = default!;
 
         /// <summary>
         /// DST correction setting (server-specific integer).
@@ -3592,28 +3611,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DaylightCorrection { get; set; } = default!;
 
         /// <summary>
-        /// Real time-zone (no DST) offset from UTC, in hours.
+        /// Flood-control behaviour mode.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
-        public int? TimeZoneReal { get; set; } = default!;
-
-        /// <summary>
-        /// NTP server hostname for clock sync.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeSync")]
-        public string? TimeSync { get; set; } = default!;
-
-        /// <summary>
-        /// Minimum acceptable client build number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
-        public int? MinClient { get; set; } = default!;
-
-        /// <summary>
-        /// Minimum client API build the trade server accepts.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
-        public int? MinApi { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("floodControl")]
+        public int? FloodControl { get; set; } = default!;
 
         /// <summary>
         /// How long (days) to keep mailbox messages.
@@ -3628,21 +3629,51 @@ namespace CPlugin.SaaSWebApi.Models
         public int? KeepTicks { get; set; } = default!;
 
         /// <summary>
-        /// Anti-flood threshold (requests per second).
+        /// Minimum client API build the trade server accepts.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("antiFlood")]
-        public int? AntiFlood { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("minApi")]
+        public int? MinApi { get; set; } = default!;
 
         /// <summary>
-        /// Flood-control behaviour mode.
+        /// Minimum acceptable client build number.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("floodControl")]
-        public int? FloodControl { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("minClient")]
+        public int? MinClient { get; set; } = default!;
+
+        /// <summary>
+        /// Trade server display name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Broker / company display name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("owner")]
+        public string? Owner { get; set; } = default!;
+
+        /// <summary>
+        /// NTP server hostname for clock sync.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeSync")]
+        public string? TimeSync { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone offset from UTC, in hours.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
+        public int? TimeZone { get; set; } = default!;
+
+        /// <summary>
+        /// Real time-zone (no DST) offset from UTC, in hours.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZoneReal")]
+        public int? TimeZoneReal { get; set; } = default!;
 
     }
 
     /// <summary>
-    /// v2 DTO mirroring the platform's `DailyReport`: one end-of-day
+    /// v2 record mirroring the platform's `DailyReport`: one end-of-day
     /// <br/>balance/equity/PnL snapshot for a single account. Used by the broker
     /// <br/>daily-report family (per-login query, bulk pull, incremental sync).
     /// <br/>Internal underscore-prefixed unix-time field, the `Next` pointer
@@ -3656,28 +3687,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Account login the report belongs to
+        /// Balance at the end of the reporting day
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Day boundary timestamp (platform internal: __time32_t, server-local time)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ctm")]
-        public System.DateTimeOffset? Ctm { get; set; } = default!;
-
-        /// <summary>
-        /// Trading group the account was in on that day
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Free-form bank/payment identifier recorded with the day's deposits
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bank")]
-        public string? Bank { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("balance")]
+        public double? Balance { get; set; } = default!;
 
         /// <summary>
         /// Balance at the start of the reporting day
@@ -3686,16 +3699,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BalancePrev { get; set; } = default!;
 
         /// <summary>
-        /// Balance at the end of the reporting day
+        /// Free-form bank/payment identifier recorded with the day's deposits
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("balance")]
-        public double? Balance { get; set; } = default!;
-
-        /// <summary>
-        /// Net deposits credited within the day (positive = inflow)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("deposit")]
-        public double? Deposit { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("bank")]
+        public string? Bank { get; set; } = default!;
 
         /// <summary>
         /// Credit balance at end-of-day
@@ -3704,22 +3711,34 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Credit { get; set; } = default!;
 
         /// <summary>
-        /// Closed-position profit/loss realised within the day
+        /// Day boundary timestamp (platform internal: __time32_t, server-local time)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitClosed")]
-        public double? ProfitClosed { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ctm")]
+        public System.DateTimeOffset? Ctm { get; set; } = default!;
 
         /// <summary>
-        /// Floating (open-position) profit/loss at end-of-day
+        /// Net deposits credited within the day (positive = inflow)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("deposit")]
+        public double? Deposit { get; set; } = default!;
 
         /// <summary>
         /// Equity at end-of-day (Balance + Credit + Profit)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("equity")]
         public double? Equity { get; set; } = default!;
+
+        /// <summary>
+        /// Trading group the account was in on that day
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Account login the report belongs to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
         /// <summary>
         /// Used margin at end-of-day
@@ -3733,12 +3752,25 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("marginFree")]
         public double? MarginFree { get; set; } = default!;
 
+        /// <summary>
+        /// Floating (open-position) profit/loss at end-of-day
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
+
+        /// <summary>
+        /// Closed-position profit/loss realised within the day
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitClosed")]
+        public double? ProfitClosed { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4DailyReportListApiResponse
@@ -3748,9 +3780,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4DailyReport>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3765,7 +3798,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 access-server (DataServer) configuration entry.
+    /// v2 record for a single MT4 access-server (DataServer) configuration entry.
     /// <br/>Curated subset of the platform's ConDataServer — drops the internal
     /// <br/>Reserved1/Reserved2 padding and the Next pointer chain. Loading and
     /// <br/>IpInternal are widened from uint to long for JSON-safe numeric
@@ -3776,10 +3809,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Server address as "host:port" or "host"
+        /// Free-form server description
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public string? Server { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
 
         /// <summary>
         /// Server IP (raw platform int — sign-preserved; high-bit IPs may serialize as negative)
@@ -3788,10 +3821,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Ip { get; set; } = default!;
 
         /// <summary>
-        /// Free-form server description
+        /// Internal IP address (widened uint → long)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ipInternal")]
+        public long? IpInternal { get; set; } = default!;
 
         /// <summary>
         /// Whether the server can act as a proxy (0/1; raw platform int preserved)
@@ -3800,10 +3833,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? IsProxy { get; set; } = default!;
 
         /// <summary>
-        /// Connection priority: 0-7 base, 255 = idle
+        /// Failover-witness flag (0 / 1)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priority")]
-        public int? Priority { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("isWitness")]
+        public int? IsWitness { get; set; } = default!;
 
         /// <summary>
         /// Reported server load (UINT_MAX = no information reported)
@@ -3812,30 +3845,31 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Loading { get; set; } = default!;
 
         /// <summary>
-        /// Internal IP address (widened uint → long)
+        /// Connection priority: 0-7 base, 255 = idle
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ipInternal")]
-        public long? IpInternal { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("priority")]
+        public int? Priority { get; set; } = default!;
 
         /// <summary>
-        /// Failover-witness flag (0 / 1)
+        /// Server address as "host:port" or "host"
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isWitness")]
-        public int? IsWitness { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public string? Server { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4DataServerApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 access-server (DataServer) configuration entry.
+        /// v2 record for a single MT4 access-server (DataServer) configuration entry.
         /// <br/>Curated subset of the platform's ConDataServer — drops the internal
         /// <br/>Reserved1/Reserved2 padding and the Next pointer chain. Loading and
         /// <br/>IpInternal are widened from uint to long for JSON-safe numeric
@@ -3845,9 +3879,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4DataServer? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3864,7 +3899,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4DataServerListApiResponse
@@ -3874,9 +3910,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4DataServer>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3900,12 +3937,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Currency code the exposure is reported in (e.g. USD)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
-
-        /// <summary>
         /// Net client volume held by the broker in this currency
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clients")]
@@ -3917,12 +3948,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("coverage")]
         public double? Coverage { get; set; } = default!;
 
+        /// <summary>
+        /// Currency code the exposure is reported in (e.g. USD)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ExposureValueApiResponse
@@ -3937,9 +3975,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4ExposureValue? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3956,7 +3995,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ExposureValueListApiResponse
@@ -3966,9 +4006,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4ExposureValue>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -3983,7 +4024,74 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 quote/news feeder configuration. Curated
+    /// v2 record for binary `ExternalCommand` roundtrips (sidecar-only).
+    /// <br/>The MT4 server's plugin API has no enforced wire-format — clients
+    /// <br/>agree with their plugin on the binary layout and pass arbitrary
+    /// <br/>bytes through this endpoint.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ExternalCommandBinaryRequest
+    {
+
+        /// <summary>
+        /// Binary payload to send to the plugin (base64-encoded)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public byte[]? Data { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for the response of `ExternalCommandBinary` (sidecar-only).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ExternalCommandBinaryResponse
+    {
+
+        /// <summary>
+        /// Binary payload received from the first plugin that returned RET_OK (base64-encoded)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public byte[]? Data { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ExternalCommandBinaryResponseApiResponse
+    {
+
+        /// <summary>
+        /// v2 record for the response of `ExternalCommandBinary` (sidecar-only).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public MT4ExternalCommandBinaryResponse? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for a single MT4 quote/news feeder configuration. Curated
     /// <br/>subset of the platform's ConFeeder — drops the platform's Unused
     /// <br/>reserved blob AND the `Password` field (datafeed credentials).
     /// </summary>
@@ -3992,34 +4100,17 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Feeder name (used as cursor key — assumed unique)
+        /// Reconnect count before switching to sleep timeout
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("attempsSleep")]
+        public int? AttempsSleep { get; set; } = default!;
 
         /// <summary>
-        /// Datafeed loader filename (DLL or script path)
+        /// Feed mode (quotes / news / both — platform enum)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("file")]
-        public string? File { get; set; } = default!;
-
-        /// <summary>
-        /// Upstream feeder server address
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public string? Server { get; set; } = default!;
-
-        /// <summary>
-        /// Datafeed login (upstream credential identifier)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public string? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Keywords for news filtering
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keywords")]
-        public string? Keywords { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("dataFeedMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DataFeedMode>))]
+        public DataFeedMode? DataFeedMode { get; set; } = default!;
 
         /// <summary>
         /// Enable flag (0 = disabled, 1 = enabled — raw platform int)
@@ -4028,11 +4119,40 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Enable { get; set; } = default!;
 
         /// <summary>
-        /// Feed mode (quotes / news / both — platform enum)
+        /// Datafeed loader filename (DLL or script path)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dataFeedMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DataFeedMode>))]
-        public DataFeedMode? DataFeedMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("file")]
+        public string? File { get; set; } = default!;
+
+        /// <summary>
+        /// Keywords for news filtering
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keywords")]
+        public string? Keywords { get; set; } = default!;
+
+        /// <summary>
+        /// Datafeed login (upstream credential identifier)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public string? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Feeder name (used as cursor key — assumed unique)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// News language id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsLangId")]
+        public int? NewsLangId { get; set; } = default!;
+
+        /// <summary>
+        /// Upstream feeder server address
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public string? Server { get; set; } = default!;
 
         /// <summary>
         /// Maximum freeze time in seconds before considered stalled (default ~120)
@@ -4052,31 +4172,20 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("timeoutSleep")]
         public int? TimeoutSleep { get; set; } = default!;
 
-        /// <summary>
-        /// Reconnect count before switching to sleep timeout
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attempsSleep")]
-        public int? AttempsSleep { get; set; } = default!;
-
-        /// <summary>
-        /// News language id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("newsLangId")]
-        public int? NewsLangId { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4FeederApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 quote/news feeder configuration. Curated
+        /// v2 record for a single MT4 quote/news feeder configuration. Curated
         /// <br/>subset of the platform's ConFeeder — drops the platform's Unused
         /// <br/>reserved blob AND the `Password` field (datafeed credentials).
         /// </summary>
@@ -4084,9 +4193,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Feeder? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4103,7 +4213,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4FeederListApiResponse
@@ -4113,9 +4224,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Feeder>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4130,7 +4242,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 STP gateway-account configuration entry.
+    /// v2 record for a single MT4 STP gateway-account configuration entry.
     /// <br/>Curated subset of the platform's ConGatewayAccount — drops the
     /// <br/>23-int Reserved block AND the `Password` field (STP MT4
     /// <br/>credential to the external server). NotifyLogins is preserved
@@ -4141,46 +4253,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Whether the gateway-account entry is active
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enable")]
-        public bool? Enable { get; set; } = default!;
-
-        /// <summary>
-        /// Public name of the gateway account
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Internal id (stable identifier)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public int? Id { get; set; } = default!;
-
-        /// <summary>
-        /// Gateway type (obsolete in modern MT4 builds — preserved for API completeness)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
-
-        /// <summary>
-        /// STP MT4 login (account number on the external server)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
         /// External MT4 server address (host:port string)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("address")]
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Logins of broker managers receiving internal-email gateway notifications (fixed-size 8 slots)
+        /// Whether the gateway-account entry is active
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("notifyLogins")]
-        public System.Collections.Generic.List<int>? NotifyLogins { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public bool? Enable { get; set; } = default!;
 
         /// <summary>
         /// Gateway-account flag bitmap (platform enum, serialized as string)
@@ -4189,19 +4271,50 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnGatewayAccountFlags>))]
         public EnGatewayAccountFlags? Flags { get; set; } = default!;
 
+        /// <summary>
+        /// Internal id (stable identifier)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// STP MT4 login (account number on the external server)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Public name of the gateway account
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Logins of broker managers receiving internal-email gateway notifications (fixed-size 8 slots)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("notifyLogins")]
+        public System.Collections.Generic.List<int>? NotifyLogins { get; set; } = default!;
+
+        /// <summary>
+        /// Gateway type (obsolete in modern MT4 builds — preserved for API completeness)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayAccountApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 STP gateway-account configuration entry.
+        /// v2 record for a single MT4 STP gateway-account configuration entry.
         /// <br/>Curated subset of the platform's ConGatewayAccount — drops the
         /// <br/>23-int Reserved block AND the `Password` field (STP MT4
         /// <br/>credential to the external server). NotifyLogins is preserved
@@ -4211,9 +4324,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4GatewayAccount? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4230,7 +4344,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayAccountListApiResponse
@@ -4240,9 +4355,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4GatewayAccount>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4257,7 +4373,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 gateway markup rule. Curated subset of the
+    /// v2 record for a single MT4 gateway markup rule. Curated subset of the
     /// <br/>the platform's ConGatewayMarkup — drops the 16-int Reserved padding.
     /// <br/>Source describes the external symbol (or a wildcard/group mask)
     /// <br/>being mapped onto Symbol on this server, with per-side spread
@@ -4266,6 +4382,30 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayMarkup
     {
+
+        /// <summary>
+        /// Gateway-account internal id (obsolete — see AccountName note)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("accountId")]
+        public int? AccountId { get; set; } = default!;
+
+        /// <summary>
+        /// Gateway-account name (obsolete in modern MT4 builds — preserved for API completeness)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("accountName")]
+        public string? AccountName { get; set; } = default!;
+
+        /// <summary>
+        /// Ask-side markup in pips (added to the external ask quote)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("askMarkup")]
+        public int? AskMarkup { get; set; } = default!;
+
+        /// <summary>
+        /// Bid-side markup in pips (added to the external bid quote)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bidMarkup")]
+        public int? BidMarkup { get; set; } = default!;
 
         /// <summary>
         /// Whether the markup rule is active
@@ -4285,43 +4425,20 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
         public string? Symbol { get; set; } = default!;
 
-        /// <summary>
-        /// Gateway-account name (obsolete in modern MT4 builds — preserved for API completeness)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accountName")]
-        public string? AccountName { get; set; } = default!;
-
-        /// <summary>
-        /// Gateway-account internal id (obsolete — see AccountName note)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accountId")]
-        public int? AccountId { get; set; } = default!;
-
-        /// <summary>
-        /// Bid-side markup in pips (added to the external bid quote)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bidMarkup")]
-        public int? BidMarkup { get; set; } = default!;
-
-        /// <summary>
-        /// Ask-side markup in pips (added to the external ask quote)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("askMarkup")]
-        public int? AskMarkup { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayMarkupApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 gateway markup rule. Curated subset of the
+        /// v2 record for a single MT4 gateway markup rule. Curated subset of the
         /// <br/>the platform's ConGatewayMarkup — drops the 16-int Reserved padding.
         /// <br/>Source describes the external symbol (or a wildcard/group mask)
         /// <br/>being mapped onto Symbol on this server, with per-side spread
@@ -4331,9 +4448,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4GatewayMarkup? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4350,7 +4468,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayMarkupListApiResponse
@@ -4360,9 +4479,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4GatewayMarkup>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4377,7 +4497,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 gateway-rule entry (STP execution routing
+    /// v2 record for a single MT4 gateway-rule entry (STP execution routing
     /// <br/>policy). Curated subset of the platform's ConGatewayRule — drops the
     /// <br/>internal RequestRreserved/ExeReserved padding blocks.
     /// <br/>&lt;br&gt;
@@ -4398,22 +4518,10 @@ namespace CPlugin.SaaSWebApi.Models
         public bool? Enable { get; set; } = default!;
 
         /// <summary>
-        /// Public name of the rule (assumed unique within the rules table — used as cursor key)
+        /// Execution gateway-account internal id
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Order-matching symbol name, mask, or symbol-group identifier
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("requestSymbol")]
-        public string? RequestSymbol { get; set; } = default!;
-
-        /// <summary>
-        /// Order-matching account group name or group mask
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("requestGroup")]
-        public string? RequestGroup { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("exeAccountId")]
+        public int? ExeAccountId { get; set; } = default!;
 
         /// <summary>
         /// Execution gateway-account name
@@ -4422,28 +4530,22 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ExeAccountName { get; set; } = default!;
 
         /// <summary>
-        /// Execution gateway-account internal id
+        /// Current open position on the execution account
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeAccountId")]
-        public int? ExeAccountId { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("exeAccountPos")]
+        public int? ExeAccountPos { get; set; } = default!;
+
+        /// <summary>
+        /// Execution flags bitmap (raw platform int)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exeFlags")]
+        public int? ExeFlags { get; set; } = default!;
 
         /// <summary>
         /// Maximum allowed deviation (pips) between requested and executed price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("exeMaxDeviation")]
         public int? ExeMaxDeviation { get; set; } = default!;
-
-        /// <summary>
-        /// Maximum slippage in pips on profit-side execution
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeMaxProfitSlippage")]
-        public int? ExeMaxProfitSlippage { get; set; } = default!;
-
-        /// <summary>
-        /// Maximum slippage volume in lots on profit-side execution
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeMaxProfitSlippageLots")]
-        public int? ExeMaxProfitSlippageLots { get; set; } = default!;
 
         /// <summary>
         /// Maximum slippage in pips on losing-side execution
@@ -4458,10 +4560,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? ExeMaxLosingSlippageLots { get; set; } = default!;
 
         /// <summary>
-        /// Current open position on the execution account
+        /// Maximum slippage in pips on profit-side execution
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeAccountPos")]
-        public int? ExeAccountPos { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("exeMaxProfitSlippage")]
+        public int? ExeMaxProfitSlippage { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum slippage volume in lots on profit-side execution
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exeMaxProfitSlippageLots")]
+        public int? ExeMaxProfitSlippageLots { get; set; } = default!;
 
         /// <summary>
         /// Coverage percentage (volume routed externally vs. internal book)
@@ -4470,24 +4578,37 @@ namespace CPlugin.SaaSWebApi.Models
         public int? ExeVolumePercent { get; set; } = default!;
 
         /// <summary>
-        /// Execution flags bitmap (raw platform int)
+        /// Public name of the rule (assumed unique within the rules table — used as cursor key)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeFlags")]
-        public int? ExeFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Order-matching account group name or group mask
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("requestGroup")]
+        public string? RequestGroup { get; set; } = default!;
+
+        /// <summary>
+        /// Order-matching symbol name, mask, or symbol-group identifier
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("requestSymbol")]
+        public string? RequestSymbol { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayRuleApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 gateway-rule entry (STP execution routing
+        /// v2 record for a single MT4 gateway-rule entry (STP execution routing
         /// <br/>policy). Curated subset of the platform's ConGatewayRule — drops the
         /// <br/>internal RequestRreserved/ExeReserved padding blocks.
         /// <br/>&lt;br&gt;
@@ -4501,9 +4622,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4GatewayRule? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4520,7 +4642,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayRuleListApiResponse
@@ -4530,9 +4653,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4GatewayRule>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4547,58 +4671,51 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing a trading group configuration. Curated subset of the
-    /// <br/>the platform's `ConGroup` — exposes the configuration fields that callers
-    /// <br/>need to inspect margin/leverage/rights settings.
-    /// <br/>            
-    /// <br/>Deliberately omitted from v2 (vs v1's full ConGroup shape):
-    /// <br/>  * `SmtpServer`, `SmtpLogin`, `SmtpPassword` — SMTP
-    /// <br/>    credentials must never cross the v2 boundary regardless of access
-    /// <br/>    level. `SmtpServer` alone is dropped too because a server name
-    /// <br/>    is rarely useful without its credentials and exposes infra topology.
-    /// <br/>  * `Templates` — server-side filesystem path, irrelevant to API
-    /// <br/>    consumers and a minor information-disclosure risk.
-    /// <br/>  * `SecuritiesHash` — opaque byte[], platform bookkeeping.
-    /// <br/>  * `Reserved`, `UnusedRights`, `SecGroups[32]`,
-    /// <br/>    `SecMargins[128]` — reserved/internal arrays. The two nested
-    /// <br/>    arrays (SecGroups, SecMargins) deserve their own dedicated v2
-    /// <br/>    endpoints (`GroupSecGroupsGet/{group}`, `GroupSecMarginsGet/{group}`)
-    /// <br/>    planned for Wave 3 — including them here would balloon the DTO.
-    /// <br/>  * `NewsLanguages` (uint[]) and `NewsLanguagesTotal` —
-    /// <br/>    rarely consumed; can be added later once the use case is clear.
-    /// <br/>            
-    /// <br/>Enums (`OTPMode`, `MarginMode`, `NewsMode`,
-    /// <br/>`MarginControllingType`) are returned as their names;
-    /// <br/>`GroupRights` is a flags string, the names of the set bits.
+    /// Trading group configuration: margin, leverage, rights and news settings.
+    /// <br/>Server file paths, mail-server credentials and platform-internal arrays are not returned;
+    /// <br/>the security entries of a group are read with `GroupSecGroupsGet` and
+    /// <br/>`GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
+    /// <br/>flags string holding the names of the set bits.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Group
     {
 
         /// <summary>
-        /// Group name (unique per platform, max 16 chars)
+        /// Maximum balance under which an account is eligible for archiving
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archiveMaxBalance")]
+        public int? ArchiveMaxBalance { get; set; } = default!;
 
         /// <summary>
-        /// 0 = group disabled, non-zero = enabled (accounts in this group can log in)
+        /// Pending orders clean-up period (days)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enable")]
-        public int? Enable { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archivePendingPeriod")]
+        public int? ArchivePendingPeriod { get; set; } = default!;
 
         /// <summary>
-        /// Trade confirmation timeout, seconds
+        /// Inactivity period (days) before account moves to archive
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
-        public int? Timeout { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archivePeriod")]
+        public int? ArchivePeriod { get; set; } = default!;
 
         /// <summary>
-        /// One-time password requirement mode
+        /// 0 = no IE check, non-zero = check Instant Execution prices
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("otpMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OTPMode>))]
-        public OTPMode? OtpMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("checkIEPrices")]
+        public int? CheckIEPrices { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = LIFO, non-zero = FIFO close rule
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closeFIFO")]
+        public int? CloseFIFO { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = standard close, non-zero = close-and-reopen mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closeReopen")]
+        public int? CloseReopen { get; set; } = default!;
 
         /// <summary>
         /// Company name shown on statements
@@ -4607,64 +4724,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Company { get; set; } = default!;
 
         /// <summary>
-        /// Statement signature line
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("signature")]
-        public string? Signature { get; set; } = default!;
-
-        /// <summary>
-        /// Support page URL shown to clients
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("supportPage")]
-        public string? SupportPage { get; set; } = default!;
-
-        /// <summary>
-        /// Support email shown to clients
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("supportEmail")]
-        public string? SupportEmail { get; set; } = default!;
-
-        /// <summary>
         /// Number of statement copies sent to support address
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("copies")]
         public int? Copies { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = statements disabled, non-zero = nightly statements enabled
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reports")]
-        public int? Reports { get; set; } = default!;
-
-        /// <summary>
-        /// Default leverage applied when an account omits its own leverage
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("defaultLeverage")]
-        public int? DefaultLeverage { get; set; } = default!;
-
-        /// <summary>
-        /// Default deposit applied when an account omits its own balance
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("defaultDeposit")]
-        public double? DefaultDeposit { get; set; } = default!;
-
-        /// <summary>
-        /// Max simultaneously open securities
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxSecurities")]
-        public int? MaxSecurities { get; set; } = default!;
-
-        /// <summary>
-        /// Count of special securities settings (SecMargins) in use
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("secMarginsTotal")]
-        public int? SecMarginsTotal { get; set; } = default!;
-
-        /// <summary>
-        /// Deposit currency (e.g. "USD")
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
 
         /// <summary>
         /// Virtual credit applied to the group's accounts
@@ -4673,10 +4736,71 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Credit { get; set; } = default!;
 
         /// <summary>
+        /// Deposit currency (e.g. "USD")
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// Default deposit applied when an account omits its own balance
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultDeposit")]
+        public double? DefaultDeposit { get; set; } = default!;
+
+        /// <summary>
+        /// Default leverage applied when an account omits its own leverage
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultLeverage")]
+        public int? DefaultLeverage { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = group disabled, non-zero = enabled (accounts in this group can log in)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Group name (unique per platform, max 16 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Permissions bit mask for this group
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("groupRights")]
+        public string? GroupRights { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = standard hedge, non-zero = treat large hedged leg specially
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("hedgeLargeLeg")]
+        public int? HedgeLargeLeg { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = hedging allowed, non-zero = hedging prohibited
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("hedgeProhibited")]
+        public int? HedgeProhibited { get; set; } = default!;
+
+        /// <summary>
+        /// Annual interest rate (percent)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        /// <summary>
         /// Margin call threshold (percent of equity)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginCall")]
         public int? MarginCall { get; set; } = default!;
+
+        /// <summary>
+        /// Margin controlling unit (percent vs deposit currency)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginControllingType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginControllingType>))]
+        public MarginControllingType? MarginControllingType { get; set; } = default!;
 
         /// <summary>
         /// Margin calculation mode (don't use / use all / use profit / use loss)
@@ -4692,16 +4816,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? MarginStopout { get; set; } = default!;
 
         /// <summary>
-        /// Annual interest rate (percent)
+        /// Maximum simultaneous orders and open positions
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("maxPositions")]
+        public int? MaxPositions { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no rollovers, non-zero = use rollovers and interest rate
+        /// Max simultaneously open securities
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("useSwap")]
-        public int? UseSwap { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("maxSecurities")]
+        public int? MaxSecurities { get; set; } = default!;
 
         /// <summary>
         /// News delivery mode
@@ -4711,65 +4835,29 @@ namespace CPlugin.SaaSWebApi.Models
         public NewsMode? NewsMode { get; set; } = default!;
 
         /// <summary>
-        /// Permissions bit mask for this group
+        /// One-time password requirement mode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("groupRights")]
-        public string? GroupRights { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("otpMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OTPMode>))]
+        public OTPMode? OtpMode { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no IE check, non-zero = check Instant Execution prices
+        /// 0 = statements disabled, non-zero = nightly statements enabled
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("checkIEPrices")]
-        public int? CheckIEPrices { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("reports")]
+        public int? Reports { get; set; } = default!;
 
         /// <summary>
-        /// Maximum simultaneous orders and open positions
+        /// Count of special securities settings (SecMargins) in use
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxPositions")]
-        public int? MaxPositions { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("secMarginsTotal")]
+        public int? SecMarginsTotal { get; set; } = default!;
 
         /// <summary>
-        /// 0 = standard close, non-zero = close-and-reopen mode
+        /// Statement signature line
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closeReopen")]
-        public int? CloseReopen { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = hedging allowed, non-zero = hedging prohibited
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("hedgeProhibited")]
-        public int? HedgeProhibited { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = LIFO, non-zero = FIFO close rule
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closeFIFO")]
-        public int? CloseFIFO { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = standard hedge, non-zero = treat large hedged leg specially
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("hedgeLargeLeg")]
-        public int? HedgeLargeLeg { get; set; } = default!;
-
-        /// <summary>
-        /// Margin controlling unit (percent vs deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginControllingType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginControllingType>))]
-        public MarginControllingType? MarginControllingType { get; set; } = default!;
-
-        /// <summary>
-        /// Inactivity period (days) before account moves to archive
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archivePeriod")]
-        public int? ArchivePeriod { get; set; } = default!;
-
-        /// <summary>
-        /// Maximum balance under which an account is eligible for archiving
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archiveMaxBalance")]
-        public int? ArchiveMaxBalance { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("signature")]
+        public string? Signature { get; set; } = default!;
 
         /// <summary>
         /// 0 = include hedged accounts in stop-out checks, non-zero = skip them
@@ -4778,54 +4866,56 @@ namespace CPlugin.SaaSWebApi.Models
         public int? StopoutSkipHedged { get; set; } = default!;
 
         /// <summary>
-        /// Pending orders clean-up period (days)
+        /// Support email shown to clients
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archivePendingPeriod")]
-        public int? ArchivePendingPeriod { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("supportEmail")]
+        public string? SupportEmail { get; set; } = default!;
+
+        /// <summary>
+        /// Support page URL shown to clients
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("supportPage")]
+        public string? SupportPage { get; set; } = default!;
+
+        /// <summary>
+        /// Trade confirmation timeout, seconds
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
+        public int? Timeout { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no rollovers, non-zero = use rollovers and interest rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("useSwap")]
+        public int? UseSwap { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing a trading group configuration. Curated subset of the
-        /// <br/>the platform's `ConGroup` — exposes the configuration fields that callers
-        /// <br/>need to inspect margin/leverage/rights settings.
-        /// <br/>            
-        /// <br/>Deliberately omitted from v2 (vs v1's full ConGroup shape):
-        /// <br/>  * `SmtpServer`, `SmtpLogin`, `SmtpPassword` — SMTP
-        /// <br/>    credentials must never cross the v2 boundary regardless of access
-        /// <br/>    level. `SmtpServer` alone is dropped too because a server name
-        /// <br/>    is rarely useful without its credentials and exposes infra topology.
-        /// <br/>  * `Templates` — server-side filesystem path, irrelevant to API
-        /// <br/>    consumers and a minor information-disclosure risk.
-        /// <br/>  * `SecuritiesHash` — opaque byte[], platform bookkeeping.
-        /// <br/>  * `Reserved`, `UnusedRights`, `SecGroups[32]`,
-        /// <br/>    `SecMargins[128]` — reserved/internal arrays. The two nested
-        /// <br/>    arrays (SecGroups, SecMargins) deserve their own dedicated v2
-        /// <br/>    endpoints (`GroupSecGroupsGet/{group}`, `GroupSecMarginsGet/{group}`)
-        /// <br/>    planned for Wave 3 — including them here would balloon the DTO.
-        /// <br/>  * `NewsLanguages` (uint[]) and `NewsLanguagesTotal` —
-        /// <br/>    rarely consumed; can be added later once the use case is clear.
-        /// <br/>            
-        /// <br/>Enums (`OTPMode`, `MarginMode`, `NewsMode`,
-        /// <br/>`MarginControllingType`) are returned as their names;
-        /// <br/>`GroupRights` is a flags string, the names of the set bits.
+        /// Trading group configuration: margin, leverage, rights and news settings.
+        /// <br/>Server file paths, mail-server credentials and platform-internal arrays are not returned;
+        /// <br/>the security entries of a group are read with `GroupSecGroupsGet` and
+        /// <br/>`GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
+        /// <br/>flags string holding the names of the set bits.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4Group? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4842,7 +4932,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupListApiResponse
@@ -4852,9 +4943,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Group>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4869,7 +4961,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one of a group's "special securities" margin overrides. Curated
+    /// v2 record for one of a group's "special securities" margin overrides. Curated
     /// <br/>from `ConGroupMargin` — the platform's per-symbol swap/margin overrides
     /// <br/>stored as a 128-element array on `ConGroup.SecMargins`. The
     /// <br/>`Reserved` int[7] padding is dropped.
@@ -4879,10 +4971,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Symbol the override applies to (max 12 chars)
+        /// Margin divider override (1.0 = use default)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
+        public double? MarginDivider { get; set; } = default!;
 
         /// <summary>
         /// Swap charge for long positions
@@ -4897,17 +4989,18 @@ namespace CPlugin.SaaSWebApi.Models
         public double? SwapShort { get; set; } = default!;
 
         /// <summary>
-        /// Margin divider override (1.0 = use default)
+        /// Symbol the override applies to (max 12 chars)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
-        public double? MarginDivider { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupMarginListApiResponse
@@ -4917,9 +5010,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4GroupMargin>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -4934,49 +5028,13 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one entry in a group's `SecGroups` array (32 elements
+    /// v2 record for one entry in a group's `SecGroups` array (32 elements
     /// <br/>indexed by symbol-group). Curated from `ConGroupSec`; drops the
     /// <br/>`Reserved` int[3] padding. Enum fields are returned as their names.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupSec
     {
-
-        /// <summary>
-        /// 0 = security group hidden from clients, non-zero = visible
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("show")]
-        public int? Show { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = trading disabled, non-zero = trading enabled
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("trade")]
-        public int? Trade { get; set; } = default!;
-
-        /// <summary>
-        /// Dealing mode (Manual / Auto / Activity)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dealingMode")]
-        public string? DealingMode { get; set; } = default!;
-
-        /// <summary>
-        /// Standard commission
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("standardCommission")]
-        public double? StandardCommission { get; set; } = default!;
-
-        /// <summary>
-        /// Commission type (Money / Pips / Percent)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionType")]
-        public string? CommissionType { get; set; } = default!;
-
-        /// <summary>
-        /// Commission lots mode (PerLot / PerDeal)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionLotsMode")]
-        public string? CommissionLotsMode { get; set; } = default!;
 
         /// <summary>
         /// Agent commission
@@ -4991,64 +5049,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? AgentCommissionMode { get; set; } = default!;
 
         /// <summary>
-        /// Spread difference compared to default symbol spread
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spreadDiff")]
-        public int? SpreadDiff { get; set; } = default!;
-
-        /// <summary>
-        /// Minimum allowed lot size (in 1/100 lot units, e.g. 100 = 1 lot)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lotMin")]
-        public int? LotMin { get; set; } = default!;
-
-        /// <summary>
-        /// Maximum allowed lot size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lotMax")]
-        public int? LotMax { get; set; } = default!;
-
-        /// <summary>
-        /// Lot step (10 lot = 1000, 1 lot = 100, 0.1 lot = 10)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lotStep")]
-        public int? LotStep { get; set; } = default!;
-
-        /// <summary>
-        /// Max price deviation in Instant Execution mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieDeviation")]
-        public int? IeDeviation { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = no confirmation, non-zero = request mode confirmation
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("confirmation")]
-        public int? Confirmation { get; set; } = default!;
-
-        /// <summary>
-        /// Clients trade rights bit mask (string-encoded)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeRights")]
-        public string? TradeRights { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = normal, non-zero = don't resend on deviation in IE
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieQuickMode")]
-        public int? IeQuickMode { get; set; } = default!;
-
-        /// <summary>
         /// Auto close-out method (None / HiHi / LoLo / FIFO / LIFO / ...)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("autoCloseOutMode")]
         public string? AutoCloseOutMode { get; set; } = default!;
-
-        /// <summary>
-        /// Commission taxes
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionTaxes")]
-        public double? CommissionTaxes { get; set; } = default!;
 
         /// <summary>
         /// Agent commission lots mode
@@ -5057,17 +5061,108 @@ namespace CPlugin.SaaSWebApi.Models
         public string? CommissionAgentLots { get; set; } = default!;
 
         /// <summary>
+        /// Commission lots mode (PerLot / PerDeal)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionLotsMode")]
+        public string? CommissionLotsMode { get; set; } = default!;
+
+        /// <summary>
+        /// Commission taxes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionTaxes")]
+        public double? CommissionTaxes { get; set; } = default!;
+
+        /// <summary>
+        /// Commission type (Money / Pips / Percent)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionType")]
+        public string? CommissionType { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no confirmation, non-zero = request mode confirmation
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("confirmation")]
+        public int? Confirmation { get; set; } = default!;
+
+        /// <summary>
+        /// Dealing mode (Manual / Auto / Activity)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dealingMode")]
+        public string? DealingMode { get; set; } = default!;
+
+        /// <summary>
         /// 0 = strict margin check, non-zero = soft check
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("freeMarginMode")]
         public int? FreeMarginMode { get; set; } = default!;
+
+        /// <summary>
+        /// Max price deviation in Instant Execution mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieDeviation")]
+        public int? IeDeviation { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = normal, non-zero = don't resend on deviation in IE
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieQuickMode")]
+        public int? IeQuickMode { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum allowed lot size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lotMax")]
+        public int? LotMax { get; set; } = default!;
+
+        /// <summary>
+        /// Minimum allowed lot size (in 1/100 lot units, e.g. 100 = 1 lot)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lotMin")]
+        public int? LotMin { get; set; } = default!;
+
+        /// <summary>
+        /// Lot step (10 lot = 1000, 1 lot = 100, 0.1 lot = 10)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lotStep")]
+        public int? LotStep { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = security group hidden from clients, non-zero = visible
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("show")]
+        public int? Show { get; set; } = default!;
+
+        /// <summary>
+        /// Spread difference compared to default symbol spread
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiff")]
+        public int? SpreadDiff { get; set; } = default!;
+
+        /// <summary>
+        /// Standard commission
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("standardCommission")]
+        public double? StandardCommission { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = trading disabled, non-zero = trading enabled
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("trade")]
+        public int? Trade { get; set; } = default!;
+
+        /// <summary>
+        /// Clients trade rights bit mask (string-encoded)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeRights")]
+        public string? TradeRights { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupSecListApiResponse
@@ -5077,9 +5172,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4GroupSec>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5101,29 +5197,40 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Group name to update (required identity; never changed by this call)
+        /// Max balance under which an account becomes archivable
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archiveMaxBalance")]
+        public int? ArchiveMaxBalance { get; set; } = default!;
 
         /// <summary>
-        /// 0 = group disabled, non-zero = enabled
+        /// Pending orders clean-up period (days)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enable")]
-        public int? Enable { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archivePendingPeriod")]
+        public int? ArchivePendingPeriod { get; set; } = default!;
 
         /// <summary>
-        /// Trade confirmation timeout, seconds
+        /// Inactivity period (days) before account archival
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
-        public int? Timeout { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("archivePeriod")]
+        public int? ArchivePeriod { get; set; } = default!;
 
         /// <summary>
-        /// One-time password requirement mode
+        /// 0 = no IE check, non-zero = check IE prices
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("otpMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OTPMode>))]
-        public OTPMode? OtpMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("checkIEPrices")]
+        public int? CheckIEPrices { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = LIFO, non-zero = FIFO close rule
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closeFIFO")]
+        public int? CloseFIFO { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = standard, non-zero = close-and-reopen mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closeReopen")]
+        public int? CloseReopen { get; set; } = default!;
 
         /// <summary>
         /// Company name shown on statements
@@ -5132,58 +5239,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Company { get; set; } = default!;
 
         /// <summary>
-        /// Statement signature line
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("signature")]
-        public string? Signature { get; set; } = default!;
-
-        /// <summary>
-        /// Support page URL
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("supportPage")]
-        public string? SupportPage { get; set; } = default!;
-
-        /// <summary>
-        /// Support email
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("supportEmail")]
-        public string? SupportEmail { get; set; } = default!;
-
-        /// <summary>
         /// Statement copy count
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("copies")]
         public int? Copies { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = statements disabled, non-zero = enabled
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reports")]
-        public int? Reports { get; set; } = default!;
-
-        /// <summary>
-        /// Default leverage when accounts omit their own
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("defaultLeverage")]
-        public int? DefaultLeverage { get; set; } = default!;
-
-        /// <summary>
-        /// Default deposit when accounts omit their own balance
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("defaultDeposit")]
-        public double? DefaultDeposit { get; set; } = default!;
-
-        /// <summary>
-        /// Max simultaneously open securities
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxSecurities")]
-        public int? MaxSecurities { get; set; } = default!;
-
-        /// <summary>
-        /// Deposit currency
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
 
         /// <summary>
         /// Virtual credit applied to group's accounts
@@ -5192,10 +5251,71 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Credit { get; set; } = default!;
 
         /// <summary>
+        /// Deposit currency
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// Default deposit when accounts omit their own balance
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultDeposit")]
+        public double? DefaultDeposit { get; set; } = default!;
+
+        /// <summary>
+        /// Default leverage when accounts omit their own
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("defaultLeverage")]
+        public int? DefaultLeverage { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = group disabled, non-zero = enabled
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Group name to update (required identity; never changed by this call)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Permissions bit mask
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("groupRights")]
+        public string? GroupRights { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = standard, non-zero = treat large hedged leg specially
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("hedgeLargeLeg")]
+        public int? HedgeLargeLeg { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = hedging allowed, non-zero = prohibited
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("hedgeProhibited")]
+        public int? HedgeProhibited { get; set; } = default!;
+
+        /// <summary>
+        /// Annual interest rate (percent)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        /// <summary>
         /// Margin call threshold (percent)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginCall")]
         public int? MarginCall { get; set; } = default!;
+
+        /// <summary>
+        /// Margin controlling unit (percent vs deposit currency)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginControllingType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginControllingType>))]
+        public MarginControllingType? MarginControllingType { get; set; } = default!;
 
         /// <summary>
         /// Margin calculation mode
@@ -5211,16 +5331,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? MarginStopout { get; set; } = default!;
 
         /// <summary>
-        /// Annual interest rate (percent)
+        /// Maximum simultaneous orders and open positions
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("maxPositions")]
+        public int? MaxPositions { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no rollovers, non-zero = use them
+        /// Max simultaneously open securities
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("useSwap")]
-        public int? UseSwap { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("maxSecurities")]
+        public int? MaxSecurities { get; set; } = default!;
 
         /// <summary>
         /// News delivery mode
@@ -5230,65 +5350,23 @@ namespace CPlugin.SaaSWebApi.Models
         public NewsMode? NewsMode { get; set; } = default!;
 
         /// <summary>
-        /// Permissions bit mask
+        /// One-time password requirement mode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("groupRights")]
-        public string? GroupRights { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("otpMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OTPMode>))]
+        public OTPMode? OtpMode { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no IE check, non-zero = check IE prices
+        /// 0 = statements disabled, non-zero = enabled
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("checkIEPrices")]
-        public int? CheckIEPrices { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("reports")]
+        public int? Reports { get; set; } = default!;
 
         /// <summary>
-        /// Maximum simultaneous orders and open positions
+        /// Statement signature line
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxPositions")]
-        public int? MaxPositions { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = standard, non-zero = close-and-reopen mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closeReopen")]
-        public int? CloseReopen { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = hedging allowed, non-zero = prohibited
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("hedgeProhibited")]
-        public int? HedgeProhibited { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = LIFO, non-zero = FIFO close rule
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closeFIFO")]
-        public int? CloseFIFO { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = standard, non-zero = treat large hedged leg specially
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("hedgeLargeLeg")]
-        public int? HedgeLargeLeg { get; set; } = default!;
-
-        /// <summary>
-        /// Margin controlling unit (percent vs deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginControllingType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginControllingType>))]
-        public MarginControllingType? MarginControllingType { get; set; } = default!;
-
-        /// <summary>
-        /// Inactivity period (days) before account archival
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archivePeriod")]
-        public int? ArchivePeriod { get; set; } = default!;
-
-        /// <summary>
-        /// Max balance under which an account becomes archivable
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archiveMaxBalance")]
-        public int? ArchiveMaxBalance { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("signature")]
+        public string? Signature { get; set; } = default!;
 
         /// <summary>
         /// 0 = include hedged in stop-out checks, non-zero = skip them
@@ -5297,15 +5375,33 @@ namespace CPlugin.SaaSWebApi.Models
         public int? StopoutSkipHedged { get; set; } = default!;
 
         /// <summary>
-        /// Pending orders clean-up period (days)
+        /// Support email
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("archivePendingPeriod")]
-        public int? ArchivePendingPeriod { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("supportEmail")]
+        public string? SupportEmail { get; set; } = default!;
+
+        /// <summary>
+        /// Support page URL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("supportPage")]
+        public string? SupportPage { get; set; } = default!;
+
+        /// <summary>
+        /// Trade confirmation timeout, seconds
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeout")]
+        public int? Timeout { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no rollovers, non-zero = use them
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("useSwap")]
+        public int? UseSwap { get; set; } = default!;
 
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 holiday-calendar entry. Curated subset of the
+    /// v2 record for a single MT4 holiday-calendar entry. Curated subset of the
     /// <br/>the platform's ConHoliday struct — exposes the broker-facing fields and
     /// <br/>drops the internal Reserved/Next pointer block. Date is split into
     /// <br/>Year/Month/Day ints (wire-compatible with the platform, no DateTime
@@ -5316,40 +5412,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Calendar year of the holiday (e.g. 2026)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("year")]
-        public int? Year { get; set; } = default!;
-
-        /// <summary>
-        /// Calendar month, 1..12
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("month")]
-        public int? Month { get; set; } = default!;
-
-        /// <summary>
         /// Day-of-month, 1..31
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("day")]
         public int? Day { get; set; } = default!;
-
-        /// <summary>
-        /// Work-day start time, in minutes from midnight (0 if closed all day)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public int? From { get; set; } = default!;
-
-        /// <summary>
-        /// Work-day end time, in minutes from midnight
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("to")]
-        public int? To { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol name, symbol group name, or "All" for global holiday
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Free-form description of the holiday
@@ -5363,19 +5429,50 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("enable")]
         public bool? Enable { get; set; } = default!;
 
+        /// <summary>
+        /// Work-day start time, in minutes from midnight (0 if closed all day)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public int? From { get; set; } = default!;
+
+        /// <summary>
+        /// Calendar month, 1..12
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("month")]
+        public int? Month { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol name, symbol group name, or "All" for global holiday
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Work-day end time, in minutes from midnight
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        public int? To { get; set; } = default!;
+
+        /// <summary>
+        /// Calendar year of the holiday (e.g. 2026)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("year")]
+        public int? Year { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4HolidayApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 holiday-calendar entry. Curated subset of the
+        /// v2 record for a single MT4 holiday-calendar entry. Curated subset of the
         /// <br/>the platform's ConHoliday struct — exposes the broker-facing fields and
         /// <br/>drops the internal Reserved/Next pointer block. Date is split into
         /// <br/>Year/Month/Day ints (wire-compatible with the platform, no DateTime
@@ -5385,9 +5482,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Holiday? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5404,7 +5502,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4HolidayListApiResponse
@@ -5414,9 +5513,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Holiday>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5431,7 +5531,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 LiveUpdate configuration entry. Curated
+    /// v2 record for a single MT4 LiveUpdate configuration entry. Curated
     /// <br/>subset of the platform's ConLiveUpdate — exposes the metadata
     /// <br/>(Company, Path, Version/Build, connection limits and counters,
     /// <br/>Type, Enable, TotalFiles). The platform's `Files` array
@@ -5445,34 +5545,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Company name advertised by the LiveUpdate service (used as cursor key)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("company")]
-        public string? Company { get; set; } = default!;
-
-        /// <summary>
-        /// Filesystem path to the LiveUpdate files
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string? Path { get; set; } = default!;
-
-        /// <summary>
-        /// Service version number
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("version")]
-        public int? Version { get; set; } = default!;
-
-        /// <summary>
         /// Service build number
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("build")]
         public int? Build { get; set; } = default!;
 
         /// <summary>
-        /// Maximum simultaneous client connections allowed
+        /// Company name advertised by the LiveUpdate service (used as cursor key)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxConnect")]
-        public int? MaxConnect { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("company")]
+        public string? Company { get; set; } = default!;
 
         /// <summary>
         /// Currently active client connections (read-only counter)
@@ -5481,16 +5563,22 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Connections { get; set; } = default!;
 
         /// <summary>
-        /// LiveUpdate kind/type (raw platform int — LIVE_UPDATE_* constants)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
-
-        /// <summary>
         /// Enable flag (0 = disabled, 1 = enabled — raw platform int)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("enable")]
         public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum simultaneous client connections allowed
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxConnect")]
+        public int? MaxConnect { get; set; } = default!;
+
+        /// <summary>
+        /// Filesystem path to the LiveUpdate files
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string? Path { get; set; } = default!;
 
         /// <summary>
         /// Total files served
@@ -5498,19 +5586,32 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("totalFiles")]
         public int? TotalFiles { get; set; } = default!;
 
+        /// <summary>
+        /// LiveUpdate kind/type (raw platform int — LIVE_UPDATE_* constants)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
+
+        /// <summary>
+        /// Service version number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public int? Version { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4LiveUpdateApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 LiveUpdate configuration entry. Curated
+        /// v2 record for a single MT4 LiveUpdate configuration entry. Curated
         /// <br/>subset of the platform's ConLiveUpdate — exposes the metadata
         /// <br/>(Company, Path, Version/Build, connection limits and counters,
         /// <br/>Type, Enable, TotalFiles). The platform's `Files` array
@@ -5523,9 +5624,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4LiveUpdate? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5542,7 +5644,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4LiveUpdateListApiResponse
@@ -5552,9 +5655,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4LiveUpdate>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5595,16 +5699,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Result code recorded with the entry, reported by name (e.g. `Ok`).&lt;br/&gt;One of: Ok, OkNone, Error, InvalidData, TechProblem, OldVersion, NoConnect, NotEnoughRights, TooFrequent, Malfunction, GenerateKey, SecuritySession, InvalidCompany, AccountDisabled, BadAccountInfo, PublicKeyMissing, TradeTimeout, TradeBadPrices, TradeBadStops, TradeBadVolume, TradeMarketClosed, TradeDisable, TradeNoMoney, TradePriceChanged, TradeOffquotes, TradeBrokerBusy, TradeRequote, TradeOrderLocked, TradeLongOnly, TradeTooManyReq, TradeAccepted, TradeProcess, TradeUserCancel, TradeModifyDenied, TradeContextBusy, TradeExpirationDenied, TradeTooManyOrders, TradeHedgeProhibited, TradeProhibitedByFIFO, UnhandledException. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Result code recorded with the entry, reported by name (e.g. `Ok`).&lt;br/&gt;One of: Ok, OkNone, Error, InvalidData, TechProblem, OldVersion, NoConnect, NotEnoughRights, TooFrequent, Malfunction, GenerateKey, SecuritySession, InvalidCompany, AccountDisabled, BadAccountInfo, PublicKeyMissing, TradeTimeout, TradeBadPrices, TradeBadStops, TradeBadVolume, TradeMarketClosed, TradeDisable, TradeNoMoney, TradePriceChanged, TradeOffquotes, TradeBrokerBusy, TradeRequote, TradeOrderLocked, TradeLongOnly, TradeTooManyReq, TradeAccepted, TradeProcess, TradeUserCancel, TradeModifyDenied, TradeContextBusy, TradeExpirationDenied, TradeTooManyOrders, TradeHedgeProhibited, TradeProhibitedByFIFO, UnsupportedOperation, OperationPending, UnhandledException. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public string? Code { get; set; } = default!;
-
-        /// <summary>
-        /// Source of the entry — the subsystem or integration the record is attributed to
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        public string? Source { get; set; } = default!;
 
         /// <summary>
         /// Text of the entry
@@ -5612,10 +5710,157 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public string? Message { get; set; } = default!;
 
+        /// <summary>
+        /// Source of the entry — the subsystem or integration the record is attributed to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public string? Source { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// v2 DTO for an MT4 manager-account configuration entry. Curated subset
+    /// v2 record for a single mailbox entry returned by `GET MailsRequest`
+    /// <br/>(sidecar-only). Curated subset of the platform's `MailBox` —
+    /// <br/>keeps the consumer-facing fields, drops the internal
+    /// <br/>`ReceiversCount` bookkeeping.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4MailBox
+    {
+
+        /// <summary>
+        /// Body text. Empty when the record reported no body, when a body exists but
+        /// <br/>is not part of the record, or when no text was published; read
+        /// <br/>MT4MailBox.BodyState to tell those cases apart from a real empty body.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public string? Body { get; set; } = default!;
+
+        /// <summary>
+        /// What the trade server proved about MT4MailBox.Body, serialized by name.
+        /// <br/>Mt4BodyState.Available with an empty MT4MailBox.Body is a
+        /// <br/>genuinely empty body; Mt4BodyState.NotReported means the record
+        /// <br/>attached nothing and Mt4BodyState.NotIncluded means a body
+        /// <br/>exists but was not part of the record, so neither confirms an empty body.
+        /// <br/>Mt4BodyState.Malformed means the declared length was unusable;
+        /// <br/>the mail request refuses the whole answer instead of
+        /// <br/>publishing such a record, so it does not occur in a successful answer.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bodyState")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Mt4BodyState>))]
+        public Mt4BodyState? BodyState { get; set; } = default!;
+
+        /// <summary>
+        /// Raw body length (`bodylen`) the record declared, as a diagnostic value;
+        /// <br/>`null` when no native record supplied one (a mailbox record built in
+        /// <br/>managed code). It is kept even when MT4MailBox.BodyState is
+        /// <br/>Mt4BodyState.Malformed, where MT4MailBox.Body holds no text,
+        /// <br/>and it is `0` for Mt4BodyState.NotReported. Do not use it
+        /// <br/>to infer MT4MailBox.BodyState.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reportedBodyByteLength")]
+        public int? ReportedBodyByteLength { get; set; } = default!;
+
+        /// <summary>
+        /// Sender login (0 when sent by anonymous source)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("senderLogin")]
+        public int? SenderLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Sender display name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
+        public string? SenderName { get; set; } = default!;
+
+        /// <summary>
+        /// Subject line
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
+
+        /// <summary>
+        /// Receive time (UTC)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4MailBoxListApiResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public System.Collections.Generic.List<MT4MailBox>? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 request record for `POST MailSend` (sidecar-only). Sends an
+    /// <br/>email to one or more client logins. Platform signature:
+    /// <br/>`ResultCode MailSend(MailBox mail, ICollection&lt;int&gt; logins)`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4MailSendRequest
+    {
+
+        /// <summary>
+        /// Email body (required, non-empty)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public string? Body { get; set; } = default!;
+
+        /// <summary>
+        /// Recipient logins (at least 1, batch cap 10000)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("logins")]
+        public System.Collections.Generic.List<int>? Logins { get; set; } = default!;
+
+        /// <summary>
+        /// Sender login (0 = no reply allowed; otherwise valid manager login)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("senderLogin")]
+        public int? SenderLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Sender display name (optional, up to 64 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
+        public string? SenderName { get; set; } = default!;
+
+        /// <summary>
+        /// Email subject line (up to 128 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for an MT4 manager-account configuration entry. Curated subset
     /// <br/>of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
     /// <br/>the 19 boolean permission rights, IP-filter fields, and InfoDepth.
     /// <br/>Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
@@ -5626,17 +5871,14 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT4ManagerRights
     {
 
-        /// <summary>
-        /// Manager account login (read-only)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("admin")]
+        public bool? Admin { get; set; } = default!;
 
-        /// <summary>
-        /// Display name of the manager (read-only on the platform side)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("broker")]
+        public bool? Broker { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public bool? Email { get; set; } = default!;
 
         /// <summary>
         /// Comma-separated list of managed group names (wildcard '*' allowed)
@@ -5645,73 +5887,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Groups { get; set; } = default!;
 
         /// <summary>
-        /// Internal mailbox name used for manager mail
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mailBox")]
-        public string? MailBox { get; set; } = default!;
-
-        /// <summary>
         /// Maximum reportable history depth, in days
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("infoDepth")]
         public int? InfoDepth { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("manager")]
-        public bool? Manager { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("money")]
-        public bool? Money { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("online")]
-        public bool? Online { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("riskMan")]
-        public bool? RiskMan { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("broker")]
-        public bool? Broker { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("admin")]
-        public bool? Admin { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("logs")]
-        public bool? Logs { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("reports")]
-        public bool? Reports { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("trades")]
-        public bool? Trades { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("marketWatch")]
-        public bool? MarketWatch { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
-        public bool? Email { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("userDetails")]
-        public bool? UserDetails { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("seeTrades")]
-        public bool? SeeTrades { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("news")]
-        public bool? News { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("plugins")]
-        public bool? Plugins { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("market")]
-        public bool? Market { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("notifications")]
-        public bool? Notifications { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("serverReports")]
-        public bool? ServerReports { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("techSupport")]
-        public bool? TechSupport { get; set; } = default!;
 
         /// <summary>
         /// IP filtering mode (0 = disabled; non-zero = enabled — raw MT4 platform value, semantics preserved)
@@ -5731,19 +5910,86 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("ipTo")]
         public long? IpTo { get; set; } = default!;
 
+        /// <summary>
+        /// Manager account login (read-only)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("logs")]
+        public bool? Logs { get; set; } = default!;
+
+        /// <summary>
+        /// Internal mailbox name used for manager mail
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mailBox")]
+        public string? MailBox { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("manager")]
+        public bool? Manager { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("market")]
+        public bool? Market { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("marketWatch")]
+        public bool? MarketWatch { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("money")]
+        public bool? Money { get; set; } = default!;
+
+        /// <summary>
+        /// Display name of the manager (read-only on the platform side)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("news")]
+        public bool? News { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("notifications")]
+        public bool? Notifications { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("online")]
+        public bool? Online { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("plugins")]
+        public bool? Plugins { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("reports")]
+        public bool? Reports { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("riskMan")]
+        public bool? RiskMan { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("seeTrades")]
+        public bool? SeeTrades { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("serverReports")]
+        public bool? ServerReports { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("techSupport")]
+        public bool? TechSupport { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("trades")]
+        public bool? Trades { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("userDetails")]
+        public bool? UserDetails { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ManagerRightsApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for an MT4 manager-account configuration entry. Curated subset
+        /// v2 record for an MT4 manager-account configuration entry. Curated subset
         /// <br/>of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
         /// <br/>the 19 boolean permission rights, IP-filter fields, and InfoDepth.
         /// <br/>Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
@@ -5754,9 +6000,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4ManagerRights? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5773,7 +6020,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ManagerRightsListApiResponse
@@ -5783,9 +6031,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4ManagerRights>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5800,7 +6049,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO mirroring the platform's MarginLevel record. All fields are kept
+    /// v2 record mirroring the platform's MarginLevel record. All fields are kept
     /// <br/>because clients monitoring margin call / stop-out conditions need the
     /// <br/>complete state. ControllingType and LevelType are returned as their names
     /// <br/>(e.g. "Percent" rather than 0).
@@ -5810,64 +6059,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trading account number
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Group the account belongs to
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Account leverage (e.g. 100 means 1:100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        /// <summary>
-        /// Last update timestamp (MT4 unix-time int)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("updated")]
-        public int? Updated { get; set; } = default!;
-
-        /// <summary>
         /// Account balance (deposit minus losses)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("balance")]
         public double? Balance { get; set; } = default!;
-
-        /// <summary>
-        /// Equity (balance + floating P&amp;L)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("equity")]
-        public double? Equity { get; set; } = default!;
-
-        /// <summary>
-        /// Open volume across all positions
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public int? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// Used margin
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("margin")]
-        public double? Margin { get; set; } = default!;
-
-        /// <summary>
-        /// Free margin (equity − margin)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("free")]
-        public double? Free { get; set; } = default!;
-
-        /// <summary>
-        /// Margin level in % (equity / margin × 100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("level")]
-        public double? Level { get; set; } = default!;
 
         /// <summary>
         /// Whether margin is controlled by percentage or currency
@@ -5877,25 +6072,80 @@ namespace CPlugin.SaaSWebApi.Models
         public MarginControllingType? ControllingType { get; set; } = default!;
 
         /// <summary>
+        /// Equity (balance + floating P&amp;L)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("equity")]
+        public double? Equity { get; set; } = default!;
+
+        /// <summary>
+        /// Free margin (equity − margin)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("free")]
+        public double? Free { get; set; } = default!;
+
+        /// <summary>
+        /// Group the account belongs to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Margin level in % (equity / margin × 100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("level")]
+        public double? Level { get; set; } = default!;
+
+        /// <summary>
         /// Indicates margin call / stop-out state
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("levelType")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginLevelType>))]
         public MarginLevelType? LevelType { get; set; } = default!;
 
+        /// <summary>
+        /// Account leverage (e.g. 100 means 1:100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
+        /// <summary>
+        /// Trading account number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Used margin
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("margin")]
+        public double? Margin { get; set; } = default!;
+
+        /// <summary>
+        /// Last update timestamp (MT4 unix-time int)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("updated")]
+        public int? Updated { get; set; } = default!;
+
+        /// <summary>
+        /// Open volume across all positions
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public int? Volume { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4MarginLevelApiResponse
     {
 
         /// <summary>
-        /// v2 DTO mirroring the platform's MarginLevel record. All fields are kept
+        /// v2 record mirroring the platform's MarginLevel record. All fields are kept
         /// <br/>because clients monitoring margin call / stop-out conditions need the
         /// <br/>complete state. ControllingType and LevelType are returned as their names
         /// <br/>(e.g. "Percent" rather than 0).
@@ -5904,9 +6154,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4MarginLevel? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5923,7 +6174,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4MarginLevelListApiResponse
@@ -5933,9 +6185,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4MarginLevel>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -5950,8 +6203,43 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing a single news topic header as held in the platform's
-    /// <br/>pumping cache. Curated subset of the platform's NewsTopic: enough to render
+    /// v2 request record for `POST NewsSend` — pushes a single news item
+    /// <br/>to the MT4 server, which fans it out to all connected client
+    /// <br/>terminals. Platform signature: `ResultCode NewsSend(NewsTopic news)`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4NewsSendRequest
+    {
+
+        /// <summary>
+        /// News body text (required)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public string? Body { get; set; } = default!;
+
+        /// <summary>
+        /// News category (optional, up to 64 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("category")]
+        public string? Category { get; set; } = default!;
+
+        /// <summary>
+        /// High-priority flag (`true` = priority 1, `false` = priority 0)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("highPriority")]
+        public bool? HighPriority { get; set; } = default!;
+
+        /// <summary>
+        /// News headline (required, up to 256 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("topic")]
+        public string? Topic { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record describing a single news topic header as held in the platform's
+    /// <br/>cached copy. Curated subset of the platform's NewsTopic: enough to render
     /// <br/>a list / browse view of broker-distributed news (Key for follow-up
     /// <br/>NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
     /// <br/>LangId). The news body is not part of the topic; fetch it with
@@ -5962,11 +6250,40 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// News category. Slash-separated path on the platform side (e.g.
+        /// <br/>"Markets\Asian Markets News") used by the MT4 client terminal to
+        /// <br/>build a tree view. Max 64 chars at the platform layer.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("category")]
+        public string? Category { get; set; } = default!;
+
+        /// <summary>
         /// News key — the identifier used by `NewsBodyGet` and
         /// <br/>`NewsBodyRequest` to fetch the body for this topic.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("key")]
         public int? Key { get; set; } = default!;
+
+        /// <summary>
+        /// Comma-separated keyword list (max 256 chars). Used by quote-feed
+        /// <br/>brokers as a symbol filter — for example `"!EURUSD, EUR*"`
+        /// <br/>selects all EUR pairs except EURUSD.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("keywords")]
+        public string? Keywords { get; set; } = default!;
+
+        /// <summary>
+        /// Windows LCID language id. 0 means unspecified; otherwise the low
+        /// <br/>16 bits of a Windows LCID (the language portion).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("langId")]
+        public int? LangId { get; set; } = default!;
+
+        /// <summary>
+        /// News priority: 0 = general, 1 = high.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priority")]
+        public int? Priority { get; set; } = default!;
 
         /// <summary>
         /// Published time of the news topic (UTC).
@@ -5980,49 +6297,21 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("topic")]
         public string? Topic { get; set; } = default!;
 
-        /// <summary>
-        /// News category. Slash-separated path on the platform side (e.g.
-        /// <br/>"Markets\Asian Markets News") used by the MT4 client terminal to
-        /// <br/>build a tree view. Max 64 chars at the platform layer.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("category")]
-        public string? Category { get; set; } = default!;
-
-        /// <summary>
-        /// Comma-separated keyword list (max 256 chars). Used by quote-feed
-        /// <br/>brokers as a symbol filter — for example `"!EURUSD, EUR*"`
-        /// <br/>selects all EUR pairs except EURUSD.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("keywords")]
-        public string? Keywords { get; set; } = default!;
-
-        /// <summary>
-        /// News priority: 0 = general, 1 = high.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priority")]
-        public int? Priority { get; set; } = default!;
-
-        /// <summary>
-        /// Windows LCID language id. 0 means unspecified; otherwise the low
-        /// <br/>16 bits of a Windows LCID (the language portion).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("langId")]
-        public int? LangId { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4NewsTopicApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing a single news topic header as held in the platform's
-        /// <br/>pumping cache. Curated subset of the platform's NewsTopic: enough to render
+        /// v2 record describing a single news topic header as held in the platform's
+        /// <br/>cached copy. Curated subset of the platform's NewsTopic: enough to render
         /// <br/>a list / browse view of broker-distributed news (Key for follow-up
         /// <br/>NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
         /// <br/>LangId). The news body is not part of the topic; fetch it with
@@ -6032,9 +6321,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4NewsTopic? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6051,7 +6341,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4NewsTopicListApiResponse
@@ -6061,9 +6352,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4NewsTopic>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6106,7 +6398,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing an online user session entry. Curated subset of the
+    /// v2 record describing an online user session entry. Curated subset of the
     /// <br/>the platform's OnlineRecord — exposes the login id and group name, which is
     /// <br/>what callers actually need to know who is connected. IP, Counter and
     /// <br/>internal Reserved fields are intentionally omitted: IP is potentially
@@ -6118,23 +6410,24 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trading account number (login)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
         /// Group name the account belongs to
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("group")]
         public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Trading account number (login)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4OnlineListApiResponse
@@ -6144,9 +6437,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Online>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6161,7 +6455,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 server performance snapshot — one row in the
+    /// v2 record for a single MT4 server performance snapshot — one row in the
     /// <br/>time-series that `PerformanceRequest` returns. Mirrors the platform's
     /// <br/>`PerformanceInfo` struct: a periodic resource sample (server-defined
     /// <br/>cadence, typically every 5 minutes) covering CPU, memory, network, socket
@@ -6174,22 +6468,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Snapshot timestamp (platform internal: __time32_t)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ctm")]
-        public System.DateTimeOffset? Ctm { get; set; } = default!;
-
-        /// <summary>
-        /// Connected-users count at the snapshot
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("users")]
-        public int? Users { get; set; } = default!;
-
-        /// <summary>
         /// CPU load, percent (0..100)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("cpu")]
         public int? Cpu { get; set; } = default!;
+
+        /// <summary>
+        /// Snapshot timestamp (platform internal: __time32_t)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ctm")]
+        public System.DateTimeOffset? Ctm { get; set; } = default!;
 
         /// <summary>
         /// Free memory at the snapshot, in kilobytes
@@ -6209,12 +6497,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("sockets")]
         public int? Sockets { get; set; } = default!;
 
+        /// <summary>
+        /// Connected-users count at the snapshot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("users")]
+        public int? Users { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4PerformanceListApiResponse
@@ -6224,9 +6519,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Performance>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6241,7 +6537,311 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one MT4 server journal entry. Returned by `JournalRequest`
+    /// v2 record for MT4 plugin metadata (sidecar-only). Mirrors the platform's
+    /// <br/>`ConPlugin` with its embedded `PluginInfo` flattened.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4Plugin
+    {
+
+        /// <summary>
+        /// Configurable flag (plugin exposes editable parameters)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("configurable")]
+        public int? Configurable { get; set; } = default!;
+
+        /// <summary>
+        /// Plugin copyright string
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("copyright")]
+        public string? Copyright { get; set; } = default!;
+
+        /// <summary>
+        /// Enabled flag (raw int — 0 = disabled, non-zero = enabled)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public int? Enabled { get; set; } = default!;
+
+        /// <summary>
+        /// Plugin DLL filename (max 256 chars on the platform side)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("file")]
+        public string? File { get; set; } = default!;
+
+        /// <summary>
+        /// Manager-terminal-accessible flag
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("managerAccess")]
+        public int? ManagerAccess { get; set; } = default!;
+
+        /// <summary>
+        /// Plugin display name (from `PluginInfo.Name`)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Plugin version (from `PluginInfo.Version`)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public int? Version { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for a single plugin parameter pair (sidecar-only).
+    /// <br/>Mirrors the platform's `PluginCfg`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4PluginConfig
+    {
+
+        /// <summary>
+        /// Parameter name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Parameter value (free-form string)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public string? Value { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4PluginListApiResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public System.Collections.Generic.List<MT4Plugin>? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for an MT4 plugin together with its parameter set (sidecar-only).
+    /// <br/>Mirrors the platform's `ConPluginParam`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4PluginParam
+    {
+
+        /// <summary>
+        /// Plugin parameter array (name/value pairs)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("params")]
+        public System.Collections.Generic.List<MT4PluginConfig>? Params { get; set; } = default!;
+
+        /// <summary>
+        /// Plugin metadata
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("plugin")]
+        public MT4Plugin? Plugin { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4PluginParamApiResponse
+    {
+
+        /// <summary>
+        /// v2 record for an MT4 plugin together with its parameter set (sidecar-only).
+        /// <br/>Mirrors the platform's `ConPluginParam`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public MT4PluginParam? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4PluginParamListApiResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public System.Collections.Generic.List<MT4PluginParam>? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for a single MT4 server datafeed description, projected from the
+    /// <br/>SDK's `ServerFeed` (`char file[256]` plus the embedded
+    /// <br/>`FeedDescription`). This is a different source than
+    /// <br/>MT4Feeder, which is a `ConFeeder` configuration
+    /// <br/>projection and does not carry the DLL description block.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ServerFeed
+    {
+
+        /// <summary>
+        /// Feed copyright notice
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("copyright")]
+        public string? Copyright { get; set; } = default!;
+
+        /// <summary>
+        /// Feed description text
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Feed support email
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; } = default!;
+
+        /// <summary>
+        /// Datafeed DLL filename
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("file")]
+        public string? File { get; set; } = default!;
+
+        /// <summary>
+        /// Raw feed modes value (0..3). Kept as the platform int on purpose:
+        /// <br/>`DataFeedMode` has no member for 3 = quotes-or-news.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("modes")]
+        public int? Modes { get; set; } = default!;
+
+        /// <summary>
+        /// Datafeed module name (the name used in the license)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("module")]
+        public string? Module { get; set; } = default!;
+
+        /// <summary>
+        /// Feed name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Feed server address
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public string? Server { get; set; } = default!;
+
+        /// <summary>
+        /// Default feeder user name (not a credential)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("username")]
+        public string? Username { get; set; } = default!;
+
+        /// <summary>
+        /// Feed protocol version
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public int? Version { get; set; } = default!;
+
+        /// <summary>
+        /// Feed website URL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("web")]
+        public string? Web { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ServerFeedListApiResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public System.Collections.Generic.List<MT4ServerFeed>? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for one MT4 server journal entry. Returned by `JournalRequest`
     /// <br/>when querying server-side logs for a date window. Same field set as the
     /// <br/>the platform's `ServerLog` — the platform struct is already minimal, no
     /// <br/>secrets to drop. `Code` is returned as its name.
@@ -6257,12 +6857,6 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Code { get; set; } = default!;
 
         /// <summary>
-        /// Server-side timestamp as the platform formats it (string, not DateTime — preserved verbatim)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public string? Time { get; set; } = default!;
-
-        /// <summary>
         /// Client IP recorded for the event (empty for server-internal events)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ip")]
@@ -6274,12 +6868,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public string? Message { get; set; } = default!;
 
+        /// <summary>
+        /// Server-side timestamp as the platform formats it (string, not DateTime — preserved verbatim)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public string? Time { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ServerLogListApiResponse
@@ -6289,9 +6890,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4ServerLog>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6306,7 +6908,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for the MT4 server's per-hour access matrix (the platform's
+    /// v2 record for the MT4 server's per-hour access matrix (the platform's
     /// <br/>`ConTime.Days` field). 168-element flat array; each element
     /// <br/>is `0` (denied) or `1` (allowed) for one hour of the
     /// <br/>week. Layout: `index = day * 24 + hour`, day-of-week 0..6
@@ -6333,14 +6935,15 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ServerTimeApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for the MT4 server's per-hour access matrix (the platform's
+        /// v2 record for the MT4 server's per-hour access matrix (the platform's
         /// <br/>`ConTime.Days` field). 168-element flat array; each element
         /// <br/>is `0` (denied) or `1` (allowed) for one hour of the
         /// <br/>week. Layout: `index = day * 24 + hour`, day-of-week 0..6
@@ -6355,9 +6958,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4ServerTime? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6372,31 +6976,42 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// POST body for the Manager-live `SymbolChange` endpoint. Maps 1:1 to the
+    /// POST body for the `SymbolChange` endpoint, which asks the trade server directly. Maps 1:1 to the
     /// <br/>the platform's `SymbolProperties` struct (the public properties, not the
     /// <br/>underscore-prefixed backing fields). The struct's 8-int `Reserved`
     /// <br/>padding is dropped from the v2 contract.
     /// <br/>            
+    /// <br/>&lt;br&gt;
+    /// <br/>Every attribute except `Symbol` is optional: an attribute left out of the body keeps the
+    /// <br/>value the trade server currently holds for the symbol. Only the attributes that are present
+    /// <br/>are applied.
     /// <br/>&lt;br&gt;Use cases: dealers and exchange operators adjusting per-symbol spread,
     /// <br/>stops level, smoothing, or quote-color metadata without touching the broader
     /// <br/>symbol configuration. Heavier write operations (currency, calc mode,
-    /// <br/>margin, swap) live on the separate `CfgUpdateSymbol` Type 1 mutator.
+    /// <br/>margin, swap) live on the separate `CfgUpdateSymbol`
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolChangeRequest
     {
 
         /// <summary>
-        /// Symbol name (max 12 chars — the platform's fixed slot)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// Quote display color (raw int; broker UI convention)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("color")]
         public int? Color { get; set; } = default!;
+
+        /// <summary>
+        /// Order execution mode (Request/Instant/Market/Exchange)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolExecMode>))]
+        public SymbolExecMode? ExeMode { get; set; } = default!;
+
+        /// <summary>
+        /// Quote-smoothing parameter (raw int; broker-defined)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("smoothing")]
+        public int? Smoothing { get; set; } = default!;
 
         /// <summary>
         /// Spread (in points; 0 = market spread)
@@ -6417,22 +7032,15 @@ namespace CPlugin.SaaSWebApi.Models
         public int? StopsLevel { get; set; } = default!;
 
         /// <summary>
-        /// Quote-smoothing parameter (raw int; broker-defined)
+        /// Symbol name (max 12 chars — the platform's fixed slot)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("smoothing")]
-        public int? Smoothing { get; set; } = default!;
-
-        /// <summary>
-        /// Order execution mode (Request/Instant/Market/Exchange)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolExecMode>))]
-        public SymbolExecMode? ExeMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
     }
 
     /// <summary>
-    /// v2 DTO for a symbol's full server-side configuration. Curated from
+    /// v2 record for a symbol's full server-side configuration. Curated from
     /// <br/>`ConSymbol`; drops reserved / unused arrays and the nested
     /// <br/>`Sessions` table (planned as its own endpoint).
     /// <br/>            
@@ -6445,52 +7053,28 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Symbol name (max 12 chars)
+        /// Ask tick value
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// Human-readable description
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
-
-        /// <summary>
-        /// Data feed source identifier
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        public string? Source { get; set; } = default!;
-
-        /// <summary>
-        /// Quote currency code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol type identifier
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
-
-        /// <summary>
-        /// Number of decimal digits in the quote
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("digits")]
-        public int? Digits { get; set; } = default!;
-
-        /// <summary>
-        /// Trading mode (Disabled / CloseOnly / Full)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
-        public string? TradeMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("askTickValue")]
+        public double? AskTickValue { get; set; } = default!;
 
         /// <summary>
         /// Background colour for terminal client (BGR int)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("backgroundColor")]
         public int? BackgroundColor { get; set; } = default!;
+
+        /// <summary>
+        /// Bid tick value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bidTickValue")]
+        public double? BidTickValue { get; set; } = default!;
+
+        /// <summary>
+        /// Contract size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
 
         /// <summary>
         /// Tick counter for the symbol (computed)
@@ -6505,28 +7089,28 @@ namespace CPlugin.SaaSWebApi.Models
         public int? CountOriginal { get; set; } = default!;
 
         /// <summary>
-        /// 0 = synthetic, non-zero = real-time feed
+        /// Quote currency code
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("realtime")]
-        public int? Realtime { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
 
         /// <summary>
-        /// Symbol activation date (UTC)
+        /// Human-readable description
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("starting")]
-        public System.DateTimeOffset? Starting { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Number of decimal digits in the quote
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("digits")]
+        public int? Digits { get; set; } = default!;
 
         /// <summary>
         /// Symbol expiration date (UTC)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expiration")]
         public System.DateTimeOffset? Expiration { get; set; } = default!;
-
-        /// <summary>
-        /// Profit calculation mode (Forex / CFD / Futures)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitCalculationMode")]
-        public string? ProfitCalculationMode { get; set; } = default!;
 
         /// <summary>
         /// Tick filter type
@@ -6553,82 +7137,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? FilterSmoothing { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no logging, non-zero = log price changes
+        /// Freeze level (points before expiration to freeze trading)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("logging")]
-        public int? Logging { get; set; } = default!;
-
-        /// <summary>
-        /// Spread in points (0 = floating)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spread")]
-        public int? Spread { get; set; } = default!;
-
-        /// <summary>
-        /// Spread balance correction
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spreadBalance")]
-        public int? SpreadBalance { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol execution mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbolExecMode")]
-        public string? SymbolExecMode { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = swaps disabled, non-zero = enabled
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapEnable")]
-        public int? SwapEnable { get; set; } = default!;
-
-        /// <summary>
-        /// Swap type (Points / SymbolBase / SymbolMargin / CurrencyMargin)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapType")]
-        public string? SwapType { get; set; } = default!;
-
-        /// <summary>
-        /// Swap value for long positions
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
-        public double? SwapLong { get; set; } = default!;
-
-        /// <summary>
-        /// Swap value for short positions
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
-        public double? SwapShort { get; set; } = default!;
-
-        /// <summary>
-        /// Day of week (1-7) when 3-day rollover applies
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapRollover3Days")]
-        public int? SwapRollover3Days { get; set; } = default!;
-
-        /// <summary>
-        /// Contract size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
-
-        /// <summary>
-        /// Tick value in deposit currency
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
-        public double? TickValue { get; set; } = default!;
-
-        /// <summary>
-        /// Tick size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
-        public double? TickSize { get; set; } = default!;
-
-        /// <summary>
-        /// Minimum distance to current price for SL/TP (points)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
-        public int? StopsLevel { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
+        public int? FreezeLevel { get; set; } = default!;
 
         /// <summary>
         /// Pending order GTC mode
@@ -6637,10 +7149,52 @@ namespace CPlugin.SaaSWebApi.Models
         public string? GtcMode { get; set; } = default!;
 
         /// <summary>
+        /// Max instant-execution volume (lots, 0 = unlimited)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("instantMaxVolume")]
+        public int? InstantMaxVolume { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no logging, non-zero = log price changes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("logging")]
+        public int? Logging { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = long+short, non-zero = long-only
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("longOnly")]
+        public int? LongOnly { get; set; } = default!;
+
+        /// <summary>
         /// Margin calculation mode (Forex / CFD / Futures / CFDIndex / CFDLeverage)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginCalculationMode")]
         public string? MarginCalculationMode { get; set; } = default!;
+
+        /// <summary>
+        /// Margin currency for non-deposit-currency symbols
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginCurrency")]
+        public string? MarginCurrency { get; set; } = default!;
+
+        /// <summary>
+        /// Margin divider
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
+        public double? MarginDivider { get; set; } = default!;
+
+        /// <summary>
+        /// Hedged margin per lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
+        public double? MarginHedged { get; set; } = default!;
+
+        /// <summary>
+        /// Strong hedge margin per lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedgedStrong")]
+        public int? MarginHedgedStrong { get; set; } = default!;
 
         /// <summary>
         /// Initial margin per lot
@@ -6655,16 +7209,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? MarginMaintenance { get; set; } = default!;
 
         /// <summary>
-        /// Hedged margin per lot
+        /// Multiplier
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
-        public double? MarginHedged { get; set; } = default!;
-
-        /// <summary>
-        /// Margin divider
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
-        public double? MarginDivider { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("multiply")]
+        public double? Multiply { get; set; } = default!;
 
         /// <summary>
         /// Percentage
@@ -6679,58 +7227,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Point { get; set; } = default!;
 
         /// <summary>
-        /// Multiplier
+        /// Profit calculation mode (Forex / CFD / Futures)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("multiply")]
-        public double? Multiply { get; set; } = default!;
-
-        /// <summary>
-        /// Bid tick value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bidTickValue")]
-        public double? BidTickValue { get; set; } = default!;
-
-        /// <summary>
-        /// Ask tick value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("askTickValue")]
-        public double? AskTickValue { get; set; } = default!;
-
-        /// <summary>
-        /// 0 = long+short, non-zero = long-only
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("longOnly")]
-        public int? LongOnly { get; set; } = default!;
-
-        /// <summary>
-        /// Max instant-execution volume (lots, 0 = unlimited)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("instantMaxVolume")]
-        public int? InstantMaxVolume { get; set; } = default!;
-
-        /// <summary>
-        /// Margin currency for non-deposit-currency symbols
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginCurrency")]
-        public string? MarginCurrency { get; set; } = default!;
-
-        /// <summary>
-        /// Freeze level (points before expiration to freeze trading)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
-        public int? FreezeLevel { get; set; } = default!;
-
-        /// <summary>
-        /// Strong hedge margin per lot
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginHedgedStrong")]
-        public int? MarginHedgedStrong { get; set; } = default!;
-
-        /// <summary>
-        /// Value date (UTC)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("valueDate")]
-        public System.DateTimeOffset? ValueDate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("profitCalculationMode")]
+        public string? ProfitCalculationMode { get; set; } = default!;
 
         /// <summary>
         /// Quotes delay in seconds (0 = real time)
@@ -6739,10 +7239,76 @@ namespace CPlugin.SaaSWebApi.Models
         public int? QuotesDelay { get; set; } = default!;
 
         /// <summary>
+        /// 0 = synthetic, non-zero = real-time feed
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("realtime")]
+        public int? Realtime { get; set; } = default!;
+
+        /// <summary>
+        /// Data feed source identifier
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public string? Source { get; set; } = default!;
+
+        /// <summary>
+        /// Spread in points (0 = floating)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spread")]
+        public int? Spread { get; set; } = default!;
+
+        /// <summary>
+        /// Spread balance correction
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadBalance")]
+        public int? SpreadBalance { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol activation date (UTC)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("starting")]
+        public System.DateTimeOffset? Starting { get; set; } = default!;
+
+        /// <summary>
+        /// Minimum distance to current price for SL/TP (points)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
+        public int? StopsLevel { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = swaps disabled, non-zero = enabled
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapEnable")]
+        public int? SwapEnable { get; set; } = default!;
+
+        /// <summary>
+        /// Swap value for long positions
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
+        public double? SwapLong { get; set; } = default!;
+
+        /// <summary>
         /// 0 = standard, non-zero = use open price for swaps
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("swapOpenPrice")]
         public int? SwapOpenPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Day of week (1-7) when 3-day rollover applies
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRollover3Days")]
+        public int? SwapRollover3Days { get; set; } = default!;
+
+        /// <summary>
+        /// Swap value for short positions
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
+        public double? SwapShort { get; set; } = default!;
+
+        /// <summary>
+        /// Swap type (Points / SymbolBase / SymbolMargin / CurrencyMargin)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapType")]
+        public string? SwapType { get; set; } = default!;
 
         /// <summary>
         /// 0 = swap, non-zero = variation margin
@@ -6750,19 +7316,62 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("swapVariationMargin")]
         public int? SwapVariationMargin { get; set; } = default!;
 
+        /// <summary>
+        /// Symbol name (max 12 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol execution mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbolExecMode")]
+        public string? SymbolExecMode { get; set; } = default!;
+
+        /// <summary>
+        /// Tick size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
+        public double? TickSize { get; set; } = default!;
+
+        /// <summary>
+        /// Tick value in deposit currency
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
+        public double? TickValue { get; set; } = default!;
+
+        /// <summary>
+        /// Trading mode (Disabled / CloseOnly / Full)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
+        public string? TradeMode { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol type identifier
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
+
+        /// <summary>
+        /// Value date (UTC)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("valueDate")]
+        public System.DateTimeOffset? ValueDate { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolConfigApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a symbol's full server-side configuration. Curated from
+        /// v2 record for a symbol's full server-side configuration. Curated from
         /// <br/>`ConSymbol`; drops reserved / unused arrays and the nested
         /// <br/>`Sessions` table (planned as its own endpoint).
         /// <br/>            
@@ -6774,9 +7383,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4SymbolConfig? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6793,7 +7403,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolConfigListApiResponse
@@ -6803,9 +7414,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4SymbolConfig>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -6820,14 +7432,23 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Type 1 mutator input for `CfgUpdateSymbol`. Same field set as the read
-    /// <br/>DTO MT4SymbolConfig minus:
+    /// input for `CfgUpdateSymbol`. Same field set as the read
+    /// <br/>record MT4SymbolConfig minus:
     /// <br/>  * `Symbol` (path parameter, immutable identity);
     /// <br/>  * `Count`, `CountOriginal`, `FilterCounter` — server-side
     /// <br/>    counters, derived;
     /// <br/>  * Enum fields are submitted as their names.
     /// <br/>            
-    /// <br/>Fields preserved by the server-side read step (NOT on this DTO):
+    /// <br/>&lt;br&gt;
+    /// <br/>Every member is optional: a member left out of the body is not written, so the value
+    /// <br/>read from the trade server survives. Only the members that are present are applied
+    /// <br/>(see M:MT4SymbolConfigUpdateMapper.ApplyTo(MT4SymbolConfigUpdate,ConSymbol)). At least one member
+    /// <br/>must be present, an empty body is refused. An undeclared enum value is refused instead of
+    /// <br/>being written, and a string that does not fit the platform's fixed buffer is refused with
+    /// <br/>its field name instead of being cut.
+    /// <br/>
+    /// <br/>            
+    /// <br/>Fields preserved by the server-side read step (NOT on this record):
     /// <br/>  * `Symbol` identity.
     /// <br/>  * `Sessions` nested array (own endpoint planned).
     /// <br/>  * `Unused`, `ExternalUnused`, `ProfitReserved`,
@@ -6841,40 +7462,23 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT4SymbolConfigUpdate
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("backgroundColor")]
+        public int? BackgroundColor { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        public string? Source { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("currency")]
         public string? Currency { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("digits")]
         public int? Digits { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeMode>))]
-        public TradeMode? TradeMode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("backgroundColor")]
-        public int? BackgroundColor { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("realtime")]
-        public int? Realtime { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("starting")]
-        public System.DateTimeOffset? Starting { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("expiration")]
         public System.DateTimeOffset? Expiration { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("profitCalculationMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ProfitCalculationMode>))]
-        public ProfitCalculationMode? ProfitCalculationMode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("filter")]
         public int? Filter { get; set; } = default!;
@@ -6885,54 +7489,37 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("filterSmoothing")]
         public int? FilterSmoothing { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("logging")]
-        public int? Logging { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("spread")]
-        public int? Spread { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("spreadBalance")]
-        public int? SpreadBalance { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("symbolExecMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolExecMode>))]
-        public SymbolExecMode? SymbolExecMode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("swapEnable")]
-        public int? SwapEnable { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("swapType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SwapType>))]
-        public SwapType? SwapType { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
-        public double? SwapLong { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
-        public double? SwapShort { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("swapRollover3Days")]
-        public int? SwapRollover3Days { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
-        public double? TickValue { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
-        public double? TickSize { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
-        public int? StopsLevel { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
+        public int? FreezeLevel { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("gtcMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<GTCMode>))]
         public GTCMode? GtcMode { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("instantMaxVolume")]
+        public int? InstantMaxVolume { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("logging")]
+        public int? Logging { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("longOnly")]
+        public int? LongOnly { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("marginCalculationMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MarginCalculationMode>))]
         public MarginCalculationMode? MarginCalculationMode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("marginCurrency")]
+        public string? MarginCurrency { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
+        public double? MarginDivider { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
+        public double? MarginHedged { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedgedStrong")]
+        public int? MarginHedgedStrong { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("marginInitial")]
         public double? MarginInitial { get; set; } = default!;
@@ -6940,46 +7527,80 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("marginMaintenance")]
         public double? MarginMaintenance { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
-        public double? MarginHedged { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
-        public double? MarginDivider { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("percentage")]
         public double? Percentage { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("longOnly")]
-        public int? LongOnly { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("instantMaxVolume")]
-        public int? InstantMaxVolume { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("marginCurrency")]
-        public string? MarginCurrency { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
-        public int? FreezeLevel { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("marginHedgedStrong")]
-        public int? MarginHedgedStrong { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("valueDate")]
-        public System.DateTimeOffset? ValueDate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("profitCalculationMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ProfitCalculationMode>))]
+        public ProfitCalculationMode? ProfitCalculationMode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("quotesDelay")]
         public int? QuotesDelay { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("realtime")]
+        public int? Realtime { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public string? Source { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("spread")]
+        public int? Spread { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("spreadBalance")]
+        public int? SpreadBalance { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("starting")]
+        public System.DateTimeOffset? Starting { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
+        public int? StopsLevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("swapEnable")]
+        public int? SwapEnable { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
+        public double? SwapLong { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("swapOpenPrice")]
         public int? SwapOpenPrice { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("swapRollover3Days")]
+        public int? SwapRollover3Days { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
+        public double? SwapShort { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("swapType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SwapType>))]
+        public SwapType? SwapType { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("swapVariationMargin")]
         public int? SwapVariationMargin { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("symbolExecMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolExecMode>))]
+        public SymbolExecMode? SymbolExecMode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
+        public double? TickSize { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
+        public double? TickValue { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeMode>))]
+        public TradeMode? TradeMode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("valueDate")]
+        public System.DateTimeOffset? ValueDate { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// v2 DTO bundling the Quote and Trade sessions for one weekday on a symbol.
+    /// v2 record bundling the Quote and Trade sessions for one weekday on a symbol.
     /// <br/>`DayOfWeek` follows the .NET convention: 0=Sunday, 1=Monday, ..., 6=Saturday.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -6993,22 +7614,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DayOfWeek { get; set; } = default!;
 
         /// <summary>
-        /// Whether quote sessions roll over midnight
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("quoteOvernight")]
-        public int? QuoteOvernight { get; set; } = default!;
-
-        /// <summary>
-        /// Whether trade sessions roll over midnight
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeOvernight")]
-        public int? TradeOvernight { get; set; } = default!;
-
-        /// <summary>
         /// Up to three quote (price) session windows for the day
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("quote")]
         public System.Collections.Generic.List<MT4SymbolSession>? Quote { get; set; } = default!;
+
+        /// <summary>
+        /// Whether quote sessions roll over midnight
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("quoteOvernight")]
+        public int? QuoteOvernight { get; set; } = default!;
 
         /// <summary>
         /// Up to three trade (order acceptance) session windows for the day
@@ -7016,12 +7631,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("trade")]
         public System.Collections.Generic.List<MT4SymbolSession>? Trade { get; set; } = default!;
 
+        /// <summary>
+        /// Whether trade sessions roll over midnight
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeOvernight")]
+        public int? TradeOvernight { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolDaySessionsListApiResponse
@@ -7031,9 +7653,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4SymbolDaySessions>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7048,21 +7671,15 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing a single MT4 symbol group (security category).
+    /// v2 record describing a single MT4 symbol group (security category).
     /// <br/>Mirrors the platform's ConSymbolGroup — which only carries Name and
     /// <br/>Description as fixed-size ANSI fields. There is no ProfitCurrency on
     /// <br/>the MT4-side group struct (that lives on per-symbol settings, not on
-    /// <br/>the group level), so the DTO faithfully exposes only what exists.
+    /// <br/>the group level), so the record faithfully exposes only what exists.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolGroup
     {
-
-        /// <summary>
-        /// Group name (e.g. "Forex", "CFD", "Metals")
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
 
         /// <summary>
         /// Human-readable description of the group
@@ -7070,31 +7687,39 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string? Description { get; set; } = default!;
 
+        /// <summary>
+        /// Group name (e.g. "Forex", "CFD", "Metals")
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolGroupApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing a single MT4 symbol group (security category).
+        /// v2 record describing a single MT4 symbol group (security category).
         /// <br/>Mirrors the platform's ConSymbolGroup — which only carries Name and
         /// <br/>Description as fixed-size ANSI fields. There is no ProfitCurrency on
         /// <br/>the MT4-side group struct (that lives on per-symbol settings, not on
-        /// <br/>the group level), so the DTO faithfully exposes only what exists.
+        /// <br/>the group level), so the record faithfully exposes only what exists.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4SymbolGroup? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7111,7 +7736,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolGroupListApiResponse
@@ -7121,9 +7747,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4SymbolGroup>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7138,14 +7765,14 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing a single symbol's market data and metadata as held in
-    /// <br/>the platform's pumping cache. Curated subset of the platform's SymbolInfo:
+    /// v2 record describing a single symbol's market data and metadata as held in
+    /// <br/>the platform's cached copy. Curated subset of the platform's SymbolInfo:
     /// <br/>covers what clients monitoring tick feeds / building a quote panel
     /// <br/>actually need — current Bid/Ask, session High/Low, tick precision
     /// <br/>(Digits, Point), current Spread (in points), last-tick direction, and
     /// <br/>the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
     /// <br/>Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
-    /// <br/>those are pump-side cache mechanics or broker-side commission config
+    /// <br/>those are cache mechanics or broker-side commission config
     /// <br/>that don't belong on a real-time market-data wire.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -7153,10 +7780,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Symbol name (e.g. "EURUSD")
+        /// Current ask price
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ask")]
+        public double? Ask { get; set; } = default!;
+
+        /// <summary>
+        /// Current bid price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bid")]
+        public double? Bid { get; set; } = default!;
 
         /// <summary>
         /// Number of digits after decimal point for prices on this symbol
@@ -7165,10 +7798,30 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Digits { get; set; } = default!;
 
         /// <summary>
-        /// Security group index this symbol belongs to (refers to ConGroupSec)
+        /// Direction of the last tick (Up/Down/Flat) — useful for UI flash highlights
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("direction")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolPriceDirection>))]
+        public SymbolPriceDirection? Direction { get; set; } = default!;
+
+        /// <summary>
+        /// Session high price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("high")]
+        public double? High { get; set; } = default!;
+
+        /// <summary>
+        /// Timestamp of the last tick; null when the live connection has not yet
+        /// <br/>            observed a tick for this symbol since connect.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastTime")]
+        public System.DateTimeOffset? LastTime { get; set; } = default!;
+
+        /// <summary>
+        /// Session low price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("low")]
+        public double? Low { get; set; } = default!;
 
         /// <summary>
         /// Point size (e.g. 0.00001 for 5-digit FX); price increment per point
@@ -7183,72 +7836,48 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Spread { get; set; } = default!;
 
         /// <summary>
-        /// Direction of the last tick (Up/Down/Flat) — useful for UI flash highlights
+        /// Symbol name (e.g. "EURUSD")
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("direction")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SymbolPriceDirection>))]
-        public SymbolPriceDirection? Direction { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
-        /// Current bid price
+        /// Security group index this symbol belongs to (refers to ConGroupSec)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bid")]
-        public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Current ask price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
-
-        /// <summary>
-        /// Session high price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("high")]
-        public double? High { get; set; } = default!;
-
-        /// <summary>
-        /// Session low price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("low")]
-        public double? Low { get; set; } = default!;
-
-        /// <summary>
-        /// Timestamp of the last tick; null when the pump has not yet
-        /// <br/>            observed a tick for this symbol since connect.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastTime")]
-        public System.DateTimeOffset? LastTime { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolInfoApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing a single symbol's market data and metadata as held in
-        /// <br/>the platform's pumping cache. Curated subset of the platform's SymbolInfo:
+        /// v2 record describing a single symbol's market data and metadata as held in
+        /// <br/>the platform's cached copy. Curated subset of the platform's SymbolInfo:
         /// <br/>covers what clients monitoring tick feeds / building a quote panel
         /// <br/>actually need — current Bid/Ask, session High/Low, tick precision
         /// <br/>(Digits, Point), current Spread (in points), last-tick direction, and
         /// <br/>the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
         /// <br/>Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
-        /// <br/>those are pump-side cache mechanics or broker-side commission config
+        /// <br/>those are cache mechanics or broker-side commission config
         /// <br/>that don't belong on a real-time market-data wire.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4SymbolInfo? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7265,7 +7894,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolInfoListApiResponse
@@ -7275,9 +7905,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4SymbolInfo>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7292,7 +7923,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one open/close session window. The platform stores three of these
+    /// v2 record for one open/close session window. The platform stores three of these
     /// <br/>per direction (Quote/Trade) per weekday — see MT4SymbolDaySessions.
     /// <br/>All four time components are server-local (the platform itself has no
     /// <br/>timezone — the trading server's clock is the reference frame).
@@ -7300,18 +7931,6 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolSession
     {
-
-        /// <summary>
-        /// Session opens at this hour (0–23)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openHour")]
-        public int? OpenHour { get; set; } = default!;
-
-        /// <summary>
-        /// Session opens at this minute (0–59)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openMinute")]
-        public int? OpenMinute { get; set; } = default!;
 
         /// <summary>
         /// Session closes at this hour (0–23)
@@ -7324,6 +7943,18 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("closeMinute")]
         public int? CloseMinute { get; set; } = default!;
+
+        /// <summary>
+        /// Session opens at this hour (0–23)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openHour")]
+        public int? OpenHour { get; set; } = default!;
+
+        /// <summary>
+        /// Session opens at this minute (0–59)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openMinute")]
+        public int? OpenMinute { get; set; } = default!;
 
     }
 
@@ -7341,46 +7972,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Symbol name (e.g. EURUSD)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol counter — the position of the symbol in the server's symbol list
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("count")]
-        public int? Count { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol precision (number of digits after the decimal point)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("digits")]
-        public int? Digits { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol group index the symbol belongs to
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
-
-        /// <summary>
-        /// Number of client orders in the symbol
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("orders")]
-        public int? Orders { get; set; } = default!;
-
-        /// <summary>
         /// Client buy volume in lots ×100 (e.g. 150 means 1.50 lots)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("buyLots")]
         public long? BuyLots { get; set; } = default!;
-
-        /// <summary>
-        /// Client sell volume in lots ×100
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sellLots")]
-        public long? SellLots { get; set; } = default!;
 
         /// <summary>
         /// Average client buy price
@@ -7389,22 +7984,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BuyPrice { get; set; } = default!;
 
         /// <summary>
-        /// Average client sell price
+        /// Symbol counter — the position of the symbol in the server's symbol list
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sellPrice")]
-        public double? SellPrice { get; set; } = default!;
-
-        /// <summary>
-        /// Client profit in the account currency at the moment of the call
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
-
-        /// <summary>
-        /// Number of coverage (broker-side) orders in the symbol
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("covOrders")]
-        public int? CovOrders { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        public int? Count { get; set; } = default!;
 
         /// <summary>
         /// Coverage buy volume in lots ×100
@@ -7413,16 +7996,28 @@ namespace CPlugin.SaaSWebApi.Models
         public long? CovBuyLots { get; set; } = default!;
 
         /// <summary>
-        /// Coverage sell volume in lots ×100
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("covSellLots")]
-        public long? CovSellLots { get; set; } = default!;
-
-        /// <summary>
         /// Average coverage buy price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("covBuyPrice")]
         public double? CovBuyPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Number of coverage (broker-side) orders in the symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("covOrders")]
+        public int? CovOrders { get; set; } = default!;
+
+        /// <summary>
+        /// Coverage profit at the moment of the call
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("covProfit")]
+        public double? CovProfit { get; set; } = default!;
+
+        /// <summary>
+        /// Coverage sell volume in lots ×100
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("covSellLots")]
+        public long? CovSellLots { get; set; } = default!;
 
         /// <summary>
         /// Average coverage sell price
@@ -7431,17 +8026,54 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CovSellPrice { get; set; } = default!;
 
         /// <summary>
-        /// Coverage profit at the moment of the call
+        /// Symbol precision (number of digits after the decimal point)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("covProfit")]
-        public double? CovProfit { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("digits")]
+        public int? Digits { get; set; } = default!;
+
+        /// <summary>
+        /// Number of client orders in the symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orders")]
+        public int? Orders { get; set; } = default!;
+
+        /// <summary>
+        /// Client profit in the account currency at the moment of the call
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
+
+        /// <summary>
+        /// Client sell volume in lots ×100
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sellLots")]
+        public long? SellLots { get; set; } = default!;
+
+        /// <summary>
+        /// Average client sell price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sellPrice")]
+        public double? SellPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol name (e.g. EURUSD)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol group index the symbol belongs to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolSummaryApiResponse
@@ -7460,9 +8092,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4SymbolSummary? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7479,7 +8112,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolSummaryListApiResponse
@@ -7489,9 +8123,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4SymbolSummary>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7506,7 +8141,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a single MT4 chart-history synchronization rule. Curated
+    /// v2 record for a single MT4 chart-history synchronization rule. Curated
     /// <br/>subset of the platform's ConSync — drops the Reserved padding, the
     /// <br/>Next pointer chain, the unused port slot, AND the `Password`
     /// <br/>field (replication credentials to the upstream sync source).
@@ -7516,22 +8151,22 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Upstream sync server address (used as cursor key)
+        /// Enable flag (0 = disabled, 1 = enabled — raw platform int)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public string? Server { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Sync range start (negative = whole chart)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public int? From { get; set; } = default!;
 
         /// <summary>
         /// Replication login (upstream credential identifier)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public string? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Enable flag (0 = disabled, 1 = enabled — raw platform int)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enable")]
-        public int? Enable { get; set; } = default!;
 
         /// <summary>
         /// Synchronization mode (Add / Update / Insert — platform enum)
@@ -7541,22 +8176,16 @@ namespace CPlugin.SaaSWebApi.Models
         public SynchronizationMode? Mode { get; set; } = default!;
 
         /// <summary>
-        /// Sync range start (negative = whole chart)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public int? From { get; set; } = default!;
-
-        /// <summary>
-        /// Sync range end (negative = whole chart)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("to")]
-        public int? To { get; set; } = default!;
-
-        /// <summary>
         /// Comma-separated list of symbols to synchronize
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("securities")]
         public string? Securities { get; set; } = default!;
+
+        /// <summary>
+        /// Upstream sync server address (used as cursor key)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public string? Server { get; set; } = default!;
 
         /// <summary>
         /// Time correction in minutes applied to incoming bars
@@ -7564,19 +8193,26 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("timeCorrection")]
         public int? TimeCorrection { get; set; } = default!;
 
+        /// <summary>
+        /// Sync range end (negative = whole chart)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        public int? To { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SyncApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a single MT4 chart-history synchronization rule. Curated
+        /// v2 record for a single MT4 chart-history synchronization rule. Curated
         /// <br/>subset of the platform's ConSync — drops the Reserved padding, the
         /// <br/>Next pointer chain, the unused port slot, AND the `Password`
         /// <br/>field (replication credentials to the upstream sync source).
@@ -7585,9 +8221,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Sync? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7604,7 +8241,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SyncListApiResponse
@@ -7614,9 +8252,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Sync>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7631,16 +8270,28 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO describing the last known tick for a trading symbol. Pump-cached
+    /// v2 record describing the last known tick for a trading symbol. Cached
     /// <br/>snapshot of bid/ask quote — for sub-second updates, prefer the SignalR
     /// <br/>tick stream over polling this endpoint. The platform's `TickInfo`
-    /// <br/>has no additional fields; the curated DTO is 1:1 on field semantics
+    /// <br/>has no additional fields; the curated record is 1:1 on field semantics
     /// <br/>with the platform, only the timestamp source field is renamed for
     /// <br/>readability (`Ctm` → `Time`).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TickInfo
     {
+
+        /// <summary>
+        /// Ask price (best price at which the broker is selling)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ask")]
+        public double? Ask { get; set; } = default!;
+
+        /// <summary>
+        /// Bid price (best price at which the broker is buying)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bid")]
+        public double? Bid { get; set; } = default!;
 
         /// <summary>
         /// Symbol the tick applies to (e.g. "EURUSD")
@@ -7654,34 +8305,23 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("time")]
         public System.DateTimeOffset? Time { get; set; } = default!;
 
-        /// <summary>
-        /// Bid price (best price at which the broker is buying)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bid")]
-        public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Ask price (best price at which the broker is selling)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TickInfoApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing the last known tick for a trading symbol. Pump-cached
+        /// v2 record describing the last known tick for a trading symbol. Cached
         /// <br/>snapshot of bid/ask quote — for sub-second updates, prefer the SignalR
         /// <br/>tick stream over polling this endpoint. The platform's `TickInfo`
-        /// <br/>has no additional fields; the curated DTO is 1:1 on field semantics
+        /// <br/>has no additional fields; the curated record is 1:1 on field semantics
         /// <br/>with the platform, only the timestamp source field is renamed for
         /// <br/>readability (`Ctm` → `Time`).
         /// </summary>
@@ -7689,9 +8329,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4TickInfo? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7708,7 +8349,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TickInfoListApiResponse
@@ -7718,9 +8360,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4TickInfo>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7735,7 +8378,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for one historical tick from `TicksRequest`. Same fields as the
+    /// v2 record for one historical tick from `TicksRequest`. Same fields as the
     /// <br/>the platform's `TickRecord`; `Ctm` is renamed to `Time` at the API
     /// <br/>boundary (consistent with MT4TickInfo). The tick flags are
     /// <br/>returned as their names.
@@ -7745,22 +8388,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Server-side tick timestamp (UTC)
+        /// Ask price
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ask")]
+        public double? Ask { get; set; } = default!;
 
         /// <summary>
         /// Bid price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("bid")]
         public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Ask price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
 
         /// <summary>
         /// Index of the data feed source
@@ -7774,12 +8411,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("flags")]
         public string? Flags { get; set; } = default!;
 
+        /// <summary>
+        /// Server-side tick timestamp (UTC)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TickRecordListApiResponse
@@ -7789,9 +8433,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4TickRecord>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -7806,7 +8451,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO mirroring the platform's TradeRecord. The set of fields is curated
+    /// v2 record mirroring the platform's TradeRecord. The set of fields is curated
     /// <br/>for typical client use-cases — order monitoring, P&amp;L reporting, trade
     /// <br/>history reconciliation. Internal padding/reserved/gateway-internal/raw
     /// <br/>underscore-prefixed fields are intentionally excluded, as are the raw
@@ -7819,78 +8464,17 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Order ticket number
+        /// How a pending order was activated
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public int? Order { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("activationType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActivationType>))]
+        public ActivationType? ActivationType { get; set; } = default!;
 
         /// <summary>
-        /// Owner account login
+        /// Price at which the order was closed
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol traded (e.g. EURUSD)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// Symbol precision (number of digits after the decimal point)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("digits")]
-        public int? Digits { get; set; } = default!;
-
-        /// <summary>
-        /// Trade direction / pending order type (Buy/Sell/BuyLimit/etc)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeCommand")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeCommand>))]
-        public TradeCommand? TradeCommand { get; set; } = default!;
-
-        /// <summary>
-        /// Volume stored ×100 (e.g. 15 means 0.15 lots — see VolumeLots)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public int? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// Volume expressed in lots, for human consumption (Volume / 100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeLots")]
-        public double? VolumeLots { get; set; } = default!;
-
-        /// <summary>
-        /// Lifecycle state of the trade record
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeRecordState")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeRecordState>))]
-        public TradeRecordState? TradeRecordState { get; set; } = default!;
-
-        /// <summary>
-        /// Price at which the order was opened
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
-        public double? OpenPrice { get; set; } = default!;
-
-        /// <summary>
-        /// Stop-loss price (0 if unset)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sl")]
-        public double? Sl { get; set; } = default!;
-
-        /// <summary>
-        /// Take-profit price (0 if unset)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tp")]
-        public double? Tp { get; set; } = default!;
-
-        /// <summary>
-        /// Order open timestamp
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openTime")]
-        public System.DateTimeOffset? OpenTime { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
+        public double? ClosePrice { get; set; } = default!;
 
         /// <summary>
         /// Order close timestamp (default for still-open orders)
@@ -7899,10 +8483,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? CloseTime { get; set; } = default!;
 
         /// <summary>
-        /// Price at which the order was closed
+        /// Free-form order comment
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
-        public double? ClosePrice { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
 
         /// <summary>
         /// Broker commission
@@ -7917,22 +8501,22 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CommissionAgent { get; set; } = default!;
 
         /// <summary>
-        /// Accumulated swap / rollover charges
+        /// Symbol precision (number of digits after the decimal point)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("digits")]
+        public int? Digits { get; set; } = default!;
 
         /// <summary>
-        /// Realised / floating profit
+        /// Expiration timestamp for pending orders
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expiration")]
+        public System.DateTimeOffset? Expiration { get; set; } = default!;
 
         /// <summary>
-        /// Taxes withheld
+        /// Owner account login
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
-        public double? Taxes { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
         /// <summary>
         /// Expert advisor magic number — client-supplied tag
@@ -7941,16 +8525,77 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Magic { get; set; } = default!;
 
         /// <summary>
-        /// Free-form order comment
+        /// Margin conversion rate (margin currency → deposit currency)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("marginRate")]
+        public double? MarginRate { get; set; } = default!;
 
         /// <summary>
-        /// Expiration timestamp for pending orders
+        /// Price at which the order was opened
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expiration")]
-        public System.DateTimeOffset? Expiration { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
+        public double? OpenPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Order open timestamp
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openTime")]
+        public System.DateTimeOffset? OpenTime { get; set; } = default!;
+
+        /// <summary>
+        /// Order ticket number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public int? Order { get; set; } = default!;
+
+        /// <summary>
+        /// Realised / floating profit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
+
+        /// <summary>
+        /// Stop-loss price (0 if unset)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sl")]
+        public double? Sl { get; set; } = default!;
+
+        /// <summary>
+        /// Accumulated swap / rollover charges
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol traded (e.g. EURUSD)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Taxes withheld
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
+        public double? Taxes { get; set; } = default!;
+
+        /// <summary>
+        /// Last modification timestamp of the trade record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeStamp")]
+        public System.DateTimeOffset? TimeStamp { get; set; } = default!;
+
+        /// <summary>
+        /// Take-profit price (0 if unset)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tp")]
+        public double? Tp { get; set; } = default!;
+
+        /// <summary>
+        /// Trade direction / pending order type (Buy/Sell/BuyLimit/etc)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeCommand")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeCommand>))]
+        public TradeCommand? TradeCommand { get; set; } = default!;
 
         /// <summary>
         /// Reason the trade record was created/modified (Client/Expert/Dealer/Stopout/etc)
@@ -7960,37 +8605,38 @@ namespace CPlugin.SaaSWebApi.Models
         public TradeRecordReason? TradeRecordReason { get; set; } = default!;
 
         /// <summary>
-        /// How a pending order was activated
+        /// Lifecycle state of the trade record
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActivationType>))]
-        public ActivationType? ActivationType { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeRecordState")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeRecordState>))]
+        public TradeRecordState? TradeRecordState { get; set; } = default!;
 
         /// <summary>
-        /// Last modification timestamp of the trade record
+        /// Volume stored ×100 (e.g. 15 means 0.15 lots — see VolumeLots)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeStamp")]
-        public System.DateTimeOffset? TimeStamp { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public int? Volume { get; set; } = default!;
 
         /// <summary>
-        /// Margin conversion rate (margin currency → deposit currency)
+        /// Volume expressed in lots, for human consumption (Volume / 100)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginRate")]
-        public double? MarginRate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLots")]
+        public double? VolumeLots { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TradeApiResponse
     {
 
         /// <summary>
-        /// v2 DTO mirroring the platform's TradeRecord. The set of fields is curated
+        /// v2 record mirroring the platform's TradeRecord. The set of fields is curated
         /// <br/>for typical client use-cases — order monitoring, P&amp;L reporting, trade
         /// <br/>history reconciliation. Internal padding/reserved/gateway-internal/raw
         /// <br/>underscore-prefixed fields are intentionally excluded, as are the raw
@@ -8002,9 +8648,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4Trade? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8033,10 +8680,22 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Close price of the trade
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
+        public double? ClosePrice { get; set; } = default!;
+
+        /// <summary>
         /// Account login the trade would belong to
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public int? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Open price of the trade
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
+        public double? OpenPrice { get; set; } = default!;
 
         /// <summary>
         /// Symbol of the trade (e.g. EURUSD)
@@ -8056,24 +8715,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public int? Volume { get; set; } = default!;
 
-        /// <summary>
-        /// Open price of the trade
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
-        public double? OpenPrice { get; set; } = default!;
-
-        /// <summary>
-        /// Close price of the trade
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
-        public double? ClosePrice { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TradeListApiResponse
@@ -8083,9 +8731,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4Trade>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8100,7 +8749,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 narrow input DTO for `BackupRestoreOrders`. Carries the trade
+    /// v2 narrow request for `BackupRestoreOrders`. Carries the trade
     /// <br/>identity + economic state that a disaster-recovery flow needs.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -8108,10 +8757,34 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Order ticket (the input array position is the binding key for the result)
+        /// Close price (0 for still-open trades)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public int? Order { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
+        public double? ClosePrice { get; set; } = default!;
+
+        /// <summary>
+        /// Close time (UTC; default for still-open)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("closeTime")]
+        public System.DateTimeOffset? CloseTime { get; set; } = default!;
+
+        /// <summary>
+        /// Free-form comment (max ~31 ASCII chars on the platform side)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// Commission
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commission")]
+        public double? Commission { get; set; } = default!;
+
+        /// <summary>
+        /// Expiration time (UTC; default for non-pending orders)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expiration")]
+        public System.DateTimeOffset? Expiration { get; set; } = default!;
 
         /// <summary>
         /// Owner's login
@@ -8120,10 +8793,58 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Login { get; set; } = default!;
 
         /// <summary>
+        /// Magic number (EA identifier)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("magic")]
+        public int? Magic { get; set; } = default!;
+
+        /// <summary>
+        /// Open price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
+        public double? OpenPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Open time (UTC)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openTime")]
+        public System.DateTimeOffset? OpenTime { get; set; } = default!;
+
+        /// <summary>
+        /// Order ticket (the input array position is the binding key for the result)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public int? Order { get; set; } = default!;
+
+        /// <summary>
+        /// Trade profit/loss
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
+
+        /// <summary>
+        /// Stop loss
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sl")]
+        public double? Sl { get; set; } = default!;
+
+        /// <summary>
+        /// Swap (rollover charge)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
+
+        /// <summary>
         /// Symbol (e.g. `EURUSD`; max 12 ASCII chars on the platform side)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
         public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Take profit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tp")]
+        public double? Tp { get; set; } = default!;
 
         /// <summary>
         /// Trade command (buy / sell / pending / balance / etc.)
@@ -8138,82 +8859,10 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public int? Volume { get; set; } = default!;
 
-        /// <summary>
-        /// Open price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openPrice")]
-        public double? OpenPrice { get; set; } = default!;
-
-        /// <summary>
-        /// Stop loss
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sl")]
-        public double? Sl { get; set; } = default!;
-
-        /// <summary>
-        /// Take profit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tp")]
-        public double? Tp { get; set; } = default!;
-
-        /// <summary>
-        /// Close price (0 for still-open trades)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closePrice")]
-        public double? ClosePrice { get; set; } = default!;
-
-        /// <summary>
-        /// Trade profit/loss
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
-
-        /// <summary>
-        /// Swap (rollover charge)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
-
-        /// <summary>
-        /// Commission
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commission")]
-        public double? Commission { get; set; } = default!;
-
-        /// <summary>
-        /// Open time (UTC)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openTime")]
-        public System.DateTimeOffset? OpenTime { get; set; } = default!;
-
-        /// <summary>
-        /// Close time (UTC; default for still-open)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("closeTime")]
-        public System.DateTimeOffset? CloseTime { get; set; } = default!;
-
-        /// <summary>
-        /// Expiration time (UTC; default for non-pending orders)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expiration")]
-        public System.DateTimeOffset? Expiration { get; set; } = default!;
-
-        /// <summary>
-        /// Magic number (EA identifier)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("magic")]
-        public int? Magic { get; set; } = default!;
-
-        /// <summary>
-        /// Free-form comment (max ~31 ASCII chars on the platform side)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
     }
 
     /// <summary>
-    /// v2 DTO for a single per-order result of a backup-restore operation.
+    /// v2 record for a single per-order result of a backup-restore operation.
     /// <br/>Mirrors the platform's `TradeRestoreResult` — order ticket plus
     /// <br/>a 1-byte status flag.
     /// </summary>
@@ -8238,7 +8887,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TradeRestoreResultListApiResponse
@@ -8248,9 +8898,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4TradeRestoreResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8265,7 +8916,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 DTO for a trade transaction — input AND output of `TradeTransaction`.
+    /// v2 record for a trade transaction — input AND output of `TradeTransaction`.
     /// <br/>The platform's `TradeTransInfo` is in/out: the caller fills the request
     /// <br/>fields (operation type, command, symbol, volume, price), submits via POST,
     /// <br/>and the server populates the resulting `Order` id (for Open) or
@@ -8281,28 +8932,28 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Transaction type (required). Manager-side operations use the `Br*` types, e.g. `BrBalance` with trade command `Balance` or `Credit` for a balance or credit operation.&lt;br/&gt;One of: PricesGet, PricesRequote, OpenInstant, OpenRequest, OpenMarket, PendingOpen, CloseInstant, CloseRequest, CloseMarket, Modify, Delete, CloseBy, CloseAll, BrOpen, BrClose, BrDelete, BrCloseBy, BrCloseAll, BrModify, BrActivate, BrComment, BrBalance. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Free-form comment (broker-visible)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeTransactionType")]
-        public string? TradeTransactionType { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
 
         /// <summary>
-        /// Trade command. Empty means `Buy`.&lt;br/&gt;One of: Buy, Sell, BuyLimit, SellLimit, BuyStop, SellStop, Balance, Credit. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// CRC for transaction integrity; usually 0 (server fills).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeCommand")]
-        public string? TradeCommand { get; set; } = default!;
-
-        /// <summary>
-        /// Request flags (who placed the request). Empty means `None`.&lt;br/&gt;Flags, names joined by ", ": None, Signal, Expert, Gateway, Mobile, Web, API. Case-insensitive; numbers are accepted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeRequestFlags")]
-        public string? TradeRequestFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("crc")]
+        public int? Crc { get; set; } = default!;
 
         /// <summary>
         /// Pending order expiration time. Default value means GTC.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expiration")]
         public System.DateTimeOffset? Expiration { get; set; } = default!;
+
+        /// <summary>
+        /// Instant-execution price deviation tolerance (points)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieDeviation")]
+        public int? IeDeviation { get; set; } = default!;
 
         /// <summary>
         /// Order ticket. 0 on Open requests; server fills this on success.
@@ -8317,18 +8968,6 @@ namespace CPlugin.SaaSWebApi.Models
         public int? OrderBy { get; set; } = default!;
 
         /// <summary>
-        /// Symbol (max 12 chars)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public int? Volume { get; set; } = default!;
-
-        /// <summary>
         /// Order price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
@@ -8341,42 +8980,55 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Sl { get; set; } = default!;
 
         /// <summary>
+        /// Symbol (max 12 chars)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
         /// Take-profit price (0 = none)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tp")]
         public double? Tp { get; set; } = default!;
 
         /// <summary>
-        /// Instant-execution price deviation tolerance (points)
+        /// Trade command. Empty means `Buy`.&lt;br/&gt;One of: Buy, Sell, BuyLimit, SellLimit, BuyStop, SellStop, Balance, Credit. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieDeviation")]
-        public int? IeDeviation { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeCommand")]
+        public string? TradeCommand { get; set; } = default!;
 
         /// <summary>
-        /// Free-form comment (broker-visible)
+        /// Request flags (who placed the request). Empty means `None`.&lt;br/&gt;Flags, names joined by ", ": None, Signal, Expert, Gateway, Mobile, Web, API. Case-insensitive; numbers are accepted.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeRequestFlags")]
+        public string? TradeRequestFlags { get; set; } = default!;
 
         /// <summary>
-        /// CRC for transaction integrity; usually 0 (server fills).
+        /// Transaction type (required). Manager-side operations use the `Br*` types, e.g. `BrBalance` with trade command `Balance` or `Credit` for a balance or credit operation.&lt;br/&gt;One of: PricesGet, PricesRequote, OpenInstant, OpenRequest, OpenMarket, PendingOpen, CloseInstant, CloseRequest, CloseMarket, Modify, Delete, CloseBy, CloseAll, BrOpen, BrClose, BrDelete, BrCloseBy, BrCloseAll, BrModify, BrActivate, BrComment, BrBalance. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("crc")]
-        public int? Crc { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeTransactionType")]
+        public string? TradeTransactionType { get; set; } = default!;
+
+        /// <summary>
+        /// Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public int? Volume { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TradeTransactionApiResponse
     {
 
         /// <summary>
-        /// v2 DTO for a trade transaction — input AND output of `TradeTransaction`.
+        /// v2 record for a trade transaction — input AND output of `TradeTransaction`.
         /// <br/>The platform's `TradeTransInfo` is in/out: the caller fills the request
         /// <br/>fields (operation type, command, symbol, volume, price), submits via POST,
         /// <br/>and the server populates the resulting `Order` id (for Open) or
@@ -8391,9 +9043,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT4TradeTransaction? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8408,12 +9061,16 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Type 1 mutator input for the admin direct-edit endpoint
+    /// input for the admin direct-edit endpoint
     /// <br/>`AdmTradeRecordModify`. Only the fields a back-office tool would
     /// <br/>legitimately need to adjust are exposed; everything else (order id,
     /// <br/>login, symbol, volume, open/close times, gateway internals, conversion
     /// <br/>rates, API data blobs) is preserved from the server-side read.
     /// <br/>            
+    /// <br/>&lt;br&gt;
+    /// <br/>Every member is optional: only the members present in the body are written, so an
+    /// <br/>accounting correction of one field does not wipe the others. At least one member must be
+    /// <br/>present, an empty body is refused.
     /// <br/>&lt;br&gt;
     /// <br/>For typical stop-loss / take-profit edits prefer
     /// <br/>`POST TradeTransaction` with `tradeTransactionType=BrModify`
@@ -8424,30 +9081,6 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4TradeUpdate
     {
-
-        /// <summary>
-        /// Order ticket to edit (path parameter is the source of truth)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public int? Order { get; set; } = default!;
-
-        /// <summary>
-        /// New stop-loss price (0 = remove SL)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sl")]
-        public double? Sl { get; set; } = default!;
-
-        /// <summary>
-        /// New take-profit price (0 = remove TP)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tp")]
-        public double? Tp { get; set; } = default!;
-
-        /// <summary>
-        /// Magic number / EA tag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("magic")]
-        public int? Magic { get; set; } = default!;
 
         /// <summary>
         /// Comment (broker-visible)
@@ -8468,10 +9101,16 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CommissionAgent { get; set; } = default!;
 
         /// <summary>
-        /// Swap / storage override
+        /// Magic number / EA tag
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("magic")]
+        public int? Magic { get; set; } = default!;
+
+        /// <summary>
+        /// Order ticket to edit (path parameter is the source of truth)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public int? Order { get; set; } = default!;
 
         /// <summary>
         /// Profit override (back-office correction only)
@@ -8480,99 +9119,39 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Profit { get; set; } = default!;
 
         /// <summary>
+        /// New stop-loss price (0 = remove SL)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sl")]
+        public double? Sl { get; set; } = default!;
+
+        /// <summary>
+        /// Swap / storage override
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
+
+        /// <summary>
         /// Taxes override
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("taxes")]
         public double? Taxes { get; set; } = default!;
 
+        /// <summary>
+        /// New take-profit price (0 = remove TP)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tp")]
+        public double? Tp { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// v2 DTO describing a trading account. Curated subset of the platform's
-    /// <br/>`UserRecord` — exposes identity, contact, financial and flag fields
-    /// <br/>that callers actually need.
-    /// <br/>            
-    /// <br/>Deliberately omitted from v2 (vs v1's full UserRecord shape):
-    /// <br/>  * Password / PasswordInvestor / PasswordPhone / OtpSecret / ApiData /
-    /// <br/>    SecureReserved — credentials and secrets must never cross the v2
-    /// <br/>    boundary regardless of access level.
-    /// <br/>  * Unused / Reserved2 / EnableReserved / TimeStamp — platform bookkeeping
-    /// <br/>    with no caller-visible semantics.
-    /// <br/>            
-    /// <br/>Account flags are exposed as a single MT4User.EnableFlags bitfield
-    /// <br/>(the platform's native representation). Bit semantics are documented under
-    /// <br/>that property — splitting it into separate booleans would hide the fact
-    /// <br/>that MetaQuotes occasionally reuses bit positions across builds.
+    /// Trading account: identity, contact, financial and flag fields. Credentials and secrets are
+    /// <br/>never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
+    /// <br/>documented on that property.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4User
     {
-
-        /// <summary>
-        /// Trading account number (login)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Group name the account belongs to
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Display name of the account holder
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// UTC timestamp when the account was created
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("registrationDate")]
-        public System.DateTimeOffset? RegistrationDate { get; set; } = default!;
-
-        /// <summary>
-        /// UTC timestamp of the last MT4 server interaction
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastDate")]
-        public System.DateTimeOffset? LastDate { get; set; } = default!;
-
-        /// <summary>
-        /// External customer identifier (e.g. CRM/KYC link). The platform's `Id` field.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
-        public string? ExternalId { get; set; } = default!;
-
-        /// <summary>
-        /// MT4-internal status string (e.g. live/demo state)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        /// <summary>
-        /// Country (free text per broker's enrolment workflow)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
-        public string? Country { get; set; } = default!;
-
-        /// <summary>
-        /// City
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        /// <summary>
-        /// State / region
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        /// <summary>
-        /// Postal / ZIP code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
 
         /// <summary>
         /// Street address
@@ -8581,46 +9160,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Lead source / referral channel tag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
-        public string? LeadSource { get; set; } = default!;
-
-        /// <summary>
-        /// Contact phone
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phone")]
-        public string? Phone { get; set; } = default!;
-
-        /// <summary>
-        /// Contact email
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
-        public string? Email { get; set; } = default!;
-
-        /// <summary>
-        /// Free-form back-office comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// Account leverage (e.g. 100 means 1:100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        /// <summary>
         /// IB / agent account number that referred this client
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agentAccount")]
         public int? AgentAccount { get; set; } = default!;
-
-        /// <summary>
-        /// Last connection IP as raw int (use platform helpers to format)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastIP")]
-        public int? LastIP { get; set; } = default!;
 
         /// <summary>
         /// Current balance
@@ -8629,46 +9172,34 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Balance { get; set; } = default!;
 
         /// <summary>
+        /// City
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
+
+        /// <summary>
+        /// Free-form back-office comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// Country (free text per broker's enrolment workflow)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        public string? Country { get; set; } = default!;
+
+        /// <summary>
         /// Credit on the account
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("credit")]
         public double? Credit { get; set; } = default!;
 
         /// <summary>
-        /// Balance at the start of the previous calendar month
+        /// Contact email
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("prevMonthBalance")]
-        public double? PrevMonthBalance { get; set; } = default!;
-
-        /// <summary>
-        /// Balance at the previous reporting close
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("prevBalance")]
-        public double? PrevBalance { get; set; } = default!;
-
-        /// <summary>
-        /// Equity at the start of the previous calendar month
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("prevMonthEquity")]
-        public double? PrevMonthEquity { get; set; } = default!;
-
-        /// <summary>
-        /// Equity at the previous reporting close
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("prevEquity")]
-        public double? PrevEquity { get; set; } = default!;
-
-        /// <summary>
-        /// Interest rate (broker-defined, often used for swaps)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
-
-        /// <summary>
-        /// Tax rate applied to the account
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
-        public double? Taxes { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; } = default!;
 
         /// <summary>
         /// Account flag bitfield (the platform's `EnableFlags`). Documented bits:
@@ -8683,10 +9214,52 @@ namespace CPlugin.SaaSWebApi.Models
         public int? EnableFlags { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no reports, non-zero = nightly email reports enabled
+        /// External customer identifier (e.g. CRM/KYC link). The platform's `Id` field.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sendReports")]
-        public int? SendReports { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
+        public string? ExternalId { get; set; } = default!;
+
+        /// <summary>
+        /// Group name the account belongs to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Interest rate (broker-defined, often used for swaps)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        /// <summary>
+        /// UTC timestamp of the last MT4 server interaction
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastDate")]
+        public System.DateTimeOffset? LastDate { get; set; } = default!;
+
+        /// <summary>
+        /// Last connection IP as raw int (use platform helpers to format)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastIP")]
+        public int? LastIP { get; set; } = default!;
+
+        /// <summary>
+        /// Lead source / referral channel tag
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
+        public string? LeadSource { get; set; } = default!;
+
+        /// <summary>
+        /// Account leverage (e.g. 100 means 1:100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
+        /// <summary>
+        /// Trading account number (login)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
         /// <summary>
         /// MetaQuotes ID for mobile push notifications (0 if not linked).
@@ -8699,46 +9272,108 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Mqid { get; set; } = default!;
 
         /// <summary>
+        /// Display name of the account holder
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Contact phone
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phone")]
+        public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// Balance at the previous reporting close
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("prevBalance")]
+        public double? PrevBalance { get; set; } = default!;
+
+        /// <summary>
+        /// Equity at the previous reporting close
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("prevEquity")]
+        public double? PrevEquity { get; set; } = default!;
+
+        /// <summary>
+        /// Balance at the start of the previous calendar month
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("prevMonthBalance")]
+        public double? PrevMonthBalance { get; set; } = default!;
+
+        /// <summary>
+        /// Equity at the start of the previous calendar month
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("prevMonthEquity")]
+        public double? PrevMonthEquity { get; set; } = default!;
+
+        /// <summary>
+        /// UTC timestamp when the account was created
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("registrationDate")]
+        public System.DateTimeOffset? RegistrationDate { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no reports, non-zero = nightly email reports enabled
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sendReports")]
+        public int? SendReports { get; set; } = default!;
+
+        /// <summary>
+        /// State / region
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// MT4-internal status string (e.g. live/demo state)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Tax rate applied to the account
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
+        public double? Taxes { get; set; } = default!;
+
+        /// <summary>
         /// UI tint color in terminal client lists
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("userColor")]
         public int? UserColor { get; set; } = default!;
+
+        /// <summary>
+        /// Postal / ZIP code
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4UserApiResponse
     {
 
         /// <summary>
-        /// v2 DTO describing a trading account. Curated subset of the platform's
-        /// <br/>`UserRecord` — exposes identity, contact, financial and flag fields
-        /// <br/>that callers actually need.
-        /// <br/>            
-        /// <br/>Deliberately omitted from v2 (vs v1's full UserRecord shape):
-        /// <br/>  * Password / PasswordInvestor / PasswordPhone / OtpSecret / ApiData /
-        /// <br/>    SecureReserved — credentials and secrets must never cross the v2
-        /// <br/>    boundary regardless of access level.
-        /// <br/>  * Unused / Reserved2 / EnableReserved / TimeStamp — platform bookkeeping
-        /// <br/>    with no caller-visible semantics.
-        /// <br/>            
-        /// <br/>Account flags are exposed as a single MT4User.EnableFlags bitfield
-        /// <br/>(the platform's native representation). Bit semantics are documented under
-        /// <br/>that property — splitting it into separate booleans would hide the fact
-        /// <br/>that MetaQuotes occasionally reuses bit positions across builds.
+        /// Trading account: identity, contact, financial and flag fields. Credentials and secrets are
+        /// <br/>never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
+        /// <br/>documented on that property.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4User? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8753,14 +9388,14 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Type 1 mutator input — full create shape for `UserRecordNew`.
+    /// input — full create shape for `UserRecordNew`.
     /// <br/>Same writable fields as MT4UserUpdate minus the explicit
     /// <br/>`Balance`/`Credit` (those should come through dedicated balance
     /// <br/>operations after the account exists). The platform allocates the next free
     /// <br/>login id when `Login = 0`; clients may also request a specific id by
     /// <br/>setting `Login &gt; 0` (the server rejects collisions).
     /// <br/>            
-    /// <br/>Password / OTP / API-data fields are NOT on this DTO. After successful
+    /// <br/>Password / OTP / API-data fields are NOT on this record. After successful
     /// <br/>creation, set the initial password via a separate
     /// <br/>`POST UserPasswordSet/{login}` call. The platform accepts the new
     /// <br/>account with empty password bytes; the password endpoint lifts it to
@@ -8770,6 +9405,42 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT4UserCreate
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        public string? Address { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("agentAccount")]
+        public int? AgentAccount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        public string? Country { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("enableFlags")]
+        public int? EnableFlags { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
+        public string? ExternalId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
+        public string? LeadSource { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
         /// <summary>
         /// Optional preferred login. `0` = let server assign the next free
         /// <br/>id. `&gt; 0` = request this exact id (server rejects collisions
@@ -8778,75 +9449,40 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public int? Login { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("mqid")]
+        public long? Mqid { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
-        public string? ExternalId { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
-        public string? Country { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("address")]
-        public string? Address { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
-        public string? LeadSource { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("phone")]
         public string? Phone { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
-        public string? Email { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("agentAccount")]
-        public int? AgentAccount { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
-        public double? Taxes { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("enableFlags")]
-        public int? EnableFlags { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("sendReports")]
         public int? SendReports { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("mqid")]
-        public long? Mqid { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
+        public double? Taxes { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("userColor")]
         public int? UserColor { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4UserListApiResponse
@@ -8856,9 +9492,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT4User>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -8873,7 +9510,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 narrow input DTO for `BackupRestoreUsers`. Carries the
+    /// v2 narrow request for `BackupRestoreUsers`. Carries the
     /// <br/>account identity + persistent metadata + money/leverage state that a
     /// <br/>disaster-recovery flow needs to recreate.
     /// </summary>
@@ -8882,28 +9519,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Account login (record key)
+        /// Account balance (broker base currency)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Group name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Account holder display name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Email address
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
-        public string? Email { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("balance")]
+        public double? Balance { get; set; } = default!;
 
         /// <summary>
         /// Country
@@ -8912,22 +9531,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Country { get; set; } = default!;
 
         /// <summary>
-        /// Trading leverage (e.g. 100 for 1:100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        /// <summary>
-        /// Account balance (broker base currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("balance")]
-        public double? Balance { get; set; } = default!;
-
-        /// <summary>
         /// Account credit (e.g. promotional bonus)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("credit")]
         public double? Credit { get; set; } = default!;
+
+        /// <summary>
+        /// Email address
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; } = default!;
 
         /// <summary>
         /// Account enabled flag (0 = disabled, 1 = enabled — raw platform int)
@@ -8941,6 +9554,30 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("enableReadOnly")]
         public int? EnableReadOnly { get; set; } = default!;
 
+        /// <summary>
+        /// Group name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Trading leverage (e.g. 100 for 1:100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
+        /// <summary>
+        /// Account login (record key)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Account holder display name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -8951,94 +9588,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the account to update (required identity; never changed by this call)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public int? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Group name the account belongs to
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Display name of the account holder
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// External customer identifier (CRM/KYC link)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
-        public string? ExternalId { get; set; } = default!;
-
-        /// <summary>
-        /// MT4-internal status string
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        /// <summary>
-        /// Country
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
-        public string? Country { get; set; } = default!;
-
-        /// <summary>
-        /// City
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        /// <summary>
-        /// State / region
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        /// <summary>
-        /// Postal / ZIP code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
-
-        /// <summary>
         /// Street address
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("address")]
         public string? Address { get; set; } = default!;
-
-        /// <summary>
-        /// Lead source / referral channel tag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
-        public string? LeadSource { get; set; } = default!;
-
-        /// <summary>
-        /// Contact phone
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phone")]
-        public string? Phone { get; set; } = default!;
-
-        /// <summary>
-        /// Contact email
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("email")]
-        public string? Email { get; set; } = default!;
-
-        /// <summary>
-        /// Free-form back-office comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// Account leverage (e.g. 100 means 1:100)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
 
         /// <summary>
         /// IB / agent account number that referred this client
@@ -9053,22 +9606,34 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Balance { get; set; } = default!;
 
         /// <summary>
+        /// City
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
+
+        /// <summary>
+        /// Free-form back-office comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// Country
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        public string? Country { get; set; } = default!;
+
+        /// <summary>
         /// Credit on the account
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("credit")]
         public double? Credit { get; set; } = default!;
 
         /// <summary>
-        /// Interest rate
+        /// Contact email
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
-
-        /// <summary>
-        /// Tax rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
-        public double? Taxes { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("email")]
+        public string? Email { get; set; } = default!;
 
         /// <summary>
         /// Account flag bitfield — see MT4User.EnableFlags for bit semantics
@@ -9077,10 +9642,40 @@ namespace CPlugin.SaaSWebApi.Models
         public int? EnableFlags { get; set; } = default!;
 
         /// <summary>
-        /// 0 = no reports, non-zero = nightly email reports enabled
+        /// External customer identifier (CRM/KYC link)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sendReports")]
-        public int? SendReports { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("externalId")]
+        public string? ExternalId { get; set; } = default!;
+
+        /// <summary>
+        /// Group name the account belongs to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Interest rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        /// <summary>
+        /// Lead source / referral channel tag
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
+        public string? LeadSource { get; set; } = default!;
+
+        /// <summary>
+        /// Account leverage (e.g. 100 means 1:100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
+        /// <summary>
+        /// Login of the account to update (required identity; never changed by this call)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public int? Login { get; set; } = default!;
 
         /// <summary>
         /// MetaQuotes ID for mobile push notifications
@@ -9089,10 +9684,52 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Mqid { get; set; } = default!;
 
         /// <summary>
+        /// Display name of the account holder
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Contact phone
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phone")]
+        public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// 0 = no reports, non-zero = nightly email reports enabled
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sendReports")]
+        public int? SendReports { get; set; } = default!;
+
+        /// <summary>
+        /// State / region
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// MT4-internal status string
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Tax rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("taxes")]
+        public double? Taxes { get; set; } = default!;
+
+        /// <summary>
         /// UI tint color in terminal client lists
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("userColor")]
         public int? UserColor { get; set; } = default!;
+
+        /// <summary>
+        /// Postal / ZIP code
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
 
     }
 
@@ -9111,12 +9748,6 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Command { get; set; } = default!;
 
         /// <summary>
-        /// Target group name (max 15 chars + NUL). Only used by `SetGroup`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("newGroup")]
-        public string? NewGroup { get; set; } = default!;
-
-        /// <summary>
         /// New leverage value (e.g. 100, 200, 500). Only used by `Leverage`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("leverage")]
@@ -9128,6 +9759,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("logins")]
         public System.Collections.Generic.List<int>? Logins { get; set; } = default!;
 
+        /// <summary>
+        /// Target group name (max 15 chars + NUL). Only used by `SetGroup`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newGroup")]
+        public string? NewGroup { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -9135,107 +9772,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Get and set the login of the client, to whom the trading account belongs.
+        /// Get and set the current total amount of assets on a trading account.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long Login { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the number of decimal places in the account deposit currency.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currencyDigits")]
-        public int? CurrencyDigits { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("assets")]
+        public double? Assets { get; set; } = default!;
 
         /// <summary>
         /// Get and set the balance of a trading account.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("balance")]
         public double? Balance { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the current amount of credit given to an account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("credit")]
-        public double? Credit { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the current value of the account margin.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("margin")]
-        public double? Margin { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the free margin of an account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginFree")]
-        public double? MarginFree { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the margin level as a percentage.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginLevel")]
-        public double? MarginLevel { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the margin leverage.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginLeverage")]
-        public int? MarginLeverage { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the size of the current profit for all open positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the current size of swaps charged for open positions on the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the size of floating profit/loss of open positions on the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("floating")]
-        public double? Floating { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set account equity.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("equity")]
-        public double? Equity { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the account status as per the minimum amount of funds on the account required to maintain trading positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("soActivation")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SoActivation>))]
-        public SoActivation? SoActivation { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the time when the Margin Call or Stop Out level was reached.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("soTime")]
-        public System.DateTimeOffset? SoTime { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the margin level of an account at the time of reaching the Stop Out level.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("soLevel")]
-        public double? SoLevel { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the account equity at the time of reaching the Stop Out level.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("soEquity")]
-        public double? SoEquity { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the margin amount on an account at the time of reaching the Stop Out level.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("soMargin")]
-        public double? SoMargin { get; set; } = default!;
 
         /// <summary>
         /// Get and set the amount of the standard commission locked on the account, which has been accumulated during the day/month.
@@ -9250,10 +9796,70 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BlockedProfit { get; set; } = default!;
 
         /// <summary>
+        /// Get and set the current amount of credit given to an account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("credit")]
+        public double? Credit { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the number of decimal places in the account deposit currency.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currencyDigits")]
+        public int? CurrencyDigits { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set account equity.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("equity")]
+        public double? Equity { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the size of floating profit/loss of open positions on the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("floating")]
+        public double? Floating { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the current total amount of liabilities on a trading account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("liabilities")]
+        public double? Liabilities { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the login of the client, to whom the trading account belongs.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long Login { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the current value of the account margin.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("margin")]
+        public double? Margin { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the free margin of an account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFree")]
+        public double? MarginFree { get; set; } = default!;
+
+        /// <summary>
         /// Get and set the current size of the initial margin of positions on a trading account.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginInitial")]
         public double? MarginInitial { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the margin level as a percentage.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLevel")]
+        public double? MarginLevel { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the margin leverage.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLeverage")]
+        public int? MarginLeverage { get; set; } = default!;
 
         /// <summary>
         /// Get and set the current size of the maintenance margin of positions on a trading account.
@@ -9262,23 +9868,55 @@ namespace CPlugin.SaaSWebApi.Models
         public double? MarginMaintenance { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the current total amount of assets on a trading account.
+        /// Get and set the size of the current profit for all open positions.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("assets")]
-        public double? Assets { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the current total amount of liabilities on a trading account.
+        /// Get and set the account status as per the minimum amount of funds on the account required to maintain trading positions.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("liabilities")]
-        public double? Liabilities { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("soActivation")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SoActivation>))]
+        public SoActivation? SoActivation { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the account equity at the time of reaching the Stop Out level.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("soEquity")]
+        public double? SoEquity { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the margin level of an account at the time of reaching the Stop Out level.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("soLevel")]
+        public double? SoLevel { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the margin amount on an account at the time of reaching the Stop Out level.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("soMargin")]
+        public double? SoMargin { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the time when the Margin Call or Stop Out level was reached.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("soTime")]
+        public System.DateTimeOffset? SoTime { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the current size of swaps charged for open positions on the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5AccountApiResponse
@@ -9288,9 +9926,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Account? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9307,7 +9946,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5AccountListApiResponse
@@ -9317,9 +9957,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Account>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9341,6 +9982,48 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Comment the file is linked to. Used only when a file is stored; empty means no comment link.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commentID")]
+        public long? CommentID { get; set; } = default!;
+
+        /// <summary>
+        /// Document the file is linked to. Used only when a file is stored; empty means no document link.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentID")]
+        public long? DocumentID { get; set; } = default!;
+
+        /// <summary>
+        /// File content. Sent as base64 in JSON; the whole file travels in the request and the response.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileContent")]
+        public byte[]? FileContent { get; set; } = default!;
+
+        /// <summary>
+        /// File flags: which of the known marks the record carries.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileFlags")]
+        public string? FileFlags { get; set; } = default!;
+
+        /// <summary>
+        /// File name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileName")]
+        public string? FileName { get; set; } = default!;
+
+        /// <summary>
+        /// Size of the file in bytes. Read-only: filled by the server.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileSize")]
+        public int? FileSize { get; set; } = default!;
+
+        /// <summary>
+        /// File type name.&lt;br/&gt;One of: FILE_TYPE_OTHER, FILE_TYPE_FIRST, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP, FILE_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileType")]
+        public string? FileType { get; set; } = default!;
+
+        /// <summary>
         /// Attachment identifier. Assigned by the server when the file is stored.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
@@ -9352,54 +10035,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("relatedClient")]
         public long? RelatedClient { get; set; } = default!;
 
-        /// <summary>
-        /// File type name.&lt;br/&gt;One of: FILE_TYPE_OTHER, FILE_TYPE_FIRST, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP, FILE_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fileType")]
-        public string? FileType { get; set; } = default!;
-
-        /// <summary>
-        /// File name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fileName")]
-        public string? FileName { get; set; } = default!;
-
-        /// <summary>
-        /// File content. Sent as base64 in JSON; the whole file travels in the request and the response.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fileContent")]
-        public byte[]? FileContent { get; set; } = default!;
-
-        /// <summary>
-        /// Size of the file in bytes. Read-only: filled by the server.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fileSize")]
-        public int? FileSize { get; set; } = default!;
-
-        /// <summary>
-        /// File flags as a string of the set flag names.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fileFlags")]
-        public string? FileFlags { get; set; } = default!;
-
-        /// <summary>
-        /// Document the file is linked to. Used only when a file is stored; empty means no document link.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentID")]
-        public long? DocumentID { get; set; } = default!;
-
-        /// <summary>
-        /// Comment the file is linked to. Used only when a file is stored; empty means no comment link.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commentID")]
-        public long? CommentID { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5AttachmentApiResponse
@@ -9412,9 +10054,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Attachment? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9436,12 +10079,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Attachment identifier.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("recordID")]
-        public long? RecordID { get; set; } = default!;
-
-        /// <summary>
         /// File name.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("fileName")]
@@ -9453,12 +10090,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("fileSize")]
         public int? FileSize { get; set; } = default!;
 
+        /// <summary>
+        /// Attachment identifier.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("recordID")]
+        public long? RecordID { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5AttachmentListApiResponse
@@ -9468,9 +10112,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Attachment>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9492,16 +10137,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Account logins to check.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("logins")]
-        public System.Collections.Generic.List<long>? Logins { get; set; } = default!;
-
-        /// <summary>
         /// Whether the accounts are corrected to match their deals history after the check.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("fix")]
         public bool? Fix { get; set; } = default!;
+
+        /// <summary>
+        /// Account logins to check.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("logins")]
+        public System.Collections.Generic.List<long>? Logins { get; set; } = default!;
 
     }
 
@@ -9513,10 +10158,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Account login the result belongs to.
+        /// Balance the deals history adds up to.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("balanceHistory")]
+        public double? BalanceHistory { get; set; } = default!;
 
         /// <summary>
         /// Balance stored in the account record at the time of the check.
@@ -9525,10 +10170,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BalanceUser { get; set; } = default!;
 
         /// <summary>
-        /// Balance the deals history adds up to.
+        /// Credit the deals history adds up to.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("balanceHistory")]
-        public double? BalanceHistory { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("creditHistory")]
+        public double? CreditHistory { get; set; } = default!;
 
         /// <summary>
         /// Credit stored in the account record at the time of the check.
@@ -9537,10 +10182,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CreditUser { get; set; } = default!;
 
         /// <summary>
-        /// Credit the deals history adds up to.
+        /// Account login the result belongs to.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("creditHistory")]
-        public double? CreditHistory { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
 
         /// <summary>
         /// Whether the stored balance or credit differs from the history.
@@ -9553,7 +10198,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BalanceCheckResultApiResponse
@@ -9566,9 +10212,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5BalanceCheckResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9585,7 +10232,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BalanceCheckResultListApiResponse
@@ -9595,9 +10243,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5BalanceCheckResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9637,7 +10286,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BatchResultListApiResponse
@@ -9647,9 +10297,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5BatchResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9671,6 +10322,12 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Platform result code of the entry, as its name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        /// <summary>
         /// Group name or symbol name the entry refers to.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
@@ -9682,18 +10339,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("ok")]
         public bool? Ok { get; set; } = default!;
 
-        /// <summary>
-        /// Platform result code of the entry, as its name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public string? Code { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BatchUpdateResultListApiResponse
@@ -9703,9 +10355,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5BatchUpdateResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9720,23 +10373,29 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Full Depth of Market of one symbol, v2 read DTO.
+    /// Full Depth of Market of one symbol, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Book
     {
 
         /// <summary>
-        /// Symbol the Depth of Market belongs to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// Depth of Market flags, comma-separated: `None`, `PreAuction` or `Snapshot`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("flags")]
         public string? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// Depth of Market entries.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("items")]
+        public System.Collections.Generic.List<MT5BookItem>? Items { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol the Depth of Market belongs to.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Time of the last Depth of Market change, as the trade server counts it. Absent when the server sent no time.
@@ -9750,33 +10409,29 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("timeMsc")]
         public System.DateTimeOffset? TimeMsc { get; set; } = default!;
 
-        /// <summary>
-        /// Depth of Market entries.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("items")]
-        public System.Collections.Generic.List<MT5BookItem>? Items { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BookApiResponse
     {
 
         /// <summary>
-        /// Full Depth of Market of one symbol, v2 read DTO.
+        /// Full Depth of Market of one symbol, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Book? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9791,23 +10446,23 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// One entry of the Depth of Market, v2 read DTO.
+    /// One entry of the Depth of Market, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5BookItem
     {
 
         /// <summary>
-        /// Kind of the request: `Sell`, `Buy`, `SellMarket` or `BuyMarket`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public string? Type { get; set; } = default!;
-
-        /// <summary>
         /// Price of the entry.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
+
+        /// <summary>
+        /// Kind of the request: `Sell`, `Buy`, `SellMarket` or `BuyMarket`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; set; } = default!;
 
         /// <summary>
         /// Volume in the units the data provider supplies, as the trade server shows it.
@@ -9831,28 +10486,34 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Serial number of the certificate.
+        /// Whether the certificate belongs to a certification authority.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("serialNumber")]
-        public long? SerialNumber { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("isCA")]
+        public bool? IsCA { get; set; } = default!;
 
         /// <summary>
-        /// Start of the validity period, or `null` when the certificate is not opened.
+        /// Whether the stored blob could be parsed as a certificate.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("validFrom")]
-        public System.DateTimeOffset? ValidFrom { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("isOpened")]
+        public bool? IsOpened { get; set; } = default!;
 
         /// <summary>
-        /// End of the validity period, or `null` when the certificate is not opened.
+        /// Whether the certificate is a root certificate of a certification authority.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("validTo")]
-        public System.DateTimeOffset? ValidTo { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("isRoot")]
+        public bool? IsRoot { get; set; } = default!;
 
         /// <summary>
         /// Common name (CN) of the certificate subject.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("nameCommon")]
         public string? NameCommon { get; set; } = default!;
+
+        /// <summary>
+        /// Given name of the certificate subject.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nameGiven")]
+        public string? NameGiven { get; set; } = default!;
 
         /// <summary>
         /// Common name (CN) of the issuing authority.
@@ -9873,41 +10534,36 @@ namespace CPlugin.SaaSWebApi.Models
         public string? NameOrganizationUnit { get; set; } = default!;
 
         /// <summary>
-        /// Given name of the certificate subject.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("nameGiven")]
-        public string? NameGiven { get; set; } = default!;
-
-        /// <summary>
-        /// Whether the certificate is a root certificate of a certification authority.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isRoot")]
-        public bool? IsRoot { get; set; } = default!;
-
-        /// <summary>
-        /// Whether the certificate belongs to a certification authority.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isCA")]
-        public bool? IsCA { get; set; } = default!;
-
-        /// <summary>
-        /// Whether the stored blob could be parsed as a certificate.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isOpened")]
-        public bool? IsOpened { get; set; } = default!;
-
-        /// <summary>
         /// Size of the stored certificate blob in bytes.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("rawSize")]
         public int? RawSize { get; set; } = default!;
+
+        /// <summary>
+        /// Serial number of the certificate.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("serialNumber")]
+        public long? SerialNumber { get; set; } = default!;
+
+        /// <summary>
+        /// Start of the validity period, or `null` when the certificate is not opened.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("validFrom")]
+        public System.DateTimeOffset? ValidFrom { get; set; } = default!;
+
+        /// <summary>
+        /// End of the validity period, or `null` when the certificate is not opened.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("validTo")]
+        public System.DateTimeOffset? ValidTo { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5CertificateApiResponse
@@ -9920,9 +10576,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Certificate? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -9952,7 +10609,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Bars of one chart history request, v2 read DTO.
+    /// Bars of one chart history request, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ChartBarPage
@@ -9981,22 +10638,24 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ChartBarPageApiResponse
     {
 
         /// <summary>
-        /// Bars of one chart history request, v2 read DTO.
+        /// Bars of one chart history request, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5ChartBarPage? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -10011,7 +10670,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// One OHLC bar of a symbol's chart history, v2 read DTO. The trade server keeps
+    /// One OHLC bar of a symbol's chart history, v2 read record. The trade server keeps
     /// <br/>history as minutes; bars of a coarser period are aggregated from those minutes
     /// <br/>on the boundaries of the server's trading time.
     /// </summary>
@@ -10020,22 +10679,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Bar opening time — seconds since 01.01.1970, in the trade server's trading time.
+        /// Close price — the price at the end of the bar's minute.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public long? Time { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("close")]
+        public double? Close { get; set; } = default!;
 
         /// <summary>
         /// The same bar opening time as a date-time without offset, for direct display.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
         public System.DateTimeOffset? DateTime { get; set; } = default!;
-
-        /// <summary>
-        /// Open price — the price at the beginning of the bar's minute.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("open")]
-        public double? Open { get; set; } = default!;
 
         /// <summary>
         /// Highest price reached inside the bar.
@@ -10050,10 +10703,16 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Low { get; set; } = default!;
 
         /// <summary>
-        /// Close price — the price at the end of the bar's minute.
+        /// Open price — the price at the beginning of the bar's minute.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("close")]
-        public double? Close { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("open")]
+        public double? Open { get; set; } = default!;
+
+        /// <summary>
+        /// Lowest spread, in points, recorded while the bar was forming.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spread")]
+        public int? Spread { get; set; } = default!;
 
         /// <summary>
         /// Tick volume: the number of incoming ticks that moved the quote during the bar.
@@ -10063,10 +10722,10 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TickVolume { get; set; } = default!;
 
         /// <summary>
-        /// Lowest spread, in points, recorded while the bar was forming.
+        /// Bar opening time — seconds since 01.01.1970, in the trade server's trading time.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spread")]
-        public int? Spread { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public long? Time { get; set; } = default!;
 
         /// <summary>
         /// Real traded volume executed during the bar.
@@ -10140,17 +10799,59 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// record id
+        /// address city
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("recordID")]
-        public long? RecordID { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("addressCity")]
+        public string? AddressCity { get; set; } = default!;
 
         /// <summary>
-        /// client type
+        /// address country
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ClientTypes>))]
-        public ClientTypes? ClientType { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("addressCountry")]
+        public string? AddressCountry { get; set; } = default!;
+
+        /// <summary>
+        /// address postcode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("addressPostcode")]
+        public string? AddressPostcode { get; set; } = default!;
+
+        /// <summary>
+        /// address state
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("addressState")]
+        public string? AddressState { get; set; } = default!;
+
+        /// <summary>
+        /// address street
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("addressStreet")]
+        public string? AddressStreet { get; set; } = default!;
+
+        /// <summary>
+        /// assigned manager
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("assignedManager")]
+        public long? AssignedManager { get; set; } = default!;
+
+        /// <summary>
+        /// external ID
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientExternalID")]
+        public string? ClientExternalID { get; set; } = default!;
+
+        /// <summary>
+        /// client origin
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientOrigin")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ClientOrigins>))]
+        public ClientOrigins? ClientOrigin { get; set; } = default!;
+
+        /// <summary>
+        /// client origin login
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientOriginLogin")]
+        public long? ClientOriginLogin { get; set; } = default!;
 
         /// <summary>
         /// client status
@@ -10160,10 +10861,77 @@ namespace CPlugin.SaaSWebApi.Models
         public ClientStatuses? ClientStatus { get; set; } = default!;
 
         /// <summary>
-        /// assigned manager
+        /// client type
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("assignedManager")]
-        public long? AssignedManager { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("clientType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ClientTypes>))]
+        public ClientTypes? ClientType { get; set; } = default!;
+
+        /// <summary>
+        /// company address
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyAddress")]
+        public string? CompanyAddress { get; set; } = default!;
+
+        /// <summary>
+        /// company country
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyCountry")]
+        public string? CompanyCountry { get; set; } = default!;
+
+        /// <summary>
+        /// company LEI
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyLEI")]
+        public string? CompanyLEI { get; set; } = default!;
+
+        /// <summary>
+        /// company license authority
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyLicenseAuthority")]
+        public string? CompanyLicenseAuthority { get; set; } = default!;
+
+        /// <summary>
+        /// company license number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyLicenseNumber")]
+        public string? CompanyLicenseNumber { get; set; } = default!;
+
+        /// <summary>
+        /// company name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyName")]
+        public string? CompanyName { get; set; } = default!;
+
+        /// <summary>
+        /// company registration authority
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyRegAuthority")]
+        public string? CompanyRegAuthority { get; set; } = default!;
+
+        /// <summary>
+        /// Company registration date in seconds that elapsed since 01.01.1970 (UnixTime).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyRegDate")]
+        public System.DateTimeOffset? CompanyRegDate { get; set; } = default!;
+
+        /// <summary>
+        /// company registration number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyRegNumber")]
+        public string? CompanyRegNumber { get; set; } = default!;
+
+        /// <summary>
+        /// company VAT
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyVAT")]
+        public string? CompanyVAT { get; set; } = default!;
+
+        /// <summary>
+        /// company website
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyWebsite")]
+        public string? CompanyWebsite { get; set; } = default!;
 
         /// <summary>
         /// compliance approved by
@@ -10190,209 +10958,34 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? ComplianceDateTermination { get; set; } = default!;
 
         /// <summary>
-        /// lead campaign
+        /// contact email
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadCampaign")]
-        public string? LeadCampaign { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contactEmail")]
+        public string? ContactEmail { get; set; } = default!;
 
         /// <summary>
-        /// lead source
+        /// contact language
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
-        public string? LeadSource { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contactLanguage")]
+        public string? ContactLanguage { get; set; } = default!;
 
         /// <summary>
-        /// introducer
+        /// Contact last date
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("introducer")]
-        public string? Introducer { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contactLastDate")]
+        public System.DateTimeOffset? ContactLastDate { get; set; } = default!;
 
         /// <summary>
-        /// person title
+        /// contact messengers
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personTitle")]
-        public string? PersonTitle { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contactMessengers")]
+        public string? ContactMessengers { get; set; } = default!;
 
         /// <summary>
-        /// person name
+        /// contact phone
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personName")]
-        public string PersonName { get; set; } = default!;
-
-        /// <summary>
-        /// person middle name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personMiddleName")]
-        public string? PersonMiddleName { get; set; } = default!;
-
-        /// <summary>
-        /// person last name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personLastName")]
-        public string? PersonLastName { get; set; } = default!;
-
-        /// <summary>
-        /// person birth date&lt;br /&gt;
-        /// <br/>The date of birth is specified in the FILETIME format: the number of 100-nanosecond intervals that have elapsed since January 1, 1601
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personBirthDate")]
-        public System.DateTimeOffset? PersonBirthDate { get; set; } = default!;
-
-        /// <summary>
-        /// person citizenship
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personCitizenship")]
-        public string? PersonCitizenship { get; set; } = default!;
-
-        /// <summary>
-        /// person gender
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personGender")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Genders>))]
-        public Genders? PersonGender { get; set; } = default!;
-
-        /// <summary>
-        /// person taxid
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personTaxID")]
-        public string? PersonTaxID { get; set; } = default!;
-
-        /// <summary>
-        /// person document type
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personDocumentType")]
-        public string? PersonDocumentType { get; set; } = default!;
-
-        /// <summary>
-        /// person document number
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personDocumentNumber")]
-        public string? PersonDocumentNumber { get; set; } = default!;
-
-        /// <summary>
-        /// issue date of the identification document (of passport, driver's license, etc.).&lt;br /&gt;
-        /// <br/>in seconds since 01.01.1970 (UnixTime).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personDocumentDate")]
-        public System.DateTimeOffset? PersonDocumentDate { get; set; } = default!;
-
-        /// <summary>
-        /// person document extra
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personDocumentExtra")]
-        public string? PersonDocumentExtra { get; set; } = default!;
-
-        /// <summary>
-        /// person employment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personEmployment")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Employment>))]
-        public Employment? PersonEmployment { get; set; } = default!;
-
-        /// <summary>
-        /// person industry
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personIndustry")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EmploymentIndustry>))]
-        public EmploymentIndustry? PersonIndustry { get; set; } = default!;
-
-        /// <summary>
-        /// person education
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personEducation")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EducationLevel>))]
-        public EducationLevel? PersonEducation { get; set; } = default!;
-
-        /// <summary>
-        /// person wealth source
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personWealthSource")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WealthSource>))]
-        public WealthSource? PersonWealthSource { get; set; } = default!;
-
-        /// <summary>
-        /// person annual income
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personAnnualIncome")]
-        public double? PersonAnnualIncome { get; set; } = default!;
-
-        /// <summary>
-        /// person net worth
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personNetWorth")]
-        public double? PersonNetWorth { get; set; } = default!;
-
-        /// <summary>
-        /// person annual deposit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personAnnualDeposit")]
-        public double? PersonAnnualDeposit { get; set; } = default!;
-
-        /// <summary>
-        /// company name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyName")]
-        public string? CompanyName { get; set; } = default!;
-
-        /// <summary>
-        /// company registration number
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyRegNumber")]
-        public string? CompanyRegNumber { get; set; } = default!;
-
-        /// <summary>
-        /// Company registration date in seconds that elapsed since 01.01.1970 (UnixTime).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyRegDate")]
-        public System.DateTimeOffset? CompanyRegDate { get; set; } = default!;
-
-        /// <summary>
-        /// company registration authority
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyRegAuthority")]
-        public string? CompanyRegAuthority { get; set; } = default!;
-
-        /// <summary>
-        /// company VAT
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyVAT")]
-        public string? CompanyVAT { get; set; } = default!;
-
-        /// <summary>
-        /// company LEI
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyLEI")]
-        public string? CompanyLEI { get; set; } = default!;
-
-        /// <summary>
-        /// company license number
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyLicenseNumber")]
-        public string? CompanyLicenseNumber { get; set; } = default!;
-
-        /// <summary>
-        /// company license authority
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyLicenseAuthority")]
-        public string? CompanyLicenseAuthority { get; set; } = default!;
-
-        /// <summary>
-        /// company country
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyCountry")]
-        public string? CompanyCountry { get; set; } = default!;
-
-        /// <summary>
-        /// company address
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyAddress")]
-        public string? CompanyAddress { get; set; } = default!;
-
-        /// <summary>
-        /// company website
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyWebsite")]
-        public string? CompanyWebsite { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("contactPhone")]
+        public string? ContactPhone { get; set; } = default!;
 
         /// <summary>
         /// contact preferred
@@ -10402,77 +10995,22 @@ namespace CPlugin.SaaSWebApi.Models
         public PreferredCommunication? ContactPreferred { get; set; } = default!;
 
         /// <summary>
-        /// contact language
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contactLanguage")]
-        public string? ContactLanguage { get; set; } = default!;
-
-        /// <summary>
-        /// contact email
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contactEmail")]
-        public string? ContactEmail { get; set; } = default!;
-
-        /// <summary>
-        /// contact phone
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contactPhone")]
-        public string? ContactPhone { get; set; } = default!;
-
-        /// <summary>
-        /// contact messengers
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contactMessengers")]
-        public string? ContactMessengers { get; set; } = default!;
-
-        /// <summary>
         /// contact social networks
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("contactSocialNetworks")]
         public string? ContactSocialNetworks { get; set; } = default!;
 
         /// <summary>
-        /// Contact last date
+        /// record creation date
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contactLastDate")]
-        public System.DateTimeOffset? ContactLastDate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("dateCreated")]
+        public System.DateTimeOffset? DateCreated { get; set; } = default!;
 
         /// <summary>
-        /// address country
+        /// record modification date
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("addressCountry")]
-        public string? AddressCountry { get; set; } = default!;
-
-        /// <summary>
-        /// address postcode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("addressPostcode")]
-        public string? AddressPostcode { get; set; } = default!;
-
-        /// <summary>
-        /// address street
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("addressStreet")]
-        public string? AddressStreet { get; set; } = default!;
-
-        /// <summary>
-        /// address state
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("addressState")]
-        public string? AddressState { get; set; } = default!;
-
-        /// <summary>
-        /// address city
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("addressCity")]
-        public string? AddressCity { get; set; } = default!;
-
-        /// <summary>
-        /// experience of FX
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("experienceFX")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradingExperience>))]
-        public TradingExperience? ExperienceFX { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("dateModified")]
+        public System.DateTimeOffset? DateModified { get; set; } = default!;
 
         /// <summary>
         /// experience of CFD
@@ -10480,6 +11018,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("experienceCFD")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradingExperience>))]
         public TradingExperience? ExperienceCFD { get; set; } = default!;
+
+        /// <summary>
+        /// experience of FX
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("experienceFX")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradingExperience>))]
+        public TradingExperience? ExperienceFX { get; set; } = default!;
 
         /// <summary>
         /// experience of Futures
@@ -10496,35 +11041,10 @@ namespace CPlugin.SaaSWebApi.Models
         public TradingExperience? ExperienceStocks { get; set; } = default!;
 
         /// <summary>
-        /// trading group
+        /// introducer
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradingGroup")]
-        public string? TradingGroup { get; set; } = default!;
-
-        /// <summary>
-        /// client origin
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientOrigin")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ClientOrigins>))]
-        public ClientOrigins? ClientOrigin { get; set; } = default!;
-
-        /// <summary>
-        /// client origin login
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientOriginLogin")]
-        public long? ClientOriginLogin { get; set; } = default!;
-
-        /// <summary>
-        /// external ID
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientExternalID")]
-        public string? ClientExternalID { get; set; } = default!;
-
-        /// <summary>
-        /// person document expiration date
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("personDocumentExpiration")]
-        public System.DateTimeOffset? PersonDocumentExpiration { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("introducer")]
+        public string? Introducer { get; set; } = default!;
 
         /// <summary>
         /// KYC status
@@ -10534,23 +11054,163 @@ namespace CPlugin.SaaSWebApi.Models
         public KYCStatuses? KycStatus { get; set; } = default!;
 
         /// <summary>
-        /// record creation date
+        /// lead campaign
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateCreated")]
-        public System.DateTimeOffset? DateCreated { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("leadCampaign")]
+        public string? LeadCampaign { get; set; } = default!;
 
         /// <summary>
-        /// record modification date
+        /// lead source
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateModified")]
-        public System.DateTimeOffset? DateModified { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
+        public string? LeadSource { get; set; } = default!;
+
+        /// <summary>
+        /// person annual deposit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personAnnualDeposit")]
+        public double? PersonAnnualDeposit { get; set; } = default!;
+
+        /// <summary>
+        /// person annual income
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personAnnualIncome")]
+        public double? PersonAnnualIncome { get; set; } = default!;
+
+        /// <summary>
+        /// person birth date&lt;br /&gt;
+        /// <br/>The date of birth is specified in the FILETIME format: the number of 100-nanosecond intervals that have elapsed since January 1, 1601
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personBirthDate")]
+        public System.DateTimeOffset? PersonBirthDate { get; set; } = default!;
+
+        /// <summary>
+        /// person citizenship
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personCitizenship")]
+        public string? PersonCitizenship { get; set; } = default!;
+
+        /// <summary>
+        /// issue date of the identification document (of passport, driver's license, etc.).&lt;br /&gt;
+        /// <br/>in seconds since 01.01.1970 (UnixTime).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personDocumentDate")]
+        public System.DateTimeOffset? PersonDocumentDate { get; set; } = default!;
+
+        /// <summary>
+        /// person document expiration date
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personDocumentExpiration")]
+        public System.DateTimeOffset? PersonDocumentExpiration { get; set; } = default!;
+
+        /// <summary>
+        /// person document extra
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personDocumentExtra")]
+        public string? PersonDocumentExtra { get; set; } = default!;
+
+        /// <summary>
+        /// person document number
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personDocumentNumber")]
+        public string? PersonDocumentNumber { get; set; } = default!;
+
+        /// <summary>
+        /// person document type
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personDocumentType")]
+        public string? PersonDocumentType { get; set; } = default!;
+
+        /// <summary>
+        /// person education
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personEducation")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EducationLevel>))]
+        public EducationLevel? PersonEducation { get; set; } = default!;
+
+        /// <summary>
+        /// person employment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personEmployment")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Employment>))]
+        public Employment? PersonEmployment { get; set; } = default!;
+
+        /// <summary>
+        /// person gender
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personGender")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Genders>))]
+        public Genders? PersonGender { get; set; } = default!;
+
+        /// <summary>
+        /// person industry
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personIndustry")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EmploymentIndustry>))]
+        public EmploymentIndustry? PersonIndustry { get; set; } = default!;
+
+        /// <summary>
+        /// person last name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personLastName")]
+        public string? PersonLastName { get; set; } = default!;
+
+        /// <summary>
+        /// person middle name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personMiddleName")]
+        public string? PersonMiddleName { get; set; } = default!;
+
+        /// <summary>
+        /// person name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personName")]
+        public string PersonName { get; set; } = default!;
+
+        /// <summary>
+        /// person net worth
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personNetWorth")]
+        public double? PersonNetWorth { get; set; } = default!;
+
+        /// <summary>
+        /// person taxid
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personTaxID")]
+        public string? PersonTaxID { get; set; } = default!;
+
+        /// <summary>
+        /// person title
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personTitle")]
+        public string? PersonTitle { get; set; } = default!;
+
+        /// <summary>
+        /// person wealth source
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("personWealthSource")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<WealthSource>))]
+        public WealthSource? PersonWealthSource { get; set; } = default!;
+
+        /// <summary>
+        /// record id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("recordID")]
+        public long? RecordID { get; set; } = default!;
+
+        /// <summary>
+        /// trading group
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradingGroup")]
+        public string? TradingGroup { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ClientApiResponse
@@ -10563,9 +11223,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Client? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -10582,7 +11243,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ClientListApiResponse
@@ -10592,9 +11254,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Client>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -10616,6 +11279,37 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Attachments linked to the comment. Read-only: a link is created by the attachment routes, and a value
+        /// <br/>sent here is ignored.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
+        public System.Collections.Generic.List<MT5AttachmentInfo>? Attachments { get; set; } = default!;
+
+        /// <summary>
+        /// Result of the client contact the comment records.&lt;br/&gt;One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_FIRST, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL, COMMENT_RESULT_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commentResult")]
+        public string? CommentResult { get; set; } = default!;
+
+        /// <summary>
+        /// Comment type name.&lt;br/&gt;One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_FIRST, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD, COMMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commentType")]
+        public string? CommentType { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved extra data of the comment.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("extra")]
+        public string? Extra { get; set; } = default!;
+
+        /// <summary>
+        /// Comment flags: which of the known marks the record carries.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
+
+        /// <summary>
         /// Comment identifier. Assigned by the server on creation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
@@ -10634,48 +11328,18 @@ namespace CPlugin.SaaSWebApi.Models
         public long? RelatedDocument { get; set; } = default!;
 
         /// <summary>
-        /// Comment flags as a string of the set flag names.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
-
-        /// <summary>
-        /// Reserved extra data of the comment.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("extra")]
-        public string? Extra { get; set; } = default!;
-
-        /// <summary>
         /// Comment text.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("text")]
         public string? Text { get; set; } = default!;
-
-        /// <summary>
-        /// Comment type name.&lt;br/&gt;One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_FIRST, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD, COMMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commentType")]
-        public string? CommentType { get; set; } = default!;
-
-        /// <summary>
-        /// Result of the client contact the comment records.&lt;br/&gt;One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_FIRST, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL, COMMENT_RESULT_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commentResult")]
-        public string? CommentResult { get; set; } = default!;
-
-        /// <summary>
-        /// Attachments linked to the comment. Read-only: a link is created by the attachment routes, and a value
-        /// <br/>sent here is ignored.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
-        public System.Collections.Generic.List<MT5AttachmentInfo>? Attachments { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5CommentApiResponse
@@ -10688,9 +11352,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Comment? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -10707,7 +11372,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5CommentListApiResponse
@@ -10717,9 +11383,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Comment>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -10738,30 +11405,29 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// EnCommissionMode
+        /// commission currency (for Mode==COMM_MONEY_SPECIFIED)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommissionMode>))]
-        public EnCommissionMode? Mode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
 
         /// <summary>
-        /// EnCommissionVolumeType
+        /// maximal commission value
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommissionVolumeType>))]
-        public EnCommissionVolumeType? Type { get; set; } = default!;
-
-        /// <summary>
-        /// commission value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public double? Value { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("maximal")]
+        public double? Maximal { get; set; } = default!;
 
         /// <summary>
         /// minimal commission value
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("minimal")]
         public double? Minimal { get; set; } = default!;
+
+        /// <summary>
+        /// EnCommissionMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommissionMode>))]
+        public EnCommissionMode? Mode { get; set; } = default!;
 
         /// <summary>
         /// tier range from
@@ -10776,16 +11442,17 @@ namespace CPlugin.SaaSWebApi.Models
         public double? RangeTo { get; set; } = default!;
 
         /// <summary>
-        /// commission currency (for Mode==COMM_MONEY_SPECIFIED)
+        /// EnCommissionVolumeType
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommissionVolumeType>))]
+        public EnCommissionVolumeType? Type { get; set; } = default!;
 
         /// <summary>
-        /// maximal commission value
+        /// commission value
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maximal")]
-        public double? Maximal { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public double? Value { get; set; } = default!;
 
     }
 
@@ -10794,10 +11461,18 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// commission name
+        /// EnCommActionMode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("actionMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommActionMode>))]
+        public EnCommActionMode? ActionMode { get; set; } = default!;
+
+        /// <summary>
+        /// EnCommChargeMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("chargeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommChargeMode>))]
+        public EnCommChargeMode? ChargeMode { get; set; } = default!;
 
         /// <summary>
         /// description
@@ -10806,10 +11481,11 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Description { get; set; } = default!;
 
         /// <summary>
-        /// symbols path
+        /// EnCommEntryMode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string? Path { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("entryMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommEntryMode>))]
+        public EnCommEntryMode? EntryMode { get; set; } = default!;
 
         /// <summary>
         /// EnCommMode
@@ -10819,6 +11495,25 @@ namespace CPlugin.SaaSWebApi.Models
         public EnCommMode? Mode { get; set; } = default!;
 
         /// <summary>
+        /// commission name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// symbols path
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string? Path { get; set; } = default!;
+
+        /// <summary>
+        /// EnCommProfitMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommProfitMode>))]
+        public EnCommProfitMode? ProfitMode { get; set; } = default!;
+
+        /// <summary>
         /// EnCommRangeMode
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("rangeMode")]
@@ -10826,11 +11521,10 @@ namespace CPlugin.SaaSWebApi.Models
         public EnCommRangeMode? RangeMode { get; set; } = default!;
 
         /// <summary>
-        /// EnCommChargeMode
+        /// EnCommReasonFlags
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("chargeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommChargeMode>))]
-        public EnCommChargeMode? ChargeMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("reasonFlags")]
+        public string? ReasonFlags { get; set; } = default!;
 
         /// <summary>
         /// commission tiers. Index in array from 0 means Position of the range.
@@ -10844,56 +11538,11 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("turnoverCurrency")]
         public string? TurnoverCurrency { get; set; } = default!;
 
-        /// <summary>
-        /// EnCommEntryMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("entryMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommEntryMode>))]
-        public EnCommEntryMode? EntryMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnCommActionMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("actionMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommActionMode>))]
-        public EnCommActionMode? ActionMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnCommProfitMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCommProfitMode>))]
-        public EnCommProfitMode? ProfitMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnCommReasonFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reasonFlags")]
-        public string? ReasonFlags { get; set; } = default!;
-
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConGroup
     {
-
-        /// <summary>
-        /// group name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// group trade server ID
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public long? Server { get; set; } = default!;
-
-        /// <summary>
-        /// EnPermissionsFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("permissionsFlags")]
-        public string? PermissionsFlags { get; set; } = default!;
 
         /// <summary>
         /// EnAuthMode
@@ -10903,10 +11552,28 @@ namespace CPlugin.SaaSWebApi.Models
         public EnAuthMode? AuthMode { get; set; } = default!;
 
         /// <summary>
+        /// OTP authentication mode - EnAuthOTPMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("authOTPMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnAuthOTPMode>))]
+        public EnAuthOTPMode? AuthOTPMode { get; set; } = default!;
+
+        /// <summary>
         /// minimal password length
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("authPasswordMin")]
         public int? AuthPasswordMin { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Returned for reading only: the group update calls do not accept it.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            Keyed by commission name, in the order the platform stores the records. The platform does
+        /// <br/>            not require names to be unique: a second record with the same name is keyed
+        /// <br/>            `"name (2)"`, a record without a name under the empty key.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissions")]
+        public System.Collections.Generic.Dictionary<string, MT5ConCommission>? Commissions { get; set; } = default!;
 
         /// <summary>
         /// company name
@@ -10915,10 +11582,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Company { get; set; } = default!;
 
         /// <summary>
-        /// company web page URL
+        /// company catalog name (for reports and email templates)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyPage")]
-        public string? CompanyPage { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("companyCatalog")]
+        public string? CompanyCatalog { get; set; } = default!;
+
+        /// <summary>
+        /// company deposit URL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyDepositPage")]
+        public string? CompanyDepositPage { get; set; } = default!;
 
         /// <summary>
         /// company email
@@ -10927,10 +11600,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? CompanyEmail { get; set; } = default!;
 
         /// <summary>
-        /// company support site URL
+        /// company web page URL
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companySupportPage")]
-        public string? CompanySupportPage { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("companyPage")]
+        public string? CompanyPage { get; set; } = default!;
 
         /// <summary>
         /// company support email
@@ -10939,10 +11612,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? CompanySupportEmail { get; set; } = default!;
 
         /// <summary>
-        /// company catalog name (for reports and email templates)
+        /// company support site URL
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyCatalog")]
-        public string? CompanyCatalog { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("companySupportPage")]
+        public string? CompanySupportPage { get; set; } = default!;
+
+        /// <summary>
+        /// company deposit URL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("companyWithdrawalPage")]
+        public string? CompanyWithdrawalPage { get; set; } = default!;
 
         /// <summary>
         /// deposit currency
@@ -10954,17 +11633,152 @@ namespace CPlugin.SaaSWebApi.Models
         public int? CurrencyDigits { get; set; } = default!;
 
         /// <summary>
-        /// EnReportsMode
+        /// default demo accounts deposit
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reportsMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnReportsMode>))]
-        public EnReportsMode? ReportsMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("demoDeposit")]
+        public double? DemoDeposit { get; set; } = default!;
+
+        /// <summary>
+        /// demo groups in days, orders and positions will be deleted after this period
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("demoInactivityPeriod")]
+        public int? DemoInactivityPeriod { get; set; } = default!;
+
+        /// <summary>
+        /// default demo accounts leverage
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("demoLeverage")]
+        public int? DemoLeverage { get; set; } = default!;
+
+        /// <summary>
+        /// group name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// EnHistoryLimit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitHistory")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnHistoryLimit>))]
+        public EnHistoryLimit? LimitHistory { get; set; } = default!;
+
+        /// <summary>
+        /// max. order limit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitOrders")]
+        public int? LimitOrders { get; set; } = default!;
+
+        /// <summary>
+        /// max. positions limit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitPositions")]
+        public int? LimitPositions { get; set; } = default!;
+
+        /// <summary>
+        /// max. selected symbols limit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitSymbols")]
+        public int? LimitSymbols { get; set; } = default!;
+
+        /// <summary>
+        /// EnMailMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mailMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnMailMode>))]
+        public EnMailMode? MailMode { get; set; } = default!;
+
+        /// <summary>
+        /// Margin Call level value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginCall")]
+        public double? MarginCall { get; set; } = default!;
+
+        /// <summary>
+        /// margin calculation flags EnMarginFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFlags")]
+        public string? MarginFlags { get; set; } = default!;
+
+        /// <summary>
+        /// EnFreeMarginMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFreeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnFreeMarginMode>))]
+        public EnFreeMarginMode? MarginFreeMode { get; set; } = default!;
+
+        /// <summary>
+        /// margin free profit accounting mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFreeProfitMode")]
+        public int? MarginFreeProfitMode { get; set; } = default!;
+
+        /// <summary>
+        /// group risk management mode - EnMarginMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnMarginMode>))]
+        public EnMarginMode? MarginMode { get; set; } = default!;
+
+        /// <summary>
+        /// EnStopOutMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginSOMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnStopOutMode>))]
+        public EnStopOutMode? MarginSOMode { get; set; } = default!;
+
+        /// <summary>
+        /// Sto-Out level value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopOut")]
+        public double? MarginStopOut { get; set; } = default!;
+
+        /// <summary>
+        /// news category filter string
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsCategory")]
+        public string? NewsCategory { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Returned for reading only: the group update calls do not accept it.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            allowed news languages (Windows API LANGID used)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsLang")]
+        public System.Collections.Generic.List<int>? NewsLang { get; set; } = default!;
+
+        /// <summary>
+        /// EnNewsMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnNewsMode>))]
+        public EnNewsMode? NewsMode { get; set; } = default!;
+
+        /// <summary>
+        /// EnPermissionsFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("permissionsFlags")]
+        public string? PermissionsFlags { get; set; } = default!;
+
+        /// <summary>
+        /// reports SMTP email account
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reportsEmail")]
+        public string? ReportsEmail { get; set; } = default!;
 
         /// <summary>
         /// EnReportsFlags
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportsFlags")]
         public string? ReportsFlags { get; set; } = default!;
+
+        /// <summary>
+        /// EnReportsMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reportsMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnReportsMode>))]
+        public EnReportsMode? ReportsMode { get; set; } = default!;
 
         /// <summary>
         /// reports SMTP server address:ports
@@ -10985,33 +11799,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ReportsSMTPPass { get; set; } = default!;
 
         /// <summary>
-        /// EnNewsMode
+        /// group trade server ID
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("newsMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnNewsMode>))]
-        public EnNewsMode? NewsMode { get; set; } = default!;
-
-        /// <summary>
-        /// news category filter string
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("newsCategory")]
-        public string? NewsCategory { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Setter not yet implemented. If you want to send this value to MT5, ask vendor to implement this feature. Exception will be thrown if you send anything but null here.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            allowed news languages (Windows API LANGID used)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("newsLang")]
-        public System.Collections.Generic.List<int>? NewsLang { get; set; } = default!;
-
-        /// <summary>
-        /// EnMailMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mailMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnMailMode>))]
-        public EnMailMode? MailMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public long? Server { get; set; } = default!;
 
         /// <summary>
         /// EnTradeFlags
@@ -11026,95 +11817,6 @@ namespace CPlugin.SaaSWebApi.Models
         public double? TradeInterestRate { get; set; } = default!;
 
         /// <summary>
-        /// virtual credit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeVirtualCredit")]
-        public double? TradeVirtualCredit { get; set; } = default!;
-
-        /// <summary>
-        /// EnFreeMarginMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginFreeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnFreeMarginMode>))]
-        public EnFreeMarginMode? MarginFreeMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnStopOutMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginSOMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnStopOutMode>))]
-        public EnStopOutMode? MarginSOMode { get; set; } = default!;
-
-        /// <summary>
-        /// Margin Call level value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginCall")]
-        public double? MarginCall { get; set; } = default!;
-
-        /// <summary>
-        /// Sto-Out level value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginStopOut")]
-        public double? MarginStopOut { get; set; } = default!;
-
-        /// <summary>
-        /// default demo accounts leverage
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("demoLeverage")]
-        public int? DemoLeverage { get; set; } = default!;
-
-        /// <summary>
-        /// default demo accounts deposit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("demoDeposit")]
-        public double? DemoDeposit { get; set; } = default!;
-
-        /// <summary>
-        /// EnHistoryLimit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("limitHistory")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnHistoryLimit>))]
-        public EnHistoryLimit? LimitHistory { get; set; } = default!;
-
-        /// <summary>
-        /// max. order limit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("limitOrders")]
-        public int? LimitOrders { get; set; } = default!;
-
-        /// <summary>
-        /// max. selected symbols limit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("limitSymbols")]
-        public int? LimitSymbols { get; set; } = default!;
-
-        /// <summary>
-        /// /// <br/>&lt;strong&gt;Setter not yet implemented. If you want to send this value to MT5, ask vendor to implement this feature. Exception will be thrown if you send anything but null here.&lt;/strong&gt;&lt;br /&gt;&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissions")]
-        public System.Collections.Generic.Dictionary<string, MT5ConCommission>? Commissions { get; set; } = default!;
-
-        /// <summary>
-        /// margin free profit accounting mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginFreeProfitMode")]
-        public int? MarginFreeProfitMode { get; set; } = default!;
-
-        /// <summary>
-        /// group risk management mode - EnMarginMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnMarginMode>))]
-        public EnMarginMode? MarginMode { get; set; } = default!;
-
-        /// <summary>
-        /// OTP authentication mode - EnAuthOTPMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("authOTPMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnAuthOTPMode>))]
-        public EnAuthOTPMode? AuthOTPMode { get; set; } = default!;
-
-        /// <summary>
         /// deposit transfer mode - EnTransferMode
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeTransferMode")]
@@ -11122,47 +11824,18 @@ namespace CPlugin.SaaSWebApi.Models
         public EnTransferMode? TradeTransferMode { get; set; } = default!;
 
         /// <summary>
-        /// margin calculation flags EnMarginFlags
+        /// virtual credit
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginFlags")]
-        public string? MarginFlags { get; set; } = default!;
-
-        /// <summary>
-        /// max. positions limit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("limitPositions")]
-        public int? LimitPositions { get; set; } = default!;
-
-        /// <summary>
-        /// reports SMTP email account
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reportsEmail")]
-        public string? ReportsEmail { get; set; } = default!;
-
-        /// <summary>
-        /// company deposit URL
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyDepositPage")]
-        public string? CompanyDepositPage { get; set; } = default!;
-
-        /// <summary>
-        /// company deposit URL
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("companyWithdrawalPage")]
-        public string? CompanyWithdrawalPage { get; set; } = default!;
-
-        /// <summary>
-        /// demo groups in days, orders and positions will be deleted after this period
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("demoInactivityPeriod")]
-        public int? DemoInactivityPeriod { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeVirtualCredit")]
+        public double? TradeVirtualCredit { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConGroupApiResponse
@@ -11172,9 +11845,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5ConGroup? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11191,7 +11865,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConGroupListApiResponse
@@ -11201,9 +11876,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5ConGroup>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11222,24 +11898,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Get and set the login of a manager
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the name of a manager's mailbox in the internal mail system.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mailbox")]
-        public string? Mailbox { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the ID of the trade server, to which the manager belongs.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public long? Server { get; set; } = default!;
-
-        /// <summary>
         /// Get and set the time period of system logs available to a manager.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("limitLogs")]
@@ -11254,6 +11912,18 @@ namespace CPlugin.SaaSWebApi.Models
         public EnManagerLimit? LimitReports { get; set; } = default!;
 
         /// <summary>
+        /// Get and set the login of a manager
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the name of a manager's mailbox in the internal mail system.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mailbox")]
+        public string? Mailbox { get; set; } = default!;
+
+        /// <summary>
         /// What is granted to manager.&lt;br /&gt;
         /// <br/>Features not enlisted here means that such features is not permitted.&lt;br /&gt;
         /// </summary>
@@ -11261,12 +11931,19 @@ namespace CPlugin.SaaSWebApi.Models
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.List<EnManagerRights>? Right { get; set; } = default!;
 
+        /// <summary>
+        /// Get and set the ID of the trade server, to which the manager belongs.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public long? Server { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConManagerApiResponse
@@ -11276,9 +11953,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5ConManager? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11300,16 +11978,17 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Unique configuration identifier assigned by the server.
+        /// Actions the client terminals are allowed to perform with the subscription.&lt;br/&gt;One of: Full, Unsubscribe, View, Hidden. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public long? Id { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("controlMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionControlMode>))]
+        public MT5SubscriptionControlMode? ControlMode { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the directory the configuration is placed in; zero means the root directory.
+        /// Countries the subscription is available in.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("parentId")]
-        public long? ParentId { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("countries")]
+        public System.Collections.Generic.List<string>? Countries { get; set; } = default!;
 
         /// <summary>
         /// Identifier of the configuration this one depends on; zero means no dependency.
@@ -11318,17 +11997,28 @@ namespace CPlugin.SaaSWebApi.Models
         public long? DependsId { get; set; } = default!;
 
         /// <summary>
-        /// Configuration name.
+        /// Description of the subscription.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
 
         /// <summary>
-        /// Subscription type.&lt;br/&gt;One of: Subscription, Folder. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Additional subscription property flags.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionType>))]
-        public MT5SubscriptionType? Type { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// Account groups the subscription is available in.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("groups")]
+        public System.Collections.Generic.List<string>? Groups { get; set; } = default!;
+
+        /// <summary>
+        /// Unique configuration identifier assigned by the server.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public long? Id { get; set; } = default!;
 
         /// <summary>
         /// Logo shown for the subscription.
@@ -11337,42 +12027,28 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Image { get; set; } = default!;
 
         /// <summary>
-        /// Description of the subscription.
+        /// Configuration name.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
 
         /// <summary>
-        /// Link to an additional description of the subscription.
+        /// Identifier of the directory the configuration is placed in; zero means the root directory.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("urlDescription")]
-        public string? UrlDescription { get; set; } = default!;
-
-        /// <summary>
-        /// Link to the subscription agreement.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("urlAgreement")]
-        public string? UrlAgreement { get; set; } = default!;
-
-        /// <summary>
-        /// Actions the client terminals are allowed to perform with the subscription.&lt;br/&gt;One of: Full, Unsubscribe, View, Hidden. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("controlMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionControlMode>))]
-        public MT5SubscriptionControlMode? ControlMode { get; set; } = default!;
-
-        /// <summary>
-        /// Subscription period.&lt;br/&gt;One of: Once, Daily, Weekly, Monthly, Quarterly, Annual, Custom. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("periodMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionPeriod>))]
-        public MT5SubscriptionPeriod? PeriodMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("parentId")]
+        public long? ParentId { get; set; } = default!;
 
         /// <summary>
         /// Custom subscription period in days, used when `periodMode` selects a custom period.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("periodCustom")]
         public int? PeriodCustom { get; set; } = default!;
+
+        /// <summary>
+        /// Custom trial period value, used when `periodFreeMode` selects a custom trial period.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("periodFreeCustom")]
+        public int? PeriodFreeCustom { get; set; } = default!;
 
         /// <summary>
         /// Trial (free) period.&lt;br/&gt;One of: None, Day, Week, Month, Quarter, Year, Custom. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
@@ -11382,28 +12058,17 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionFreePeriod? PeriodFreeMode { get; set; } = default!;
 
         /// <summary>
-        /// Custom trial period value, used when `periodFreeMode` selects a custom trial period.
+        /// Subscription period.&lt;br/&gt;One of: Once, Daily, Weekly, Monthly, Quarterly, Annual, Custom. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("periodFreeCustom")]
-        public int? PeriodFreeCustom { get; set; } = default!;
-
-        /// <summary>
-        /// Additional subscription property flags.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("periodMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionPeriod>))]
+        public MT5SubscriptionPeriod? PeriodMode { get; set; } = default!;
 
         /// <summary>
         /// Subscription price for non-professional traders.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
-
-        /// <summary>
-        /// Subscription price for professional traders.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pricePro")]
-        public double? PricePro { get; set; } = default!;
 
         /// <summary>
         /// Real cost of the subscription, the amount the client is actually charged.
@@ -11418,16 +12083,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? PriceCurrency { get; set; } = default!;
 
         /// <summary>
-        /// Countries the subscription is available in.
+        /// Subscription price for professional traders.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("countries")]
-        public System.Collections.Generic.List<string>? Countries { get; set; } = default!;
-
-        /// <summary>
-        /// Account groups the subscription is available in.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("groups")]
-        public System.Collections.Generic.List<string>? Groups { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("pricePro")]
+        public double? PricePro { get; set; } = default!;
 
         /// <summary>
         /// Trading instruments the subscription covers.
@@ -11435,12 +12094,32 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("symbols")]
         public System.Collections.Generic.List<MT5ConSubscriptionSymbol>? Symbols { get; set; } = default!;
 
+        /// <summary>
+        /// Subscription type.&lt;br/&gt;One of: Subscription, Folder. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionType>))]
+        public MT5SubscriptionType? Type { get; set; } = default!;
+
+        /// <summary>
+        /// Link to the subscription agreement.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("urlAgreement")]
+        public string? UrlAgreement { get; set; } = default!;
+
+        /// <summary>
+        /// Link to an additional description of the subscription.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("urlDescription")]
+        public string? UrlDescription { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConSubscriptionApiResponse
@@ -11453,9 +12132,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5ConSubscription? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11477,17 +12157,17 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Name of the trading instrument, including its group path.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// Depth of the price history available by the subscription.&lt;br/&gt;One of: Delayed, RealtimeLevel1, RealtimeLevel2. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("level")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionSymbolLevel>))]
         public MT5SubscriptionSymbolLevel? Level { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the trading instrument, including its group path.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Depth of the tick history available by the subscription.&lt;br/&gt;One of: None, LastDay, LastWeek, LastMonth, Last3Months, Last6Months, LastYear, Last2Years, Last3Years, Last5Years, All. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
@@ -11503,10 +12183,64 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// action performed on the gateway side
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("actionGateway")]
+        public int? ActionGateway { get; set; } = default!;
+
+        /// <summary>
+        /// confirmation comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// linked deal id in external system
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dealID")]
+        public string? DealID { get; set; } = default!;
+
+        /// <summary>
+        /// external trade system return code
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("externalRetCode")]
+        public int? ExternalRetCode { get; set; } = default!;
+
+        /// <summary>
+        /// flags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public int? Flags { get; set; } = default!;
+
+        /// <summary>
         /// request id
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public int? Id { get; set; } = default!;
+
+        /// <summary>
+        /// linked order id in external system
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orderID")]
+        public string? OrderID { get; set; } = default!;
+
+        /// <summary>
+        /// linked  position ticket in external system
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("positionExternalID")]
+        public string? PositionExternalID { get; set; } = default!;
+
+        /// <summary>
+        /// confirmed price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("price")]
+        public double? Price { get; set; } = default!;
+
+        /// <summary>
+        /// execution price on gateway
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGateway")]
+        public double? PriceGateway { get; set; } = default!;
 
         /// <summary>
         /// confirmation retcode
@@ -11516,16 +12250,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Result? RetCode { get; set; } = default!;
 
         /// <summary>
-        /// confirmed volume
+        /// confirmed tick ask
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public long? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// confirmed price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("price")]
-        public double? Price { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tickAsk")]
+        public double? TickAsk { get; set; } = default!;
 
         /// <summary>
         /// confirmed tick bid
@@ -11534,61 +12262,25 @@ namespace CPlugin.SaaSWebApi.Models
         public double? TickBid { get; set; } = default!;
 
         /// <summary>
-        /// confirmed tick ask
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickAsk")]
-        public double? TickAsk { get; set; } = default!;
-
-        /// <summary>
         /// confirmed tick last
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tickLast")]
         public double? TickLast { get; set; } = default!;
 
         /// <summary>
-        /// confirmation comment
+        /// confirmed volume
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// flags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public int? Flags { get; set; } = default!;
-
-        /// <summary>
-        /// linked deal id in external system
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dealID")]
-        public string? DealID { get; set; } = default!;
-
-        /// <summary>
-        /// linked order id in external system
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("orderID")]
-        public string? OrderID { get; set; } = default!;
-
-        /// <summary>
-        /// execution price on gateway
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGateway")]
-        public double? PriceGateway { get; set; } = default!;
-
-        /// <summary>
-        /// linked  position ticket in external system
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("positionExternalID")]
-        public string? PositionExternalID { get; set; } = default!;
-
-        /// <summary>
-        /// external trade system return code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalRetCode")]
-        public int? ExternalRetCode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public long? Volume { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
+
+        /// <summary>
+        /// confirmed volume on gateway with extended accuracy (1/100000000 lot)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
+        public long? VolumeGatewayExt { get; set; } = default!;
 
     }
 
@@ -11625,7 +12317,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5CustomCommandResultApiResponse
@@ -11638,9 +12331,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5CustomCommandResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11655,95 +12349,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Daily report of one client account, v2 read DTO.
+    /// Daily report of one client account, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Daily
     {
-
-        /// <summary>
-        /// Time the report was generated, in seconds since 01.01.1970 as the trade server counts them.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("datetime")]
-        public long? Datetime { get; set; } = default!;
-
-        /// <summary>
-        /// Time of the previous report of the same account, in seconds since 01.01.1970.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("datetimePrev")]
-        public long? DatetimePrev { get; set; } = default!;
-
-        /// <summary>
-        /// Login of the account the report belongs to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Name of the account holder as stored in the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Group of the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Deposit currency of the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currency")]
-        public string? Currency { get; set; } = default!;
-
-        /// <summary>
-        /// Number of decimal places of the deposit currency.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currencyDigits")]
-        public int? CurrencyDigits { get; set; } = default!;
-
-        /// <summary>
-        /// Company serving the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("company")]
-        public string? Company { get; set; } = default!;
-
-        /// <summary>
-        /// Email of the account holder.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("eMail")]
-        public string? EMail { get; set; } = default!;
-
-        /// <summary>
-        /// Balance of the account at the report time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("balance")]
-        public double? Balance { get; set; } = default!;
-
-        /// <summary>
-        /// Amount of credit funds of the account at the report time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("credit")]
-        public double? Credit { get; set; } = default!;
-
-        /// <summary>
-        /// Annual interest rate of the account, in percent.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
-
-        /// <summary>
-        /// Commissions charged from the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionDaily")]
-        public double? CommissionDaily { get; set; } = default!;
-
-        /// <summary>
-        /// Commissions charged from the account during the current month.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionMonthly")]
-        public double? CommissionMonthly { get; set; } = default!;
 
         /// <summary>
         /// Agent commission charged for the trade operations of the reported day.
@@ -11758,6 +12368,12 @@ namespace CPlugin.SaaSWebApi.Models
         public double? AgentMonthly { get; set; } = default!;
 
         /// <summary>
+        /// Balance of the account at the report time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("balance")]
+        public double? Balance { get; set; } = default!;
+
+        /// <summary>
         /// Balance of the account at the end of the previous day.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("balancePrevDay")]
@@ -11770,6 +12386,156 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BalancePrevMonth { get; set; } = default!;
 
         /// <summary>
+        /// Commissions charged from the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionDaily")]
+        public double? CommissionDaily { get; set; } = default!;
+
+        /// <summary>
+        /// Commissions charged from the account during the current month.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionMonthly")]
+        public double? CommissionMonthly { get; set; } = default!;
+
+        /// <summary>
+        /// Company serving the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("company")]
+        public string? Company { get; set; } = default!;
+
+        /// <summary>
+        /// Amount of credit funds of the account at the report time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("credit")]
+        public double? Credit { get; set; } = default!;
+
+        /// <summary>
+        /// Deposit currency of the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// Number of decimal places of the deposit currency.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currencyDigits")]
+        public int? CurrencyDigits { get; set; } = default!;
+
+        /// <summary>
+        /// Agent commission charged for the trade operations of the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyAgent")]
+        public double? DailyAgent { get; set; } = default!;
+
+        /// <summary>
+        /// Amount accrued to the balance of the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyBalance")]
+        public double? DailyBalance { get; set; } = default!;
+
+        /// <summary>
+        /// Bonuses added to the balance of the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyBonus")]
+        public double? DailyBonus { get; set; } = default!;
+
+        /// <summary>
+        /// Other charges from the balance of the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCharge")]
+        public double? DailyCharge { get; set; } = default!;
+
+        /// <summary>
+        /// Fee charged for the deals of the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCommFee")]
+        public double? DailyCommFee { get; set; } = default!;
+
+        /// <summary>
+        /// Instant commissions charged from the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCommInstant")]
+        public double? DailyCommInstant { get; set; } = default!;
+
+        /// <summary>
+        /// Turnover commissions charged from the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCommRound")]
+        public double? DailyCommRound { get; set; } = default!;
+
+        /// <summary>
+        /// Corrective balance operations of the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCorrection")]
+        public double? DailyCorrection { get; set; } = default!;
+
+        /// <summary>
+        /// Credit given to the account during the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyCredit")]
+        public double? DailyCredit { get; set; } = default!;
+
+        /// <summary>
+        /// Dividends accrued to the account for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyDividend")]
+        public double? DailyDividend { get; set; } = default!;
+
+        /// <summary>
+        /// Amount accrued to the account under the annual interest rate for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyInterest")]
+        public double? DailyInterest { get; set; } = default!;
+
+        /// <summary>
+        /// Profit of the account for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyProfit")]
+        public double? DailyProfit { get; set; } = default!;
+
+        /// <summary>
+        /// Negative balance compensation accrued to the account for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailySOCompensation")]
+        public double? DailySOCompensation { get; set; } = default!;
+
+        /// <summary>
+        /// Credit funds withdrawn during the reported day as a result of a negative balance compensation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailySOCompensationCredit")]
+        public double? DailySOCompensationCredit { get; set; } = default!;
+
+        /// <summary>
+        /// Swaps calculated for the account for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyStorage")]
+        public double? DailyStorage { get; set; } = default!;
+
+        /// <summary>
+        /// Taxes withheld from the funds of the account for the reported day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dailyTaxes")]
+        public double? DailyTaxes { get; set; } = default!;
+
+        /// <summary>
+        /// Time the report was generated, in seconds since 01.01.1970 as the trade server counts them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("datetime")]
+        public long? Datetime { get; set; } = default!;
+
+        /// <summary>
+        /// Time of the previous report of the same account, in seconds since 01.01.1970.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("datetimePrev")]
+        public long? DatetimePrev { get; set; } = default!;
+
+        /// <summary>
+        /// Email of the account holder.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("eMail")]
+        public string? EMail { get; set; } = default!;
+
+        /// <summary>
         /// Equity of the account at the end of the previous day.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("equityPrevDay")]
@@ -11780,6 +12546,24 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("equityPrevMonth")]
         public double? EquityPrevMonth { get; set; } = default!;
+
+        /// <summary>
+        /// Group of the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Annual interest rate of the account, in percent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
+
+        /// <summary>
+        /// Login of the account the report belongs to.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
 
         /// <summary>
         /// Margin reserved for the open positions of the account.
@@ -11806,130 +12590,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? MarginLeverage { get; set; } = default!;
 
         /// <summary>
-        /// Current profit of all open positions of the account.
+        /// Name of the account holder as stored in the account.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profit")]
-        public double? Profit { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
 
         /// <summary>
-        /// Swaps charged for the open positions of the account but not yet reflected in the balance.
+        /// Pending orders of the account; `null` in a lightweight report.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitStorage")]
-        public double? ProfitStorage { get; set; } = default!;
-
-        /// <summary>
-        /// Current floating equity of the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitEquity")]
-        public double? ProfitEquity { get; set; } = default!;
-
-        /// <summary>
-        /// Current assets of the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitAssets")]
-        public double? ProfitAssets { get; set; } = default!;
-
-        /// <summary>
-        /// Current liabilities of the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("profitLiabilities")]
-        public double? ProfitLiabilities { get; set; } = default!;
-
-        /// <summary>
-        /// Profit of the account for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyProfit")]
-        public double? DailyProfit { get; set; } = default!;
-
-        /// <summary>
-        /// Amount accrued to the balance of the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyBalance")]
-        public double? DailyBalance { get; set; } = default!;
-
-        /// <summary>
-        /// Credit given to the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCredit")]
-        public double? DailyCredit { get; set; } = default!;
-
-        /// <summary>
-        /// Other charges from the balance of the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCharge")]
-        public double? DailyCharge { get; set; } = default!;
-
-        /// <summary>
-        /// Corrective balance operations of the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCorrection")]
-        public double? DailyCorrection { get; set; } = default!;
-
-        /// <summary>
-        /// Bonuses added to the balance of the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyBonus")]
-        public double? DailyBonus { get; set; } = default!;
-
-        /// <summary>
-        /// Swaps calculated for the account for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyStorage")]
-        public double? DailyStorage { get; set; } = default!;
-
-        /// <summary>
-        /// Instant commissions charged from the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCommInstant")]
-        public double? DailyCommInstant { get; set; } = default!;
-
-        /// <summary>
-        /// Turnover commissions charged from the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCommRound")]
-        public double? DailyCommRound { get; set; } = default!;
-
-        /// <summary>
-        /// Fee charged for the deals of the account during the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyCommFee")]
-        public double? DailyCommFee { get; set; } = default!;
-
-        /// <summary>
-        /// Dividends accrued to the account for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyDividend")]
-        public double? DailyDividend { get; set; } = default!;
-
-        /// <summary>
-        /// Taxes withheld from the funds of the account for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyTaxes")]
-        public double? DailyTaxes { get; set; } = default!;
-
-        /// <summary>
-        /// Negative balance compensation accrued to the account for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailySOCompensation")]
-        public double? DailySOCompensation { get; set; } = default!;
-
-        /// <summary>
-        /// Credit funds withdrawn during the reported day as a result of a negative balance compensation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailySOCompensationCredit")]
-        public double? DailySOCompensationCredit { get; set; } = default!;
-
-        /// <summary>
-        /// Agent commission charged for the trade operations of the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyAgent")]
-        public double? DailyAgent { get; set; } = default!;
-
-        /// <summary>
-        /// Amount accrued to the account under the annual interest rate for the reported day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dailyInterest")]
-        public double? DailyInterest { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("orders")]
+        public System.Collections.Generic.List<MT5Order>? Orders { get; set; } = default!;
 
         /// <summary>
         /// Open positions of the account; `null` in a lightweight report.
@@ -11938,17 +12608,42 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Position>? Positions { get; set; } = default!;
 
         /// <summary>
-        /// Pending orders of the account; `null` in a lightweight report.
+        /// Current profit of all open positions of the account.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("orders")]
-        public System.Collections.Generic.List<MT5Order>? Orders { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("profit")]
+        public double? Profit { get; set; } = default!;
+
+        /// <summary>
+        /// Current assets of the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitAssets")]
+        public double? ProfitAssets { get; set; } = default!;
+
+        /// <summary>
+        /// Current floating equity of the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitEquity")]
+        public double? ProfitEquity { get; set; } = default!;
+
+        /// <summary>
+        /// Current liabilities of the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitLiabilities")]
+        public double? ProfitLiabilities { get; set; } = default!;
+
+        /// <summary>
+        /// Swaps charged for the open positions of the account but not yet reflected in the balance.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitStorage")]
+        public double? ProfitStorage { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5DailyListApiResponse
@@ -11958,9 +12653,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Daily>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -11979,42 +12675,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// deal ticket
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("deal")]
-        public long Deal { get; set; } = default!;
-
-        /// <summary>
-        /// deal ticket in external system (exchange, ECN, etc)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalID")]
-        public string? ExternalID { get; set; } = default!;
-
-        /// <summary>
-        /// client login
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// processed dealer login (0-means auto)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dealer")]
-        public long? Dealer { get; set; } = default!;
-
-        /// <summary>
-        /// counterparty identification
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("partyID")]
-        public long? PartyID { get; set; } = default!;
-
-        /// <summary>
-        /// deal order ticket
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public long? Order { get; set; } = default!;
-
-        /// <summary>
         /// DealAction
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("action")]
@@ -12022,11 +12682,40 @@ namespace CPlugin.SaaSWebApi.Models
         public DealAction? Action { get; set; } = default!;
 
         /// <summary>
-        /// EntryFlags
+        /// action performed on the gateway side
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("entry")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntryFlag>))]
-        public EntryFlag? Entry { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("actionGateway")]
+        public int? ActionGateway { get; set; } = default!;
+
+        /// <summary>
+        /// deal comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// deal commission
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commission")]
+        public double? Commission { get; set; } = default!;
+
+        /// <summary>
+        /// symbol contract size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
+
+        /// <summary>
+        /// deal ticket
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("deal")]
+        public long Deal { get; set; } = default!;
+
+        /// <summary>
+        /// processed dealer login (0-means auto)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dealer")]
+        public long? Dealer { get; set; } = default!;
 
         /// <summary>
         /// price digits
@@ -12041,28 +12730,116 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DigitsCurrency { get; set; } = default!;
 
         /// <summary>
-        /// symbol contract size
+        /// EntryFlags
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("entry")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EntryFlag>))]
+        public EntryFlag? Entry { get; set; } = default!;
 
         /// <summary>
-        /// deal creation datetime in seconds. If the value of this field is specified, the IMTDeal::TimeMsc value will be filled in automatically.
+        /// expert id (filled by expert advisor)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expertID")]
+        public long? ExpertID { get; set; } = default!;
 
         /// <summary>
-        /// deal symbol
+        /// deal ticket in external system (exchange, ECN, etc)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("externalID")]
+        public string? ExternalID { get; set; } = default!;
+
+        /// <summary>
+        /// fee
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fee")]
+        public double? Fee { get; set; } = default!;
+
+        /// <summary>
+        /// flags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public long? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// source gateway name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gateway")]
+        public string? Gateway { get; set; } = default!;
+
+        /// <summary>
+        /// client login
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Get the market Ask price as at the time of deal execution by the server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marketAsk")]
+        public double? MarketAsk { get; set; } = default!;
+
+        /// <summary>
+        /// Get the market Bid price as at the time of deal execution by the server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marketBid")]
+        public double? MarketBid { get; set; } = default!;
+
+        /// <summary>
+        /// Get the market Last price as at the time of deal execution by the server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marketLast")]
+        public double? MarketLast { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            modification flags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
+        public string? ModificationFlags { get; set; } = default!;
+
+        /// <summary>
+        /// obsolete value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("obsoleteValue")]
+        public double? ObsoleteValue { get; set; } = default!;
+
+        /// <summary>
+        /// deal order ticket
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public long? Order { get; set; } = default!;
+
+        /// <summary>
+        /// counterparty identification
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("partyID")]
+        public long? PartyID { get; set; } = default!;
+
+        /// <summary>
+        /// position id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("positionID")]
+        public long? PositionID { get; set; } = default!;
 
         /// <summary>
         /// deal price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
+
+        /// <summary>
+        /// deal price on gateway
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGateway")]
+        public double? PriceGateway { get; set; } = default!;
+
+        /// <summary>
+        /// closed position  price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("pricePosition")]
+        public double? PricePosition { get; set; } = default!;
 
         /// <summary>
         /// order SL
@@ -12077,94 +12854,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? PriceTP { get; set; } = default!;
 
         /// <summary>
-        /// deal volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public long? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// deal volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
-        public long? VolumeExt { get; set; } = default!;
-
-        /// <summary>
-        /// closed volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeClosed")]
-        public long? VolumeClosed { get; set; } = default!;
-
-        /// <summary>
-        /// closed volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeClosedExt")]
-        public long? VolumeClosedExt { get; set; } = default!;
-
-        /// <summary>
         /// deal profit
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("profit")]
         public double? Profit { get; set; } = default!;
-
-        /// <summary>
-        /// value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public double? Value { get; set; } = default!;
-
-        /// <summary>
-        /// deal collected swaps
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
-
-        /// <summary>
-        /// deal commission
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commission")]
-        public double? Commission { get; set; } = default!;
-
-        /// <summary>
-        /// obsolete value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("obsoleteValue")]
-        public double? ObsoleteValue { get; set; } = default!;
-
-        /// <summary>
-        /// fee
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fee")]
-        public double? Fee { get; set; } = default!;
-
-        /// <summary>
-        /// profit conversion rate (from symbol profit currency to deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rateProfit")]
-        public double? RateProfit { get; set; } = default!;
-
-        /// <summary>
-        /// margin conversion rate (from symbol margin currency to deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rateMargin")]
-        public double? RateMargin { get; set; } = default!;
-
-        /// <summary>
-        /// expert id (filled by expert advisor)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expertID")]
-        public long? ExpertID { get; set; } = default!;
-
-        /// <summary>
-        /// position id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("positionID")]
-        public long? PositionID { get; set; } = default!;
-
-        /// <summary>
-        /// deal comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
 
         /// <summary>
         /// deal profit in symbol's profit currency
@@ -12173,34 +12866,16 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ProfitRaw { get; set; } = default!;
 
         /// <summary>
-        /// closed position  price
+        /// margin conversion rate (from symbol margin currency to deposit currency)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pricePosition")]
-        public double? PricePosition { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("rateMargin")]
+        public double? RateMargin { get; set; } = default!;
 
         /// <summary>
-        /// tick value
+        /// profit conversion rate (from symbol profit currency to deposit currency)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
-        public double? TickValue { get; set; } = default!;
-
-        /// <summary>
-        /// tick size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
-        public double? TickSize { get; set; } = default!;
-
-        /// <summary>
-        /// flags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public long? Flags { get; set; } = default!;
-
-        /// <summary>
-        /// deal creation datetime in msc since 1970.01.01. If the value of this field is specified, the IMTDeal::Time value will be filled in automatically
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeMsc")]
-        public System.DateTimeOffset? TimeMsc { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("rateProfit")]
+        public double? RateProfit { get; set; } = default!;
 
         /// <summary>
         /// DealReason
@@ -12210,59 +12885,84 @@ namespace CPlugin.SaaSWebApi.Models
         public DealReason? Reason { get; set; } = default!;
 
         /// <summary>
-        /// source gateway name
+        /// deal collected swaps
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("gateway")]
-        public string? Gateway { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
 
         /// <summary>
-        /// deal price on gateway
+        /// deal symbol
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGateway")]
-        public double? PriceGateway { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            Get the market Bid price as at the time of deal execution by the server
+        /// tick size
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marketBid")]
-        public double? MarketBid { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
+        public double? TickSize { get; set; } = default!;
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            Get the market Ask price as at the time of deal execution by the server
+        /// tick value
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marketAsk")]
-        public double? MarketAsk { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
+        public double? TickValue { get; set; } = default!;
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            Get the market Last price as at the time of deal execution by the server
+        /// deal creation datetime in seconds. If the value of this field is specified, the TimeMsc value will be filled in automatically.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marketLast")]
-        public double? MarketLast { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            modification flags
+        /// deal creation datetime in msc since 1970.01.01. If the value of this field is specified, the Time value will be filled in automatically
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
-        public string? ModificationFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeMsc")]
+        public System.DateTimeOffset? TimeMsc { get; set; } = default!;
+
+        /// <summary>
+        /// value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public double? Value { get; set; } = default!;
+
+        /// <summary>
+        /// deal volume in units of 1/10,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public long? Volume { get; set; } = default!;
+
+        /// <summary>
+        /// closed volume in units of 1/10,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeClosed")]
+        public long? VolumeClosed { get; set; } = default!;
+
+        /// <summary>
+        /// closed volume in units of 1/100,000,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeClosedExt")]
+        public long? VolumeClosedExt { get; set; } = default!;
+
+        /// <summary>
+        /// deal volume in units of 1/100,000,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
+        public long? VolumeExt { get; set; } = default!;
+
+        /// <summary>
+        /// deal volume on gateway with extended accuracy (1/100000000 lot)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
+        public long? VolumeGatewayExt { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5DealApiResponse
@@ -12272,9 +12972,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Deal? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12291,7 +12992,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5DealListApiResponse
@@ -12301,9 +13003,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Deal>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12325,6 +13028,67 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Login of the manager account that approved the document.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("approvedBy")]
+        public long? ApprovedBy { get; set; } = default!;
+
+        /// <summary>
+        /// Date the document was approved.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("approvedDate")]
+        public System.DateTimeOffset? ApprovedDate { get; set; } = default!;
+
+        /// <summary>
+        /// Attachments linked to the document. Read-only: a link is created by the attachment routes, and a value
+        /// <br/>sent here is ignored.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
+        public System.Collections.Generic.List<MT5AttachmentInfo>? Attachments { get; set; } = default!;
+
+        /// <summary>
+        /// Date the document expires.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dateExpiration")]
+        public System.DateTimeOffset? DateExpiration { get; set; } = default!;
+
+        /// <summary>
+        /// Date the document was issued.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dateIssue")]
+        public System.DateTimeOffset? DateIssue { get; set; } = default!;
+
+        /// <summary>
+        /// Comment on the document.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentComment")]
+        public string? DocumentComment { get; set; } = default!;
+
+        /// <summary>
+        /// File name of the document.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentName")]
+        public string? DocumentName { get; set; } = default!;
+
+        /// <summary>
+        /// Document status name.&lt;br/&gt;One of: DOCUMENT_STATUS_NEW, DOCUMENT_STATUS_FIRST, DOCUMENT_STATUS_APPROVED, DOCUMENT_STATUS_REJECTED, DOCUMENT_STATUS_ARCHIVED, DOCUMENT_STATUS_DELETED, DOCUMENT_STATUS_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentStatus")]
+        public string? DocumentStatus { get; set; } = default!;
+
+        /// <summary>
+        /// Document subtype name.&lt;br/&gt;One of: DOCUMENT_SUBTYPE_OTHER, DOCUMENT_SUBTYPE_FIRST, DOCUMENT_SUBTYPE_ID_CARD, DOCUMENT_SUBTYPE_PASSPORT, DOCUMENT_SUBTYPE_DRIVERS, DOCUMENT_SUBTYPE_BANK_CARD, DOCUMENT_SUBTYPE_UTILITY_BILL, DOCUMENT_SUBTYPE_BANK_STATEMENT, DOCUMENT_SUBTYPE_TAX_STATEMENT, DOCUMENT_SUBTYPE_SELFIE, DOCUMENT_SUBTYPE_PROFILE_IMAGE, DOCUMENT_SUBTYPE_ID_DOC_PHOTO, DOCUMENT_SUBTYPE_AGREEMENT, DOCUMENT_SUBTYPE_CONTRACT, DOCUMENT_SUBTYPE_RESIDENCE_PERMIT, DOCUMENT_SUBTYPE_EMPLOYMENT_CERTIFICATE, DOCUMENT_SUBTYPE_DRIVERS_TRANSLATION, DOCUMENT_SUBTYPE_INVESTOR_DOC, DOCUMENT_SUBTYPE_VEHICLE_REG_CERTIFICATE, DOCUMENT_SUBTYPE_INCOME_SOURCE, DOCUMENT_SUBTYPE_PAYMENT_METHOD, DOCUMENT_SUBTYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentSubtype")]
+        public string? DocumentSubtype { get; set; } = default!;
+
+        /// <summary>
+        /// Document type name.&lt;br/&gt;One of: DOCUMENT_TYPE_OTHER, DOCUMENT_TYPE_FIRST, DOCUMENT_TYPE_PERSONAL_IDENTITY, DOCUMENT_TYPE_PERSONAL_ADDRESS, DOCUMENT_TYPE_REGISTERED_ADDRESS, DOCUMENT_TYPE_DIRECTORS_PASSPORT, DOCUMENT_TYPE_CERTIFICATE_OF_INCORPORATION, DOCUMENT_TYPE_CERTIFICATE_OF_DIRECTORS, DOCUMENT_TYPE_CERTIFICATE_OF_GOOD_STANDING, DOCUMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("documentType")]
+        public string? DocumentType { get; set; } = default!;
+
+        /// <summary>
         /// Document identifier. Assigned by the server on creation; sent to address an existing document.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
@@ -12336,73 +13100,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("relatedClient")]
         public long? RelatedClient { get; set; } = default!;
 
-        /// <summary>
-        /// Date the document was approved.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("approvedDate")]
-        public System.DateTimeOffset? ApprovedDate { get; set; } = default!;
-
-        /// <summary>
-        /// Login of the manager account that approved the document.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("approvedBy")]
-        public long? ApprovedBy { get; set; } = default!;
-
-        /// <summary>
-        /// Document type name.&lt;br/&gt;One of: DOCUMENT_TYPE_OTHER, DOCUMENT_TYPE_FIRST, DOCUMENT_TYPE_PERSONAL_IDENTITY, DOCUMENT_TYPE_PERSONAL_ADDRESS, DOCUMENT_TYPE_REGISTERED_ADDRESS, DOCUMENT_TYPE_DIRECTORS_PASSPORT, DOCUMENT_TYPE_CERTIFICATE_OF_INCORPORATION, DOCUMENT_TYPE_CERTIFICATE_OF_DIRECTORS, DOCUMENT_TYPE_CERTIFICATE_OF_GOOD_STANDING, DOCUMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentType")]
-        public string? DocumentType { get; set; } = default!;
-
-        /// <summary>
-        /// Document subtype name.&lt;br/&gt;One of: DOCUMENT_SUBTYPE_OTHER, DOCUMENT_SUBTYPE_FIRST, DOCUMENT_SUBTYPE_ID_CARD, DOCUMENT_SUBTYPE_PASSPORT, DOCUMENT_SUBTYPE_DRIVERS, DOCUMENT_SUBTYPE_BANK_CARD, DOCUMENT_SUBTYPE_UTILITY_BILL, DOCUMENT_SUBTYPE_BANK_STATEMENT, DOCUMENT_SUBTYPE_TAX_STATEMENT, DOCUMENT_SUBTYPE_SELFIE, DOCUMENT_SUBTYPE_PROFILE_IMAGE, DOCUMENT_SUBTYPE_ID_DOC_PHOTO, DOCUMENT_SUBTYPE_AGREEMENT, DOCUMENT_SUBTYPE_CONTRACT, DOCUMENT_SUBTYPE_RESIDENCE_PERMIT, DOCUMENT_SUBTYPE_EMPLOYMENT_CERTIFICATE, DOCUMENT_SUBTYPE_DRIVERS_TRANSLATION, DOCUMENT_SUBTYPE_INVESTOR_DOC, DOCUMENT_SUBTYPE_VEHICLE_REG_CERTIFICATE, DOCUMENT_SUBTYPE_INCOME_SOURCE, DOCUMENT_SUBTYPE_PAYMENT_METHOD, DOCUMENT_SUBTYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentSubtype")]
-        public string? DocumentSubtype { get; set; } = default!;
-
-        /// <summary>
-        /// Document status name.&lt;br/&gt;One of: DOCUMENT_STATUS_NEW, DOCUMENT_STATUS_FIRST, DOCUMENT_STATUS_APPROVED, DOCUMENT_STATUS_REJECTED, DOCUMENT_STATUS_ARCHIVED, DOCUMENT_STATUS_DELETED, DOCUMENT_STATUS_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentStatus")]
-        public string? DocumentStatus { get; set; } = default!;
-
-        /// <summary>
-        /// Date the document was issued.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateIssue")]
-        public System.DateTimeOffset? DateIssue { get; set; } = default!;
-
-        /// <summary>
-        /// Date the document expires.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateExpiration")]
-        public System.DateTimeOffset? DateExpiration { get; set; } = default!;
-
-        /// <summary>
-        /// File name of the document.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentName")]
-        public string? DocumentName { get; set; } = default!;
-
-        /// <summary>
-        /// Comment on the document.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("documentComment")]
-        public string? DocumentComment { get; set; } = default!;
-
-        /// <summary>
-        /// Attachments linked to the document. Read-only: a link is created by the attachment routes, and a value
-        /// <br/>sent here is ignored.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
-        public System.Collections.Generic.List<MT5AttachmentInfo>? Attachments { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5DocumentApiResponse
@@ -12415,9 +13119,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Document? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12434,7 +13139,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5DocumentListApiResponse
@@ -12444,9 +13150,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Document>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12474,6 +13181,18 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Account { get; set; } = default!;
 
         /// <summary>
+        /// Message body.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public string? Body { get; set; } = default!;
+
+        /// <summary>
+        /// Subject line.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
+
+        /// <summary>
         /// Recipient address.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("to")]
@@ -12485,38 +13204,32 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("toName")]
         public string? ToName { get; set; } = default!;
 
-        /// <summary>
-        /// Subject line.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
-
-        /// <summary>
-        /// Message body.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public string? Body { get; set; } = default!;
-
     }
 
     /// <summary>
-    /// Exposure of the company on one asset, v2 read DTO.
+    /// Exposure of the company on one asset, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Exposure
     {
 
         /// <summary>
-        /// Name of the asset; empty in the net total record.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// Number of decimal places in the price of the asset.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("digits")]
         public int? Digits { get; set; } = default!;
+
+        /// <summary>
+        /// Rate of conversion of the net total to the summary currency.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceRate")]
+        public double? PriceRate { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the asset; empty in the net total record.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Volume of client positions on the asset.
@@ -12531,12 +13244,6 @@ namespace CPlugin.SaaSWebApi.Models
         public double? VolumeCoverage { get; set; } = default!;
 
         /// <summary>
-        /// Rate of conversion of the net total to the summary currency.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceRate")]
-        public double? PriceRate { get; set; } = default!;
-
-        /// <summary>
         /// Difference between the client volume and the hedged volume.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeNet")]
@@ -12547,22 +13254,24 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ExposureApiResponse
     {
 
         /// <summary>
-        /// Exposure of the company on one asset, v2 read DTO.
+        /// Exposure of the company on one asset, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Exposure? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12579,7 +13288,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ExposureListApiResponse
@@ -12589,9 +13299,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Exposure>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12613,16 +13324,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Identifier of the gateway configuration.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("gatewayId")]
-        public long? GatewayId { get; set; } = default!;
-
-        /// <summary>
         /// Account number in the external trading system.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("account")]
         public string? Account { get; set; } = default!;
+
+        /// <summary>
+        /// Identifier of the gateway configuration.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayId")]
+        public long? GatewayId { get; set; } = default!;
 
         /// <summary>
         /// Part of the trading state to synchronize.&lt;br/&gt;One of: All, Balance, Positions, Orders. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
@@ -12640,16 +13351,22 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Beginning of the address range the address belongs to, in dotted IPv4 notation.
+        /// Autonomous system number.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("iPv4From")]
-        public string? IPv4From { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("asn")]
+        public long? Asn { get; set; } = default!;
 
         /// <summary>
-        /// End of the address range the address belongs to, in dotted IPv4 notation.
+        /// Name of the autonomous system.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("iPv4To")]
-        public string? IPv4To { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("asnOrganization")]
+        public string? AsnOrganization { get; set; } = default!;
+
+        /// <summary>
+        /// City.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
 
         /// <summary>
         /// Continent.
@@ -12664,34 +13381,23 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Country { get; set; } = default!;
 
         /// <summary>
-        /// City.
+        /// Additional characteristics of the address as a bit mask: proxy, VPN, data centre, host of
+        /// <br/>attacks or spam, botnet member, search engine bot, blacklisted address, headless browser.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("details")]
+        public long? Details { get; set; } = default!;
 
         /// <summary>
-        /// Region or state.
+        /// Beginning of the address range the address belongs to, in dotted IPv4 notation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("region")]
-        public string? Region { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("iPv4From")]
+        public string? IPv4From { get; set; } = default!;
 
         /// <summary>
-        /// Province or district.
+        /// End of the address range the address belongs to, in dotted IPv4 notation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("province")]
-        public string? Province { get; set; } = default!;
-
-        /// <summary>
-        /// Autonomous system number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("asn")]
-        public long? Asn { get; set; } = default!;
-
-        /// <summary>
-        /// Name of the autonomous system.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("asnOrganization")]
-        public string? AsnOrganization { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("iPv4To")]
+        public string? IPv4To { get; set; } = default!;
 
         /// <summary>
         /// Internet service provider.
@@ -12718,18 +13424,24 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Longitude { get; set; } = default!;
 
         /// <summary>
-        /// Additional characteristics of the address as a bit mask: proxy, VPN, data centre, host of
-        /// <br/>attacks or spam, botnet member, search engine bot, blacklisted address, headless browser.
+        /// Province or district.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public long? Details { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("province")]
+        public string? Province { get; set; } = default!;
+
+        /// <summary>
+        /// Region or state.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("region")]
+        public string? Region { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5GeoRecordApiResponse
@@ -12742,9 +13454,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5GeoRecord? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12772,24 +13485,25 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
+        /// Description of the address; absent when the address was not resolved.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("record")]
+        public MT5GeoRecord? Record { get; set; } = default!;
+
+        /// <summary>
         /// Platform result code of this address. The entries are returned in request order.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("result")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5Result>))]
         public MT5Result? Result { get; set; } = default!;
 
-        /// <summary>
-        /// Description of the address; absent when the address was not resolved.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("record")]
-        public MT5GeoRecord? Record { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5GeoResolveResultListApiResponse
@@ -12799,9 +13513,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5GeoResolveResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12851,17 +13566,17 @@ namespace CPlugin.SaaSWebApi.Models
         public double? MarginCall { get; set; } = default!;
 
         /// <summary>
-        /// Stop out level, percent of the margin.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginStopOut")]
-        public double? MarginStopOut { get; set; } = default!;
-
-        /// <summary>
         /// Mode of checking the margin call and stop out levels.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginSOMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnStopOutMode>))]
         public EnStopOutMode? MarginSOMode { get; set; } = default!;
+
+        /// <summary>
+        /// Stop out level, percent of the margin.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopOut")]
+        public double? MarginStopOut { get; set; } = default!;
 
         /// <summary>
         /// Group trade options.
@@ -12896,7 +13611,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5LeverageApiResponse
@@ -12910,9 +13626,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Leverage? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12929,7 +13646,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5LeverageListApiResponse
@@ -12939,9 +13657,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Leverage>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -12984,16 +13703,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Rule name, unique inside its configuration.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
         /// Free-form description of the rule.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("description")]
         public string? Description { get; set; } = default!;
+
+        /// <summary>
+        /// Rule name, unique inside its configuration.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
 
         /// <summary>
         /// Path the rule is limited to: a symbol or a group, including the subgroup (`Forex\EURUSD`).
@@ -13031,18 +13750,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Start of the range (volume or value, as the rule measures it).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rangeFrom")]
-        public double? RangeFrom { get; set; } = default!;
-
-        /// <summary>
-        /// End of the range; zero means the range is open-ended.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rangeTo")]
-        public double? RangeTo { get; set; } = default!;
-
-        /// <summary>
         /// Initial margin rate charged inside the range.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginRateInitial")]
@@ -13053,6 +13760,18 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenance")]
         public double? MarginRateMaintenance { get; set; } = default!;
+
+        /// <summary>
+        /// Start of the range (volume or value, as the rule measures it).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rangeFrom")]
+        public double? RangeFrom { get; set; } = default!;
+
+        /// <summary>
+        /// End of the range; zero means the range is open-ended.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rangeTo")]
+        public double? RangeTo { get; set; } = default!;
 
     }
 
@@ -13103,7 +13822,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5LicenseCheckResultApiResponse
@@ -13116,9 +13836,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5LicenseCheckResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -13140,22 +13861,28 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Entry flags as a bit mask.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public int? Flags { get; set; } = default!;
-
-        /// <summary>
         /// Platform code of the event.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public int? Code { get; set; } = default!;
 
         /// <summary>
-        /// Platform type of the event.
+        /// Entry flags as a bit mask.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public int? Type { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public int? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// Text of the entry.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        /// <summary>
+        /// Source of the entry: the component of the trade server that recorded it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public string? Source { get; set; } = default!;
 
         /// <summary>
         /// Time of the entry, in UTC.
@@ -13170,23 +13897,18 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// Source of the entry: the component of the trade server that recorded it.
+        /// Platform type of the event.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        public string? Source { get; set; } = default!;
-
-        /// <summary>
-        /// Text of the entry.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string? Message { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public int? Type { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5LogRecordListApiResponse
@@ -13196,9 +13918,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5LogRecord>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -13242,6 +13965,44 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Files attached to the message, with their content. Absent in the list route.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
+        public System.Collections.Generic.List<MT5MailAttachment>? Attachments { get; set; } = default!;
+
+        /// <summary>
+        /// Number of files attached to the message.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attachmentsTotal")]
+        public int? AttachmentsTotal { get; set; } = default!;
+
+        /// <summary>
+        /// Body of the message as stored by the trade server. Absent in the list route; request the
+        /// <br/>message by its identifier to receive it. The platform treats the body as arbitrary data,
+        /// <br/>so it is transferred without interpretation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public byte[]? Body { get; set; } = default!;
+
+        /// <summary>
+        /// Size of the body in bytes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bodySize")]
+        public int? BodySize { get; set; } = default!;
+
+        /// <summary>
+        /// Login of the sender.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public long? From { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the sender.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fromName")]
+        public string? FromName { get; set; } = default!;
+
+        /// <summary>
         /// Message identifier.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -13260,16 +14021,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Subject { get; set; } = default!;
 
         /// <summary>
-        /// Login of the sender.
+        /// Time the message was sent, in UTC.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public long? From { get; set; } = default!;
-
-        /// <summary>
-        /// Name of the sender.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fromName")]
-        public string? FromName { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
         /// Login of the recipient.
@@ -13283,44 +14038,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("toName")]
         public string? ToName { get; set; } = default!;
 
-        /// <summary>
-        /// Time the message was sent, in UTC.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
-
-        /// <summary>
-        /// Size of the body in bytes.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bodySize")]
-        public int? BodySize { get; set; } = default!;
-
-        /// <summary>
-        /// Number of files attached to the message.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attachmentsTotal")]
-        public int? AttachmentsTotal { get; set; } = default!;
-
-        /// <summary>
-        /// Body of the message as stored by the trade server. Absent in the list route; request the
-        /// <br/>message by its identifier to receive it. The platform treats the body as arbitrary data,
-        /// <br/>so it is transferred without interpretation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public byte[]? Body { get; set; } = default!;
-
-        /// <summary>
-        /// Files attached to the message, with their content. Absent in the list route.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
-        public System.Collections.Generic.List<MT5MailAttachment>? Attachments { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5MailApiResponse
@@ -13333,9 +14057,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Mail? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -13357,6 +14082,12 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Content of the file. Transferred whole, without interpretation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("content")]
+        public byte[]? Content { get; set; } = default!;
+
+        /// <summary>
         /// File name as it is shown to the recipient.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
@@ -13368,18 +14099,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("size")]
         public int? Size { get; set; } = default!;
 
-        /// <summary>
-        /// Content of the file. Transferred whole, without interpretation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("content")]
-        public byte[]? Content { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5MailListApiResponse
@@ -13389,9 +14115,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Mail>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -13413,6 +14140,24 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Files to attach to the message.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
+        public System.Collections.Generic.List<MT5MailAttachment>? Attachments { get; set; } = default!;
+
+        /// <summary>
+        /// Body of the message. Transferred whole, without interpretation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public byte[]? Body { get; set; } = default!;
+
+        /// <summary>
+        /// Subject of the message.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
+
+        /// <summary>
         /// Login of the recipient.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("to")]
@@ -13424,24 +14169,6 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("toName")]
         public string? ToName { get; set; } = default!;
 
-        /// <summary>
-        /// Subject of the message.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
-
-        /// <summary>
-        /// Body of the message. Transferred whole, without interpretation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public byte[]? Body { get; set; } = default!;
-
-        /// <summary>
-        /// Files to attach to the message.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attachments")]
-        public System.Collections.Generic.List<MT5MailAttachment>? Attachments { get; set; } = default!;
-
     }
 
     /// <summary>
@@ -13452,16 +14179,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Bar opening time as a trading time of the trade server. Mandatory.
+        /// Close price of the minute.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
-
-        /// <summary>
-        /// Open price. A value of zero deletes the stored bar with the same time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("open")]
-        public double? Open { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("close")]
+        public double? Close { get; set; } = default!;
 
         /// <summary>
         /// Highest price of the minute.
@@ -13476,10 +14197,16 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Low { get; set; } = default!;
 
         /// <summary>
-        /// Close price of the minute.
+        /// Open price. Must be greater than zero and within the low-high range; a zero or missing value is refused.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("close")]
-        public double? Close { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("open")]
+        public double? Open { get; set; } = default!;
+
+        /// <summary>
+        /// Lowest spread, in points, recorded while the minute was forming.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spread")]
+        public int? Spread { get; set; } = default!;
 
         /// <summary>
         /// Tick volume — the number of incoming ticks that moved the quote during the minute.
@@ -13488,10 +14215,10 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TickVolume { get; set; } = default!;
 
         /// <summary>
-        /// Lowest spread, in points, recorded while the minute was forming.
+        /// Bar opening time as a trading time of the trade server. Mandatory.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spread")]
-        public int? Spread { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
         /// Real traded volume executed during the minute.
@@ -13539,16 +14266,40 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Name of the trading instrument the quote belongs to. Mandatory.
+        /// Ask price.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ask")]
+        public double? Ask { get; set; } = default!;
 
         /// <summary>
         /// Name of the price source (liquidity provider) as the sender reports it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("bank")]
         public string? Bank { get; set; } = default!;
+
+        /// <summary>
+        /// Bid price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bid")]
+        public double? Bid { get; set; } = default!;
+
+        /// <summary>
+        /// Direction of the last deal: `None`, `Buy` or `Sell`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// Price of the last committed deal.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("last")]
+        public double? Last { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the trading instrument the quote belongs to. Mandatory.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Quote time — seconds since 01.01.1970 in the trading time of the trade server.
@@ -13563,24 +14314,6 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// Bid price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bid")]
-        public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Ask price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
-
-        /// <summary>
-        /// Price of the last committed deal.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("last")]
-        public double? Last { get; set; } = default!;
-
-        /// <summary>
         /// Volume of the last deal, as the data provider passed it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
@@ -13591,12 +14324,6 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
-
-        /// <summary>
-        /// Direction of the last deal: `None`, `Buy` or `Sell`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
 
     }
 
@@ -13623,16 +14350,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// The quote the statistics belong to. Mandatory.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tick")]
-        public MT5MarketTick? Tick { get; set; } = default!;
-
-        /// <summary>
         /// The statistical information to publish. Mandatory.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("stat")]
         public MT5MarketTickStat? Stat { get; set; } = default!;
+
+        /// <summary>
+        /// The quote the statistics belong to. Mandatory.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tick")]
+        public MT5MarketTick? Tick { get; set; } = default!;
 
     }
 
@@ -13642,6 +14369,36 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5MarketTickShort
     {
+
+        /// <summary>
+        /// Ask price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ask")]
+        public double? Ask { get; set; } = default!;
+
+        /// <summary>
+        /// Bid price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bid")]
+        public double? Bid { get; set; } = default!;
+
+        /// <summary>
+        /// The same quote time as a date-time without offset, for direct reading.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
+        public System.DateTimeOffset? DateTime { get; set; } = default!;
+
+        /// <summary>
+        /// Kind of the tick as the names of the set flags, for example `"Bid, Volume"`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// Price of the last committed deal.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("last")]
+        public double? Last { get; set; } = default!;
 
         /// <summary>
         /// Quote time — seconds since 01.01.1970 in the trading time of the trade server.
@@ -13656,30 +14413,6 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// The same quote time as a date-time without offset, for direct reading.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
-        public System.DateTimeOffset? DateTime { get; set; } = default!;
-
-        /// <summary>
-        /// Bid price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bid")]
-        public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Ask price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
-
-        /// <summary>
-        /// Price of the last committed deal.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("last")]
-        public double? Last { get; set; } = default!;
-
-        /// <summary>
         /// Volume of the last deal, as the data provider passed it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
@@ -13691,18 +14424,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
 
-        /// <summary>
-        /// Kind of the tick as the names of the set flags, for example `"Bid, Volume"`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5MarketTickShortApiResponse
@@ -13715,9 +14443,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5MarketTickShort? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -13739,6 +14468,120 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Highest ask of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("askHigh")]
+        public double? AskHigh { get; set; } = default!;
+
+        /// <summary>
+        /// Lowest ask of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("askLow")]
+        public double? AskLow { get; set; } = default!;
+
+        /// <summary>
+        /// Highest bid of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bidHigh")]
+        public double? BidHigh { get; set; } = default!;
+
+        /// <summary>
+        /// Lowest bid of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bidLow")]
+        public double? BidLow { get; set; } = default!;
+
+        /// <summary>
+        /// The same time as a date-time without offset, for direct reading.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
+        public System.DateTimeOffset? DateTime { get; set; } = default!;
+
+        /// <summary>
+        /// Highest last deal price of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastHigh")]
+        public double? LastHigh { get; set; } = default!;
+
+        /// <summary>
+        /// Lowest last deal price of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastLow")]
+        public double? LastLow { get; set; } = default!;
+
+        /// <summary>
+        /// Average weighted price of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceAw")]
+        public double? PriceAw { get; set; } = default!;
+
+        /// <summary>
+        /// Closing price of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceClose")]
+        public double? PriceClose { get; set; } = default!;
+
+        /// <summary>
+        /// Option delta — sensitivity of the theoretical price to the underlying price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksDelta")]
+        public double? PriceGreeksDelta { get; set; } = default!;
+
+        /// <summary>
+        /// Option gamma — sensitivity of delta to the underlying price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksGamma")]
+        public double? PriceGreeksGamma { get; set; } = default!;
+
+        /// <summary>
+        /// Option omega — elasticity of the theoretical price to the underlying price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksOmega")]
+        public double? PriceGreeksOmega { get; set; } = default!;
+
+        /// <summary>
+        /// Option rho — sensitivity of the theoretical price to the interest rate.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksRho")]
+        public double? PriceGreeksRho { get; set; } = default!;
+
+        /// <summary>
+        /// Option theta — sensitivity of the theoretical price to the time to expiry.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksTheta")]
+        public double? PriceGreeksTheta { get; set; } = default!;
+
+        /// <summary>
+        /// Option vega — sensitivity of the theoretical price to volatility.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksVega")]
+        public double? PriceGreeksVega { get; set; } = default!;
+
+        /// <summary>
+        /// Opening price of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
+        public double? PriceOpen { get; set; } = default!;
+
+        /// <summary>
+        /// Sensitivity of the theoretical price used by the pricing model of the server.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceSensitivity")]
+        public double? PriceSensitivity { get; set; } = default!;
+
+        /// <summary>
+        /// Theoretical option price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceTheoretical")]
+        public double? PriceTheoretical { get; set; } = default!;
+
+        /// <summary>
+        /// Price volatility of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceVolatility")]
+        public double? PriceVolatility { get; set; } = default!;
+
+        /// <summary>
         /// Name of the trading instrument the statistics belong to.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
@@ -13757,96 +14600,6 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// The same time as a date-time without offset, for direct reading.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
-        public System.DateTimeOffset? DateTime { get; set; } = default!;
-
-        /// <summary>
-        /// Highest bid of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bidHigh")]
-        public double? BidHigh { get; set; } = default!;
-
-        /// <summary>
-        /// Lowest bid of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bidLow")]
-        public double? BidLow { get; set; } = default!;
-
-        /// <summary>
-        /// Highest ask of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("askHigh")]
-        public double? AskHigh { get; set; } = default!;
-
-        /// <summary>
-        /// Lowest ask of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("askLow")]
-        public double? AskLow { get; set; } = default!;
-
-        /// <summary>
-        /// Highest last deal price of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastHigh")]
-        public double? LastHigh { get; set; } = default!;
-
-        /// <summary>
-        /// Lowest last deal price of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastLow")]
-        public double? LastLow { get; set; } = default!;
-
-        /// <summary>
-        /// Highest deal volume of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeHigh")]
-        public long? VolumeHigh { get; set; } = default!;
-
-        /// <summary>
-        /// Lowest deal volume of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeLow")]
-        public long? VolumeLow { get; set; } = default!;
-
-        /// <summary>
-        /// Highest deal volume of the session with extended accuracy.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeHighExt")]
-        public long? VolumeHighExt { get; set; } = default!;
-
-        /// <summary>
-        /// Lowest deal volume of the session with extended accuracy.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeLowExt")]
-        public long? VolumeLowExt { get; set; } = default!;
-
-        /// <summary>
-        /// Number of deals of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeDeals")]
-        public long? TradeDeals { get; set; } = default!;
-
-        /// <summary>
-        /// Volume of the deals of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeVolume")]
-        public long? TradeVolume { get; set; } = default!;
-
-        /// <summary>
-        /// Turnover of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeTurnover")]
-        public long? TradeTurnover { get; set; } = default!;
-
-        /// <summary>
-        /// Volume of the effective contracts of the session.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeInterest")]
-        public long? TradeInterest { get; set; } = default!;
-
-        /// <summary>
         /// Number of buy orders received during the session.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeBuyOrders")]
@@ -13857,6 +14610,24 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeBuyVolume")]
         public long? TradeBuyVolume { get; set; } = default!;
+
+        /// <summary>
+        /// Volume of buy orders of the session with extended accuracy.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeBuyVolumeExt")]
+        public long? TradeBuyVolumeExt { get; set; } = default!;
+
+        /// <summary>
+        /// Number of deals of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeDeals")]
+        public long? TradeDeals { get; set; } = default!;
+
+        /// <summary>
+        /// Volume of the effective contracts of the session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeInterest")]
+        public long? TradeInterest { get; set; } = default!;
 
         /// <summary>
         /// Number of sell orders received during the session.
@@ -13871,101 +14642,60 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TradeSellVolume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the deals of the session with extended accuracy.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeVolumeExt")]
-        public long? TradeVolumeExt { get; set; } = default!;
-
-        /// <summary>
-        /// Volume of buy orders of the session with extended accuracy.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeBuyVolumeExt")]
-        public long? TradeBuyVolumeExt { get; set; } = default!;
-
-        /// <summary>
         /// Volume of sell orders of the session with extended accuracy.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeSellVolumeExt")]
         public long? TradeSellVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// Opening price of the session.
+        /// Turnover of the session.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
-        public double? PriceOpen { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeTurnover")]
+        public long? TradeTurnover { get; set; } = default!;
 
         /// <summary>
-        /// Closing price of the session.
+        /// Volume of the deals of the session.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceClose")]
-        public double? PriceClose { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeVolume")]
+        public long? TradeVolume { get; set; } = default!;
 
         /// <summary>
-        /// Average weighted price of the session.
+        /// Volume of the deals of the session with extended accuracy.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceAw")]
-        public double? PriceAw { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeVolumeExt")]
+        public long? TradeVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// Price volatility of the session.
+        /// Highest deal volume of the session.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceVolatility")]
-        public double? PriceVolatility { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeHigh")]
+        public long? VolumeHigh { get; set; } = default!;
 
         /// <summary>
-        /// Theoretical option price.
+        /// Highest deal volume of the session with extended accuracy.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceTheoretical")]
-        public double? PriceTheoretical { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeHighExt")]
+        public long? VolumeHighExt { get; set; } = default!;
 
         /// <summary>
-        /// Option delta — sensitivity of the theoretical price to the underlying price.
+        /// Lowest deal volume of the session.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksDelta")]
-        public double? PriceGreeksDelta { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLow")]
+        public long? VolumeLow { get; set; } = default!;
 
         /// <summary>
-        /// Option theta — sensitivity of the theoretical price to the time to expiry.
+        /// Lowest deal volume of the session with extended accuracy.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksTheta")]
-        public double? PriceGreeksTheta { get; set; } = default!;
-
-        /// <summary>
-        /// Option gamma — sensitivity of delta to the underlying price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksGamma")]
-        public double? PriceGreeksGamma { get; set; } = default!;
-
-        /// <summary>
-        /// Option vega — sensitivity of the theoretical price to volatility.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksVega")]
-        public double? PriceGreeksVega { get; set; } = default!;
-
-        /// <summary>
-        /// Option rho — sensitivity of the theoretical price to the interest rate.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksRho")]
-        public double? PriceGreeksRho { get; set; } = default!;
-
-        /// <summary>
-        /// Option omega — elasticity of the theoretical price to the underlying price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceGreeksOmega")]
-        public double? PriceGreeksOmega { get; set; } = default!;
-
-        /// <summary>
-        /// Sensitivity of the theoretical price used by the pricing model of the server.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceSensitivity")]
-        public double? PriceSensitivity { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLowExt")]
+        public long? VolumeLowExt { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5MarketTickStatApiResponse
@@ -13978,9 +14708,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5MarketTickStat? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14050,41 +14781,11 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// News item identifier.
+        /// Body of the news item as stored by the trade server. Absent in the list route. The platform
+        /// <br/>treats the body as arbitrary data, so it is transferred without interpretation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public long? Id { get; set; } = default!;
-
-        /// <summary>
-        /// Subject of the news item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
-
-        /// <summary>
-        /// Category of the news item, as set by the sender.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("category")]
-        public string? Category { get; set; } = default!;
-
-        /// <summary>
-        /// Time the news item was sent, in the time zone of the trade server. The platform stores the
-        /// <br/>value without a zone, so it is returned as a wall-clock time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
-
-        /// <summary>
-        /// Language identifier of the news item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("language")]
-        public int? Language { get; set; } = default!;
-
-        /// <summary>
-        /// News item flags as a bit mask: priority, read state, absence of a body, economic calendar.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public int? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public byte[]? Body { get; set; } = default!;
 
         /// <summary>
         /// Size of the body in bytes.
@@ -14093,18 +14794,49 @@ namespace CPlugin.SaaSWebApi.Models
         public int? BodySize { get; set; } = default!;
 
         /// <summary>
-        /// Body of the news item as stored by the trade server. Absent in the list route. The platform
-        /// <br/>treats the body as arbitrary data, so it is transferred without interpretation.
+        /// Category of the news item, as set by the sender.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public byte[]? Body { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("category")]
+        public string? Category { get; set; } = default!;
+
+        /// <summary>
+        /// News item flags as a bit mask: priority, read state, absence of a body, economic calendar.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public int? Flags { get; set; } = default!;
+
+        /// <summary>
+        /// News item identifier.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public long? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Language identifier of the news item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("language")]
+        public int? Language { get; set; } = default!;
+
+        /// <summary>
+        /// Subject of the news item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
+
+        /// <summary>
+        /// Time the news item was sent, in the time zone of the trade server. The platform stores the
+        /// <br/>value without a zone, so it is returned as a wall-clock time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5NewsApiResponse
@@ -14117,9 +14849,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5News? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14136,7 +14869,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5NewsListApiResponse
@@ -14146,9 +14880,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5News>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14170,10 +14905,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Subject of the news item.
+        /// Body of the news item. Transferred whole, without interpretation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public byte[]? Body { get; set; } = default!;
 
         /// <summary>
         /// Category of the news item.
@@ -14182,11 +14917,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Category { get; set; } = default!;
 
         /// <summary>
-        /// Publication time, in the time zone of the trade server. Omitted uses the current time of
-        /// <br/>the trade server.
+        /// News item flags as a bit mask: priority, read state, absence of a body, economic calendar.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public int? Flags { get; set; } = default!;
 
         /// <summary>
         /// Language identifier of the news item.
@@ -14195,16 +14929,17 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Language { get; set; } = default!;
 
         /// <summary>
-        /// News item flags as a bit mask: priority, read state, absence of a body, economic calendar.
+        /// Subject of the news item.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public int? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("subject")]
+        public string? Subject { get; set; } = default!;
 
         /// <summary>
-        /// Body of the news item. Transferred whole, without interpretation.
+        /// Publication time, in the time zone of the trade server. Omitted uses the current time of
+        /// <br/>the trade server.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public byte[]? Body { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
 
     }
 
@@ -14222,43 +14957,25 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<long>? Logins { get; set; } = default!;
 
         /// <summary>
-        /// Comma-separated MetaQuotes identifiers of the mobile terminals; used instead of `Logins`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("metaQuotesIds")]
-        public string? MetaQuotesIds { get; set; } = default!;
-
-        /// <summary>
         /// Text of the notification.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("message")]
         public string? Message { get; set; } = default!;
 
+        /// <summary>
+        /// Comma-separated MetaQuotes identifiers of the mobile terminals; used instead of `Logins`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("metaQuotesIds")]
+        public string? MetaQuotesIds { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// One open connection to the trade server, v2 read DTO.
+    /// One open connection to the trade server, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Online
     {
-
-        /// <summary>
-        /// Session identifier, unique for the trade server while the session lives.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sessionId")]
-        public long? SessionId { get; set; } = default!;
-
-        /// <summary>
-        /// Login of the account the session belongs to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Group of the account at the time of the connection.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
 
         /// <summary>
         /// Address the client connected from.
@@ -14267,22 +14984,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Kind of the connected application — a trading terminal, a mobile app, a manager terminal or an API client.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("connectionType")]
-        public string? ConnectionType { get; set; } = default!;
-
-        /// <summary>
         /// Build number of the connected application.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("build")]
         public int? Build { get; set; } = default!;
-
-        /// <summary>
-        /// Connection time, as the trade server counts it. Absent when the server sent no time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
         /// Identifier of the computer the session was opened from.
@@ -14290,14 +14995,50 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("computerId")]
         public string? ComputerId { get; set; } = default!;
 
+        /// <summary>
+        /// Kind of the connected application — a trading terminal, a mobile app, a manager terminal or an API client.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("connectionType")]
+        public string? ConnectionType { get; set; } = default!;
+
+        /// <summary>
+        /// Group of the account at the time of the connection.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Login of the account the session belongs to.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Session identifier, unique for the trade server while the session lives.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sessionId")]
+        public long? SessionId { get; set; } = default!;
+
+        /// <summary>
+        /// Connection time, as the trade server counts it. Absent when the server sent no time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("time")]
+        public System.DateTimeOffset? Time { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// Outcome of the forced disconnection of one login, v2 write DTO.
+    /// Outcome of the forced disconnection of one login, v2 write record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OnlineDisconnectResult
     {
+
+        /// <summary>
+        /// Numeric result of the first session that could not be dropped; zero when the login was dropped in full.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
 
         /// <summary>
         /// Login whose connections were dropped.
@@ -14312,12 +15053,6 @@ namespace CPlugin.SaaSWebApi.Models
         public bool? Ok { get; set; } = default!;
 
         /// <summary>
-        /// Numeric result of the first session that could not be dropped; zero when the login was dropped in full.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public int? Code { get; set; } = default!;
-
-        /// <summary>
         /// Name of the result code in `Code`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -14328,7 +15063,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OnlineDisconnectResultListApiResponse
@@ -14338,9 +15074,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5OnlineDisconnectResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14357,7 +15094,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OnlineListApiResponse
@@ -14367,9 +15105,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Online>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14384,11 +15123,17 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// One positional window of the live connection list, v2 read DTO.
+    /// One positional window of the live connection list, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OnlinePage
     {
+
+        /// <summary>
+        /// Position the window starts at, echoed from the request.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public int? From { get; set; } = default!;
 
         /// <summary>
         /// Connections of this window.
@@ -14402,33 +15147,29 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("total")]
         public int? Total { get; set; } = default!;
 
-        /// <summary>
-        /// Position the window starts at, echoed from the request.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public int? From { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OnlinePageApiResponse
     {
 
         /// <summary>
-        /// One positional window of the live connection list, v2 read DTO.
+        /// One positional window of the live connection list, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5OnlinePage? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14446,41 +15187,41 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5Order
     {
 
-        /// <summary>
-        /// order ticket
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public long? Order { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("activationFlags")]
+        public string? ActivationFlags { get; set; } = default!;
 
         /// <summary>
-        /// order ticket in external system (exchange, ECN, etc)
+        /// order activation state, time and price
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalID")]
-        public string? ExternalID { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("activationMode")]
+        public int? ActivationMode { get; set; } = default!;
 
         /// <summary>
-        /// client login
+        /// Gets the price, at which the order was activated
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("activationPrice")]
+        public double? ActivationPrice { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
+        public System.DateTimeOffset? ActivationTime { get; set; } = default!;
+
+        /// <summary>
+        /// order comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// contract size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
 
         /// <summary>
         /// processed dealer login (0-means auto)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dealer")]
         public long? Dealer { get; set; } = default!;
-
-        /// <summary>
-        /// counterparty identification
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("partyID")]
-        public long? PartyID { get; set; } = default!;
-
-        /// <summary>
-        /// order symbol
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// price digits
@@ -14495,17 +15236,88 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DigitsCurrency { get; set; } = default!;
 
         /// <summary>
-        /// contract size
+        /// expert id (filled by expert advisor)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expertID")]
+        public long? ExpertID { get; set; } = default!;
 
         /// <summary>
-        /// OrderState
+        /// order ticket in external system (exchange, ECN, etc)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderState>))]
-        public OrderState? State { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("externalID")]
+        public string? ExternalID { get; set; } = default!;
+
+        /// <summary>
+        /// client login
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// modification flags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
+        public string? ModificationFlags { get; set; } = default!;
+
+        /// <summary>
+        /// order ticket
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public long? Order { get; set; } = default!;
+
+        /// <summary>
+        /// counterparty identification
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("partyID")]
+        public long? PartyID { get; set; } = default!;
+
+        /// <summary>
+        /// position by id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("positionByID")]
+        public long? PositionByID { get; set; } = default!;
+
+        /// <summary>
+        /// position id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("positionID")]
+        public long? PositionID { get; set; } = default!;
+
+        /// <summary>
+        /// order current price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceCurrent")]
+        public double? PriceCurrent { get; set; } = default!;
+
+        /// <summary>
+        /// order price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceOrder")]
+        public double? PriceOrder { get; set; } = default!;
+
+        /// <summary>
+        /// order SL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceSL")]
+        public double? PriceSL { get; set; } = default!;
+
+        /// <summary>
+        /// order TP
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceTP")]
+        public double? PriceTP { get; set; } = default!;
+
+        /// <summary>
+        /// order trigger price (stop-limit price)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceTrigger")]
+        public double? PriceTrigger { get; set; } = default!;
+
+        /// <summary>
+        /// margin conversion rate (from symbol margin currency to deposit currency)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rateMargin")]
+        public double? RateMargin { get; set; } = default!;
 
         /// <summary>
         /// OrderReason
@@ -14515,10 +15327,30 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderReason? Reason { get; set; } = default!;
 
         /// <summary>
-        /// order setup time
+        /// OrderState
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeSetup")]
-        public System.DateTimeOffset? TimeSetup { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderState>))]
+        public OrderState? State { get; set; } = default!;
+
+        /// <summary>
+        /// order symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// order filling/cancel time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeDone")]
+        public System.DateTimeOffset? TimeDone { get; set; } = default!;
+
+        /// <summary>
+        /// Gets and sets the order execution time in milliseconds, since 1970.01.01
+        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeDone value will be filled in automatically.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeDoneMsc")]
+        public System.DateTimeOffset? TimeDoneMsc { get; set; } = default!;
 
         /// <summary>
         /// order expiration
@@ -14527,10 +15359,17 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? TimeExpiration { get; set; } = default!;
 
         /// <summary>
-        /// order filling/cancel time
+        /// order setup time
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeDone")]
-        public System.DateTimeOffset? TimeDone { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeSetup")]
+        public System.DateTimeOffset? TimeSetup { get; set; } = default!;
+
+        /// <summary>
+        /// Gets and sets the order placing time in milliseconds, since 1970.01.01
+        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeSetup value will be filled in automatically.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeSetupMsc")]
+        public System.DateTimeOffset? TimeSetupMsc { get; set; } = default!;
 
         /// <summary>
         /// OrderType
@@ -14554,149 +15393,36 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderTime? TypeTime { get; set; } = default!;
 
         /// <summary>
-        /// order price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceOrder")]
-        public double? PriceOrder { get; set; } = default!;
-
-        /// <summary>
-        /// order trigger price (stop-limit price)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceTrigger")]
-        public double? PriceTrigger { get; set; } = default!;
-
-        /// <summary>
-        /// order current price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceCurrent")]
-        public double? PriceCurrent { get; set; } = default!;
-
-        /// <summary>
-        /// order SL
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceSL")]
-        public double? PriceSL { get; set; } = default!;
-
-        /// <summary>
-        /// order TP
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceTP")]
-        public double? PriceTP { get; set; } = default!;
-
-        /// <summary>
-        /// order initial volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeInitial")]
-        public long? VolumeInitial { get; set; } = default!;
-
-        /// <summary>
-        /// order current volume
+        /// order current volume in units of 1/10,000 lot
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrent")]
         public long? VolumeCurrent { get; set; } = default!;
 
         /// <summary>
-        /// expert id (filled by expert advisor)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expertID")]
-        public long? ExpertID { get; set; } = default!;
-
-        /// <summary>
-        /// position id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("positionID")]
-        public long? PositionID { get; set; } = default!;
-
-        /// <summary>
-        /// order comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            order activation state, time and price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationMode")]
-        public int? ActivationMode { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
-        public System.DateTimeOffset? ActivationTime { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            Gets the price, at which the order was activated
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationPrice")]
-        public double? ActivationPrice { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationFlags")]
-        public string? ActivationFlags { get; set; } = default!;
-
-        /// <summary>
-        /// Gets and sets the order placing time in milliseconds, since 1970.01.01
-        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeSetup value will be filled in automatically.&lt;/strong&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeSetupMsc")]
-        public System.DateTimeOffset? TimeSetupMsc { get; set; } = default!;
-
-        /// <summary>
-        /// Gets and sets the order execution time in milliseconds, since 1970.01.01
-        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeDone value will be filled in automatically.&lt;/strong&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeDoneMsc")]
-        public System.DateTimeOffset? TimeDoneMsc { get; set; } = default!;
-
-        /// <summary>
-        /// margin conversion rate (from symbol margin currency to deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rateMargin")]
-        public double? RateMargin { get; set; } = default!;
-
-        /// <summary>
-        /// position by id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("positionByID")]
-        public long? PositionByID { get; set; } = default!;
-
-        /// <summary>
-        /// modification flags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
-        public int? ModificationFlags { get; set; } = default!;
-
-        /// <summary>
-        /// order initial volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeInitialExt")]
-        public long? VolumeInitialExt { get; set; } = default!;
-
-        /// <summary>
-        /// order current volume with extended accuracy
+        /// order current volume in units of 1/100,000,000 lot
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrentExt")]
         public long? VolumeCurrentExt { get; set; } = default!;
+
+        /// <summary>
+        /// order initial volume in units of 1/10,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeInitial")]
+        public long? VolumeInitial { get; set; } = default!;
+
+        /// <summary>
+        /// order initial volume in units of 1/100,000,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeInitialExt")]
+        public long? VolumeInitialExt { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OrderApiResponse
@@ -14706,9 +15432,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Order? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14725,7 +15452,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5OrderListApiResponse
@@ -14735,9 +15463,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Order>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14760,22 +15489,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Configuration name; it identifies the record on the trade server.
+        /// Behaviour flags of the module.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Identifier of the trade server the module runs on.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("server")]
-        public long? Server { get; set; } = default!;
-
-        /// <summary>
-        /// Module the configuration belongs to, as the plugin file names it.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("module")]
-        public string? Module { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
 
         /// <summary>
         /// Whether the platform keeps the configuration loaded.&lt;br/&gt;One of: Disabled, Enabled. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
@@ -14785,10 +15502,16 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5PluginMode? Mode { get; set; } = default!;
 
         /// <summary>
-        /// Behaviour flags of the module.
+        /// Module the configuration belongs to, as the plugin file names it.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("module")]
+        public string? Module { get; set; } = default!;
+
+        /// <summary>
+        /// Configuration name; it identifies the record on the trade server.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
 
         /// <summary>
         /// Parameters of the module, in storage order.
@@ -14796,12 +15519,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("parameters")]
         public System.Collections.Generic.List<MT5PluginParameter>? Parameters { get; set; } = default!;
 
+        /// <summary>
+        /// Identifier of the trade server the module runs on.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("server")]
+        public long? Server { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5PluginApiResponse
@@ -14815,9 +15545,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Plugin? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -14933,23 +15664,48 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Gets the login of the client, to whom the trade position belongs
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// position symbol
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// PositionAction
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PositionActions>))]
         public PositionActions? Action { get; set; } = default!;
+
+        /// <summary>
+        /// action performed on the gateway side
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("actionGateway")]
+        public int? ActionGateway { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("activationFlags")]
+        public string? ActivationFlags { get; set; } = default!;
+
+        /// <summary>
+        /// order activation state, time and price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("activationMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActivationModes>))]
+        public ActivationModes? ActivationMode { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("activationPrice")]
+        public double? ActivationPrice { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
+        public System.DateTimeOffset? ActivationTime { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// symbol contract size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
+
+        /// <summary>
+        /// The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dealer")]
+        public long? Dealer { get; set; } = default!;
 
         /// <summary>
         /// price digits
@@ -14964,16 +15720,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DigitsCurrency { get; set; } = default!;
 
         /// <summary>
-        /// symbol contract size
+        /// expert id (filled by expert advisor)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expertId")]
+        public long? ExpertId { get; set; } = default!;
 
         /// <summary>
-        /// position ticket
+        /// expert position id
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("position")]
-        public long? Position { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expertPositionId")]
+        public long? ExpertPositionId { get; set; } = default!;
 
         /// <summary>
         /// The ticket of a position in an external trading system
@@ -14982,42 +15738,46 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ExternalId { get; set; } = default!;
 
         /// <summary>
-        /// position create time
+        /// Gets the login of the client, to whom the trade position belongs
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeCreate")]
-        public System.DateTimeOffset? TimeCreate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// position last update time
+        /// modification flags
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeUpdate")]
-        public System.DateTimeOffset? TimeUpdate { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
+        public string? ModificationFlags { get; set; } = default!;
 
         /// <summary>
-        /// position create time in msc since 1970.01.01
-        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeCreate value will be filled in automatically.&lt;/strong&gt;
+        /// obsolete value kept by the platform for compatibility
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeCreateMsc")]
-        public System.DateTimeOffset? TimeCreateMsc { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("obsoleteValue")]
+        public double? ObsoleteValue { get; set; } = default!;
 
         /// <summary>
-        /// position last update time in msc since 1970.01.01
-        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeUpdate value will be filled in automatically.&lt;/strong&gt;
+        /// position ticket
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeUpdateMsc")]
-        public System.DateTimeOffset? TimeUpdateMsc { get; set; } = default!;
-
-        /// <summary>
-        /// position weighted average open price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
-        public double? PriceOpen { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("position")]
+        public long? Position { get; set; } = default!;
 
         /// <summary>
         /// position current price
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("priceCurrent")]
         public double? PriceCurrent { get; set; } = default!;
+
+        /// <summary>
+        /// position price on gateway
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceGateway")]
+        public double? PriceGateway { get; set; } = default!;
+
+        /// <summary>
+        /// position weighted average open price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
+        public double? PriceOpen { get; set; } = default!;
 
         /// <summary>
         /// position SL price
@@ -15032,34 +15792,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? PriceTP { get; set; } = default!;
 
         /// <summary>
-        /// position volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public long? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// position volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
-        public long? VolumeExt { get; set; } = default!;
-
-        /// <summary>
         /// position floating profit
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("profit")]
         public double? Profit { get; set; } = default!;
-
-        /// <summary>
-        /// position accumulated swaps
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("storage")]
-        public double? Storage { get; set; } = default!;
-
-        /// <summary>
-        /// profit conversion rate (from symbol profit currency to deposit currency)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rateProfit")]
-        public double? RateProfit { get; set; } = default!;
 
         /// <summary>
         /// margin conversion rate (from symbol margin currency to deposit currency)
@@ -15068,47 +15804,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? RateMargin { get; set; } = default!;
 
         /// <summary>
-        /// expert id (filled by expert advisor)
+        /// profit conversion rate (from symbol profit currency to deposit currency)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expertId")]
-        public long? ExpertId { get; set; } = default!;
-
-        /// <summary>
-        /// expert position id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expertPositionId")]
-        public long? ExpertPositionId { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dealer")]
-        public long? Dealer { get; set; } = default!;
-
-        /// <summary>
-        /// order activation state, time and price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("activationMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActivationModes>))]
-        public ActivationModes? ActivationMode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
-        public System.DateTimeOffset? ActivationTime { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("activationPrice")]
-        public double? ActivationPrice { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("activationFlags")]
-        public string? ActivationFlags { get; set; } = default!;
-
-        /// <summary>
-        /// modification flags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("modificationFlags")]
-        public string? ModificationFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("rateProfit")]
+        public double? RateProfit { get; set; } = default!;
 
         /// <summary>
         /// position reason - PositionReason
@@ -15117,12 +15816,69 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PositionReasons>))]
         public PositionReasons? Reason { get; set; } = default!;
 
+        /// <summary>
+        /// position accumulated swaps
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("storage")]
+        public double? Storage { get; set; } = default!;
+
+        /// <summary>
+        /// position symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// position create time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeCreate")]
+        public System.DateTimeOffset? TimeCreate { get; set; } = default!;
+
+        /// <summary>
+        /// position create time in msc since 1970.01.01
+        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeCreate value will be filled in automatically.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeCreateMsc")]
+        public System.DateTimeOffset? TimeCreateMsc { get; set; } = default!;
+
+        /// <summary>
+        /// position last update time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeUpdate")]
+        public System.DateTimeOffset? TimeUpdate { get; set; } = default!;
+
+        /// <summary>
+        /// position last update time in msc since 1970.01.01
+        /// <br/>&lt;br /&gt;&lt;strong&gt;If the value of this field is specified, the TimeUpdate value will be filled in automatically.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeUpdateMsc")]
+        public System.DateTimeOffset? TimeUpdateMsc { get; set; } = default!;
+
+        /// <summary>
+        /// position volume in units of 1/10,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public long? Volume { get; set; } = default!;
+
+        /// <summary>
+        /// position volume in units of 1/100,000,000 lot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
+        public long? VolumeExt { get; set; } = default!;
+
+        /// <summary>
+        /// volume on gateway with extended accuracy (1/100000000 lot)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
+        public long? VolumeGatewayExt { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5PositionApiResponse
@@ -15132,9 +15888,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Position? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -15151,7 +15908,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5PositionListApiResponse
@@ -15161,9 +15919,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Position>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -15186,18 +15945,17 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Tickets of the positions to split or consolidate. Every ticket must belong to the trade
-        /// <br/>server the request is addressed to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickets")]
-        public System.Collections.Generic.List<long>? Tickets { get; set; } = default!;
-
-        /// <summary>
         /// Balance adjustments, one per ticket and in the same order. Omit the whole array to let the
         /// <br/>server calculate the adjustments; send an array of zeros when no adjustment is needed.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("adjustments")]
         public System.Collections.Generic.List<double>? Adjustments { get; set; } = default!;
+
+        /// <summary>
+        /// Additional split options.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public int? Flags { get; set; } = default!;
 
         /// <summary>
         /// Number of shares after the conversion (the numerator of the ratio).
@@ -15224,10 +15982,11 @@ namespace CPlugin.SaaSWebApi.Models
         public int? RoundRuleVolume { get; set; } = default!;
 
         /// <summary>
-        /// Additional split options.
+        /// Tickets of the positions to split or consolidate. Every ticket must belong to the trade
+        /// <br/>server the request is addressed to.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public int? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tickets")]
+        public System.Collections.Generic.List<long>? Tickets { get; set; } = default!;
 
     }
 
@@ -15237,18 +15996,6 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ProxySettings
     {
-
-        /// <summary>
-        /// Whether the connection goes through a proxy server.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
-        public bool? Enabled { get; set; } = default!;
-
-        /// <summary>
-        /// Proxy protocol name.&lt;br/&gt;One of: Socks4, Socks5, Http. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        public string? Type { get; set; } = default!;
 
         /// <summary>
         /// Address of the proxy server, up to 64 characters.
@@ -15262,6 +16009,18 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("auth")]
         public string? Auth { get; set; } = default!;
 
+        /// <summary>
+        /// Whether the connection goes through a proxy server.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; } = default!;
+
+        /// <summary>
+        /// Proxy protocol name.&lt;br/&gt;One of: Socks4, Socks5, Http. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -15269,19 +16028,35 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request id
+        /// TradeActions
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public int? Id { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("action")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeActions>))]
+        public TradeActions Action { get; set; } = default!;
 
         /// <summary>
-        /// client login
+        /// comment
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long Login { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// price digits
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("digits")]
+        public int? Digits { get; set; } = default!;
+
+        /// <summary>
+        /// external system trade account (exchange, ECN, etc)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("externalAccount")]
+        public string? ExternalAccount { get; set; } = default!;
+
+        /// <summary>
+        /// additional flags TradeActionFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
 
         /// <summary>
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
@@ -15292,234 +16067,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Group { get; set; } = default!;
 
         /// <summary>
-        /// symbol
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// price digits
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("digits")]
-        public int? Digits { get; set; } = default!;
-
-        /// <summary>
-        /// TradeActions
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("action")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TradeActions>))]
-        public TradeActions Action { get; set; } = default!;
-
-        /// <summary>
-        /// order expiration
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeExpiration")]
-        public System.DateTimeOffset? TimeExpiration { get; set; } = default!;
-
-        /// <summary>
-        /// order type IMTOrder::OrderType
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderType>))]
-        public OrderType Type { get; set; } = default!;
-
-        /// <summary>
-        /// IMTOrder::OrderFilling
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("typeFill")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderFilling>))]
-        public OrderFilling? TypeFill { get; set; } = default!;
-
-        /// <summary>
-        /// IMTOrder::OrderTime
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("typeTime")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderTime>))]
-        public OrderTime? TypeTime { get; set; } = default!;
-
-        /// <summary>
-        /// additional flags TradeActionFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
-
-        /// <summary>
-        /// 1 lot = 10_000
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public long Volume { get; set; } = default!;
-
-        /// <summary>
-        /// order ticket
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public long? Order { get; set; } = default!;
-
-        /// <summary>
-        /// order ticket in external system (exchange, ECN, etc)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("orderExternalID")]
-        public string? OrderExternalID { get; set; } = default!;
-
-        /// <summary>
-        /// order price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceOrder")]
-        public double PriceOrder { get; set; } = default!;
-
-        /// <summary>
-        /// order trigger price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceTrigger")]
-        public double? PriceTrigger { get; set; } = default!;
-
-        /// <summary>
-        /// order SL price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceSL")]
-        public double? PriceSL { get; set; } = default!;
-
-        /// <summary>
-        /// order TP price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceTP")]
-        public double? PriceTP { get; set; } = default!;
-
-        /// <summary>
-        /// price deviation details
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceDeviation")]
-        public long? PriceDeviation { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("priceDeviationTop")]
-        public double? PriceDeviationTop { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("priceDeviationBottom")]
-        public double? PriceDeviationBottom { get; set; } = default!;
-
-        /// <summary>
-        /// comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
         /// <br/>&lt;br /&gt;
         /// <br/>&lt;br /&gt;
-        /// <br/>            request result information
+        /// <br/>            request id
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultRetCode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5Result>))]
-        public MT5Result? ResultRetCode { get; set; } = default!;
-
-        /// <summary>
-        /// request result deal
-        /// <br/>request dealer
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultDealer")]
-        public long? ResultDealer { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result deal
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultDeal")]
-        public long? ResultDeal { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result order
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultOrder")]
-        public long? ResultOrder { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result confirmed volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultVolume")]
-        public long? ResultVolume { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result confirmed price
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultPrice")]
-        public double? ResultPrice { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result dealer prices
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultDealerBid")]
-        public double? ResultDealerBid { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultDealerAsk")]
-        public double? ResultDealerAsk { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultDealerLast")]
-        public double? ResultDealerLast { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result market prices
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultMarketBid")]
-        public double? ResultMarketBid { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultMarketAsk")]
-        public double? ResultMarketAsk { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultMarketLast")]
-        public double? ResultMarketLast { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            request result comment
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("resultComment")]
-        public string? ResultComment { get; set; } = default!;
-
-        /// <summary>
-        /// external system trade account (exchange, ECN, etc)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("externalAccount")]
-        public string? ExternalAccount { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
 
         /// <summary>
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
@@ -15537,10 +16091,22 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Ip { get; set; } = default!;
 
         /// <summary>
-        /// source dealer login (for dealer transaction)
+        /// client login
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sourceLogin")]
-        public long? SourceLogin { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long Login { get; set; } = default!;
+
+        /// <summary>
+        /// order ticket
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public long? Order { get; set; } = default!;
+
+        /// <summary>
+        /// order ticket in external system (exchange, ECN, etc)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orderExternalID")]
+        public string? OrderExternalID { get; set; } = default!;
 
         /// <summary>
         /// position ticket
@@ -15557,20 +16123,168 @@ namespace CPlugin.SaaSWebApi.Models
         /// <summary>
         /// position ticket in external system (exchange, ECN, etc)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("positionExternalID")]
-        public string? PositionExternalID { get; set; } = default!;
-
-        /// <summary>
-        /// position ticket in external system (exchange, ECN, etc)
-        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionByExternalID")]
         public string? PositionByExternalID { get; set; } = default!;
 
         /// <summary>
-        /// volume with extended accuracy, 1 lot = 100_000_000
+        /// position ticket in external system (exchange, ECN, etc)
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
-        public long? VolumeExt { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("positionExternalID")]
+        public string? PositionExternalID { get; set; } = default!;
+
+        /// <summary>
+        /// price deviation details
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceDeviation")]
+        public long? PriceDeviation { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("priceDeviationBottom")]
+        public double? PriceDeviationBottom { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("priceDeviationTop")]
+        public double? PriceDeviationTop { get; set; } = default!;
+
+        /// <summary>
+        /// order price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceOrder")]
+        public double PriceOrder { get; set; } = default!;
+
+        /// <summary>
+        /// order SL price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceSL")]
+        public double? PriceSL { get; set; } = default!;
+
+        /// <summary>
+        /// order TP price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceTP")]
+        public double? PriceTP { get; set; } = default!;
+
+        /// <summary>
+        /// order trigger price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceTrigger")]
+        public double? PriceTrigger { get; set; } = default!;
+
+        /// <summary>
+        /// request reason, as the platform stores it
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reason")]
+        public int? Reason { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result comment
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultComment")]
+        public string? ResultComment { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result deal
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultDeal")]
+        public long? ResultDeal { get; set; } = default!;
+
+        /// <summary>
+        /// request result deal
+        /// <br/>request dealer
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultDealer")]
+        public long? ResultDealer { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultDealerAsk")]
+        public double? ResultDealerAsk { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result dealer prices
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultDealerBid")]
+        public double? ResultDealerBid { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultDealerLast")]
+        public double? ResultDealerLast { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultMarketAsk")]
+        public double? ResultMarketAsk { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result market prices
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultMarketBid")]
+        public double? ResultMarketBid { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultMarketLast")]
+        public double? ResultMarketLast { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result order
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultOrder")]
+        public long? ResultOrder { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result confirmed price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultPrice")]
+        public double? ResultPrice { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result information
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultRetCode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5Result>))]
+        public MT5Result? ResultRetCode { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>            request result confirmed volume
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resultVolume")]
+        public long? ResultVolume { get; set; } = default!;
 
         /// <summary>
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
@@ -15580,6 +16294,69 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultVolumeExt")]
         public long? ResultVolumeExt { get; set; } = default!;
+
+        /// <summary>
+        /// source dealer login (for dealer transaction)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sourceLogin")]
+        public long? SourceLogin { get; set; } = default!;
+
+        /// <summary>
+        /// spread difference for the request
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiff")]
+        public int? SpreadDiff { get; set; } = default!;
+
+        /// <summary>
+        /// spread difference for the balance operation of the request
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiffBalance")]
+        public int? SpreadDiffBalance { get; set; } = default!;
+
+        /// <summary>
+        /// symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// symbol name as it was sent by the client, before the server resolved it
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbolOriginal")]
+        public string? SymbolOriginal { get; set; } = default!;
+
+        /// <summary>
+        /// order expiration
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeExpiration")]
+        public System.DateTimeOffset? TimeExpiration { get; set; } = default!;
+
+        /// <summary>
+        /// order type OrderType
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderType>))]
+        public OrderType Type { get; set; } = default!;
+
+        /// <summary>
+        /// OrderFilling
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("typeFill")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderFilling>))]
+        public OrderFilling? TypeFill { get; set; } = default!;
+
+        /// <summary>
+        /// OrderTime
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("typeTime")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OrderTime>))]
+        public OrderTime? TypeTime { get; set; } = default!;
+
+        /// <summary>
+        /// 1 lot = 10_000
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volume")]
+        public long Volume { get; set; } = default!;
 
         /// <summary>
         /// current order volume
@@ -15593,12 +16370,19 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrentExt")]
         public long? VolumeCurrentExt { get; set; } = default!;
 
+        /// <summary>
+        /// volume with extended accuracy, 1 lot = 100_000_000
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
+        public long? VolumeExt { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5RequestApiResponse
@@ -15608,9 +16392,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Request? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -15627,7 +16412,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5RequestListApiResponse
@@ -15637,9 +16423,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Request>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16256,7 +17043,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ResultApiResponse
@@ -16267,9 +17055,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Result? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16286,7 +17075,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ResultListApiResponse
@@ -16297,9 +17087,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Result>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16314,17 +17105,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Request body removing one symbol from the selected list, v2 write DTO.
+    /// Request body removing one symbol from the selected list, v2 write record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SelectedDeleteRequest
     {
-
-        /// <summary>
-        /// Symbol name to remove.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Position of the symbol in the list, starting from zero.
@@ -16332,14 +17117,26 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("pos")]
         public int? Pos { get; set; } = default!;
 
+        /// <summary>
+        /// Symbol name to remove.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// One positional window of the selected-symbol list, v2 read DTO.
+    /// One positional window of the selected-symbol list, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SelectedPage
     {
+
+        /// <summary>
+        /// Position the window starts at, echoed from the request.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public int? From { get; set; } = default!;
 
         /// <summary>
         /// Symbol names of this window, in list order.
@@ -16353,33 +17150,29 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("total")]
         public int? Total { get; set; } = default!;
 
-        /// <summary>
-        /// Position the window starts at, echoed from the request.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public int? From { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SelectedPageApiResponse
     {
 
         /// <summary>
-        /// One positional window of the selected-symbol list, v2 read DTO.
+        /// One positional window of the selected-symbol list, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5SelectedPage? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16394,28 +17187,6 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Request body moving one symbol inside the selected list, v2 write DTO.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT5SelectedShiftRequest
-    {
-
-        /// <summary>
-        /// Position of the symbol in the list, starting from zero.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("pos")]
-        public int? Pos { get; set; } = default!;
-
-        /// <summary>
-        /// Offset from the current position: a negative value moves the symbol towards the top of
-        /// <br/>the list, a positive one towards its end.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("shift")]
-        public int? Shift { get; set; } = default!;
-
-    }
-
-    /// <summary>
     /// Settings file stored in the directory of the manager account on the trade server.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -16423,10 +17194,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Name of the subfolder of the manager directory.
+        /// Content of the file. Transferred whole, without interpretation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("section")]
-        public string? Section { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public byte[]? Data { get; set; } = default!;
 
         /// <summary>
         /// Name of the file.
@@ -16435,17 +17206,18 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Key { get; set; } = default!;
 
         /// <summary>
-        /// Content of the file. Transferred whole, without interpretation.
+        /// Name of the subfolder of the manager directory.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public byte[]? Data { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("section")]
+        public string? Section { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SettingFileApiResponse
@@ -16458,9 +17230,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SettingFile? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16482,6 +17255,12 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Additional subscription property flags.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("flags")]
+        public string? Flags { get; set; } = default!;
+
+        /// <summary>
         /// Identifier of the subscription record. Required when an existing record is updated.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -16494,12 +17273,6 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription configuration the account is subscribed to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subscription")]
-        public long? Subscription { get; set; } = default!;
-
-        /// <summary>
         /// Subscription state.&lt;br/&gt;One of: Active, Suspended, Canceled. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
@@ -16507,16 +17280,16 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionStatus? Status { get; set; } = default!;
 
         /// <summary>
-        /// Additional subscription property flags.
+        /// Identifier of the subscription configuration the account is subscribed to.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("subscription")]
+        public long? Subscription { get; set; } = default!;
 
         /// <summary>
-        /// Start of the subscription, in seconds since 1970-01-01.
+        /// End of the subscription, in seconds since 1970-01-01.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeSubscribe")]
-        public long? TimeSubscribe { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeExpire")]
+        public long? TimeExpire { get; set; } = default!;
 
         /// <summary>
         /// Time of the last subscription renewal, in seconds since 1970-01-01.
@@ -16525,10 +17298,10 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeRenewal { get; set; } = default!;
 
         /// <summary>
-        /// End of the subscription, in seconds since 1970-01-01.
+        /// Start of the subscription, in seconds since 1970-01-01.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeExpire")]
-        public long? TimeExpire { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("timeSubscribe")]
+        public long? TimeSubscribe { get; set; } = default!;
 
     }
 
@@ -16564,23 +17337,24 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// The subscription record as the trade server stored it.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("record")]
-        public MT5Subscription? Record { get; set; } = default!;
-
-        /// <summary>
         /// The action record the change was written as.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("history")]
         public MT5SubscriptionHistory? History { get; set; } = default!;
+
+        /// <summary>
+        /// The subscription record as the trade server stored it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("record")]
+        public MT5Subscription? Record { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionActionResultApiResponse
@@ -16593,9 +17367,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionActionResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16612,7 +17387,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionApiResponse
@@ -16625,9 +17401,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Subscription? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16649,11 +17426,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Result code of each requested change, in request order.
+        /// The action records the changes were written as, in request order.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("results")]
-        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
-        public System.Collections.Generic.List<MT5Result>? Results { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("history")]
+        public System.Collections.Generic.List<MT5SubscriptionHistory>? History { get; set; } = default!;
 
         /// <summary>
         /// The subscription records the server produced, in request order.
@@ -16662,17 +17438,19 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Subscription>? Records { get; set; } = default!;
 
         /// <summary>
-        /// The action records the changes were written as, in request order.
+        /// Result code of each requested change, in request order.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("history")]
-        public System.Collections.Generic.List<MT5SubscriptionHistory>? History { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("results")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.List<MT5Result>? Results { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionBatchResultApiResponse
@@ -16685,9 +17463,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionBatchResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16760,6 +17539,31 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// Action performed with the subscription.&lt;br/&gt;One of: Subscribe, Renewal, Suspend, Cancel, Deleted. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("action")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionAction>))]
+        public MT5SubscriptionAction? Action { get; set; } = default!;
+
+        /// <summary>
+        /// Amount charged or returned by the action.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("amount")]
+        public double? Amount { get; set; } = default!;
+
+        /// <summary>
+        /// Ticket of the balance deal through which the payment was made; zero when there was no payment.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("amountDeal")]
+        public long? AmountDeal { get; set; } = default!;
+
+        /// <summary>
+        /// Number of decimal places in `amount`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("amountDigits")]
+        public int? AmountDigits { get; set; } = default!;
+
+        /// <summary>
         /// Identifier of the action record. Required when an existing action is updated.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
@@ -16772,23 +17576,16 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription configuration the action was performed with.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subscription")]
-        public long? Subscription { get; set; } = default!;
-
-        /// <summary>
         /// Identifier of the subscription record the action was performed on.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("record")]
         public long? Record { get; set; } = default!;
 
         /// <summary>
-        /// Action performed with the subscription.&lt;br/&gt;One of: Subscribe, Renewal, Suspend, Cancel, Deleted. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Identifier of the subscription configuration the action was performed with.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("action")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5SubscriptionAction>))]
-        public MT5SubscriptionAction? Action { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("subscription")]
+        public long? Subscription { get; set; } = default!;
 
         /// <summary>
         /// Time of the action, in seconds since 1970-01-01.
@@ -16796,30 +17593,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("time")]
         public long? Time { get; set; } = default!;
 
-        /// <summary>
-        /// Amount charged or returned by the action.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amount")]
-        public double? Amount { get; set; } = default!;
-
-        /// <summary>
-        /// Number of decimal places in `amount`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amountDigits")]
-        public int? AmountDigits { get; set; } = default!;
-
-        /// <summary>
-        /// Ticket of the balance deal through which the payment was made; zero when there was no payment.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amountDeal")]
-        public long? AmountDeal { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionHistoryApiResponse
@@ -16832,9 +17612,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionHistory? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16851,7 +17632,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionHistoryListApiResponse
@@ -16861,9 +17643,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5SubscriptionHistory>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -16880,7 +17663,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SubscriptionListApiResponse
@@ -16890,9 +17674,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Subscription>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -17051,17 +17836,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Summary of the client and hedging positions of one symbol, v2 read DTO.
+    /// Summary of the client and hedging positions of one symbol, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Summary
     {
-
-        /// <summary>
-        /// Symbol the record is calculated for; empty in the total record.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
 
         /// <summary>
         /// Number of decimal places in the weighted average prices.
@@ -17080,60 +17859,6 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionCoverage")]
         public int? PositionCoverage { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of client buy positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClients")]
-        public long? VolumeBuyClients { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of client buy positions with extended precision.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClientsExt")]
-        public long? VolumeBuyClientsExt { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of hedging buy positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverage")]
-        public long? VolumeBuyCoverage { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of hedging buy positions with extended precision.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverageExt")]
-        public long? VolumeBuyCoverageExt { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of client sell positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeSellClients")]
-        public long? VolumeSellClients { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of client sell positions with extended precision.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeSellClientsExt")]
-        public long? VolumeSellClientsExt { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of hedging sell positions.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverage")]
-        public long? VolumeSellCoverage { get; set; } = default!;
-
-        /// <summary>
-        /// Total volume of hedging sell positions with extended precision.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverageExt")]
-        public long? VolumeSellCoverageExt { get; set; } = default!;
-
-        /// <summary>
-        /// Net total: client buy volume minus client sell volume, with the hedged amount deducted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeNet")]
-        public double? VolumeNet { get; set; } = default!;
 
         /// <summary>
         /// Weighted average open price of client buy positions.
@@ -17195,27 +17920,89 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("profitUncoveredFull")]
         public double? ProfitUncoveredFull { get; set; } = default!;
 
+        /// <summary>
+        /// Symbol the record is calculated for; empty in the total record.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of client buy positions.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClients")]
+        public long? VolumeBuyClients { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of client buy positions with extended precision.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClientsExt")]
+        public long? VolumeBuyClientsExt { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of hedging buy positions.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverage")]
+        public long? VolumeBuyCoverage { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of hedging buy positions with extended precision.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverageExt")]
+        public long? VolumeBuyCoverageExt { get; set; } = default!;
+
+        /// <summary>
+        /// Net total: client buy volume minus client sell volume, with the hedged amount deducted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeNet")]
+        public double? VolumeNet { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of client sell positions.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeSellClients")]
+        public long? VolumeSellClients { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of client sell positions with extended precision.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeSellClientsExt")]
+        public long? VolumeSellClientsExt { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of hedging sell positions.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverage")]
+        public long? VolumeSellCoverage { get; set; } = default!;
+
+        /// <summary>
+        /// Total volume of hedging sell positions with extended precision.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverageExt")]
+        public long? VolumeSellCoverageExt { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SummaryApiResponse
     {
 
         /// <summary>
-        /// Summary of the client and hedging positions of one symbol, v2 read DTO.
+        /// Summary of the client and hedging positions of one symbol, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Summary? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -17232,7 +18019,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SummaryListApiResponse
@@ -17242,9 +18030,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Summary>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -17263,34 +18052,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// name
+        /// bond accrued interest
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// hierarchical symbol path (including symbol name)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string? Path { get; set; } = default!;
-
-        /// <summary>
-        /// ISIN
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isin")]
-        public string? Isin { get; set; } = default!;
-
-        /// <summary>
-        /// local description
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
-
-        /// <summary>
-        /// internation description
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("international")]
-        public string? International { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("accruedInterest")]
+        public double? AccruedInterest { get; set; } = default!;
 
         /// <summary>
         /// basic symbol name
@@ -17299,16 +18064,54 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Basis { get; set; } = default!;
 
         /// <summary>
-        /// source symbol name
+        /// EnCalcMode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("source")]
-        public string? Source { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("calcMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCalcMode>))]
+        public EnCalcMode? CalcMode { get; set; } = default!;
 
         /// <summary>
-        /// symbol specification page URL
+        /// category
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("page")]
-        public string? Page { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("category")]
+        public string? Category { get; set; } = default!;
+
+        /// <summary>
+        /// CFI
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("cfi")]
+        public string? Cfi { get; set; } = default!;
+
+        /// <summary>
+        /// chart mode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("chartMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnChartMode>))]
+        public EnChartMode? ChartMode { get; set; } = default!;
+
+        /// <summary>
+        /// symbol color
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("color")]
+        public long? Color { get; set; } = default!;
+
+        /// <summary>
+        /// symbol background color
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("colorBackground")]
+        public long? ColorBackground { get; set; } = default!;
+
+        /// <summary>
+        /// contract size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
+
+        /// <summary>
+        /// Country - ISO 3166-1 alpha-3 code
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        public string? Country { get; set; } = default!;
 
         /// <summary>
         /// symbol base currency
@@ -17325,20 +18128,6 @@ namespace CPlugin.SaaSWebApi.Models
         public int? CurrencyBaseDigits { get; set; } = default!;
 
         /// <summary>
-        /// symbol profit currency
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currencyProfit")]
-        public string? CurrencyProfit { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("currencyProfitDigits")]
-        public int? CurrencyProfitDigits { get; set; } = default!;
-
-        /// <summary>
         /// symbol margin currency
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("currencyMargin")]
@@ -17353,16 +18142,24 @@ namespace CPlugin.SaaSWebApi.Models
         public int? CurrencyMarginDigits { get; set; } = default!;
 
         /// <summary>
-        /// symbol color
+        /// symbol profit currency
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("color")]
-        public int? Color { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("currencyProfit")]
+        public string? CurrencyProfit { get; set; } = default!;
 
         /// <summary>
-        /// symbol background color
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("colorBackground")]
-        public int? ColorBackground { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("currencyProfitDigits")]
+        public int? CurrencyProfitDigits { get; set; } = default!;
+
+        /// <summary>
+        /// local description
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
 
         /// <summary>
         /// symbol digits
@@ -17370,40 +18167,54 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("digits")]
         public int? Digits { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("point")]
-        public double? Point { get; set; } = default!;
+        /// <summary>
+        /// exchange
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exchange")]
+        public string? Exchange { get; set; } = default!;
 
         /// <summary>
-        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
+        /// EnExecutionMode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("multiply")]
-        public double? Multiply { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("execMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
+        public EnExecutionMode? ExecMode { get; set; } = default!;
 
         /// <summary>
-        /// EnTickFlags
+        /// EnExpirationFlags
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickFlags")]
-        public string? TickFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("expirFlags")]
+        public string? ExpirFlags { get; set; } = default!;
 
         /// <summary>
-        /// Depth of Market depth (both legs)
+        /// bond face value
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickBookDepth")]
-        public int? TickBookDepth { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("faceValue")]
+        public double? FaceValue { get; set; } = default!;
 
         /// <summary>
-        /// filtration soft level
+        /// EnFillingFlags
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("filterSoft")]
-        public int? FilterSoft { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("fillFlags")]
+        public string? FillFlags { get; set; } = default!;
 
         /// <summary>
-        /// filtration soft level counter
+        /// filtration discard level
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("filterSoftTicks")]
-        public int? FilterSoftTicks { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("filterDiscard")]
+        public int? FilterDiscard { get; set; } = default!;
+
+        /// <summary>
+        /// gap level
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("filterGap")]
+        public int? FilterGap { get; set; } = default!;
+
+        /// <summary>
+        /// gap level ticks
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("filterGapTicks")]
+        public int? FilterGapTicks { get; set; } = default!;
 
         /// <summary>
         /// filtration hard level
@@ -17418,10 +18229,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? FilterHardTicks { get; set; } = default!;
 
         /// <summary>
-        /// filtration discard level
+        /// filtration soft level
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("filterDiscard")]
-        public int? FilterDiscard { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("filterSoft")]
+        public int? FilterSoft { get; set; } = default!;
+
+        /// <summary>
+        /// filtration soft level counter
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("filterSoftTicks")]
+        public int? FilterSoftTicks { get; set; } = default!;
 
         /// <summary>
         /// spread max value
@@ -17436,25 +18253,10 @@ namespace CPlugin.SaaSWebApi.Models
         public int? FilterSpreadMin { get; set; } = default!;
 
         /// <summary>
-        /// EnTradeMode
+        /// freeze level
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
-        public EnTradeMode? TradeMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnCalcMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("calcMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCalcMode>))]
-        public EnCalcMode? CalcMode { get; set; } = default!;
-
-        /// <summary>
-        /// EnExecutionMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("execMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
-        public EnExecutionMode? ExecMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
+        public int? FreezeLevel { get; set; } = default!;
 
         /// <summary>
         /// EnGTCMode
@@ -17464,16 +18266,267 @@ namespace CPlugin.SaaSWebApi.Models
         public EnGtcMode? GtcMode { get; set; } = default!;
 
         /// <summary>
-        /// EnFillingFlags
+        /// instant execution check mode
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("fillFlags")]
-        public string? FillFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ieCheckMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnInstantMode>))]
+        public EnInstantMode? IeCheckMode { get; set; } = default!;
 
         /// <summary>
-        /// EnExpirationFlags
+        /// instant execution flags with extended accuracy
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("expirFlags")]
-        public string? ExpirFlags { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("ieFlags")]
+        public string? IeFlags { get; set; } = default!;
+
+        /// <summary>
+        /// instant execution losing slippage
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipLosing")]
+        public int? IeSlipLosing { get; set; } = default!;
+
+        /// <summary>
+        /// instant execution profit slippage
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipProfit")]
+        public int? IeSlipProfit { get; set; } = default!;
+
+        /// <summary>
+        /// Get and set the maximum allowed difference between the time of arrival of the price, at which the client places an order, and the time of the last price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieTimeout")]
+        public int? IeTimeout { get; set; } = default!;
+
+        /// <summary>
+        /// instant execution max volume
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMax")]
+        public long? IeVolumeMax { get; set; } = default!;
+
+        /// <summary>
+        /// instant execution max volume with extended accuracy
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExt")]
+        public long? IeVolumeMaxExt { get; set; } = default!;
+
+        /// <summary>
+        /// Industry
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("industry")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnIndustries>))]
+        public EnIndustries? Industry { get; set; } = default!;
+
+        /// <summary>
+        /// internation description
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("international")]
+        public string? International { get; set; } = default!;
+
+        /// <summary>
+        /// ISIN
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isin")]
+        public string? Isin { get; set; } = default!;
+
+        /// <summary>
+        /// EnMarginFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFlags")]
+        public string? MarginFlags { get; set; } = default!;
+
+        /// <summary>
+        /// hedged positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
+        public double? MarginHedged { get; set; } = default!;
+
+        /// <summary>
+        /// initial margin
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginInitial")]
+        public double? MarginInitial { get; set; } = default!;
+
+        /// <summary>
+        /// limit orders and positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLimit")]
+        public double? MarginLimit { get; set; } = default!;
+
+        /// <summary>
+        /// long orders and positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLong")]
+        public double? MarginLong { get; set; } = default!;
+
+        /// <summary>
+        /// maintenance margin
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginMaintenance")]
+        public double? MarginMaintenance { get; set; } = default!;
+
+        /// <summary>
+        /// currency rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateCurrency")]
+        public double? MarginRateCurrency { get; set; } = default!;
+
+        /// <summary>
+        /// orders and positions margin rates
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateInitial")]
+        public MarginRateInitial? MarginRateInitial { get; set; } = default!;
+
+        /// <summary>
+        /// liquidity rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateLiquidity")]
+        public double? MarginRateLiquidity { get; set; } = default!;
+
+        /// <summary>
+        /// orders and positions margin rates
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenance")]
+        public MarginRateMaintenance? MarginRateMaintenance { get; set; } = default!;
+
+        /// <summary>
+        /// short orders and positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginShort")]
+        public double? MarginShort { get; set; } = default!;
+
+        /// <summary>
+        /// stop orders and positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStop")]
+        public double? MarginStop { get; set; } = default!;
+
+        /// <summary>
+        /// stop-limit orders and positions margin rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopLimit")]
+        public double? MarginStopLimit { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
+        /// <br/>&lt;br /&gt;
+        /// <br/>&lt;br /&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("multiply")]
+        public double? Multiply { get; set; } = default!;
+
+        /// <summary>
+        /// options mode EnOptionMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("optionsMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnOptionMode>))]
+        public EnOptionMode? OptionsMode { get; set; } = default!;
+
+        /// <summary>
+        /// EnOrderFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orderFlags")]
+        public string? OrderFlags { get; set; } = default!;
+
+        /// <summary>
+        /// symbol specification page URL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("page")]
+        public string? Page { get; set; } = default!;
+
+        /// <summary>
+        /// hierarchical symbol path (including symbol name)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string? Path { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("point")]
+        public double? Point { get; set; } = default!;
+
+        /// <summary>
+        /// price limit max (for futures)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceLimitMax")]
+        public double? PriceLimitMax { get; set; } = default!;
+
+        /// <summary>
+        /// price limit min (for futures)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceLimitMin")]
+        public double? PriceLimitMin { get; set; } = default!;
+
+        /// <summary>
+        /// settle price (for futures)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceSettle")]
+        public double? PriceSettle { get; set; } = default!;
+
+        /// <summary>
+        /// option strike price value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceStrike")]
+        public double? PriceStrike { get; set; } = default!;
+
+        /// <summary>
+        /// The time to wait for quotes in seconds, after which trading is automatically disabled for the symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("quotesTimeout")]
+        public int? QuotesTimeout { get; set; } = default!;
+
+        /// <summary>
+        /// request execution flags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reFlags")]
+        public string? ReFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Time in seconds during which the price issued by a dealer in the request execution mode is valid.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reTimeout")]
+        public int? ReTimeout { get; set; } = default!;
+
+        /// <summary>
+        /// Sector
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sector")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSectors>))]
+        public EnSectors? Sector { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Returned when the symbol is read. It cannot be changed through this API: v2 update calls do not accept it, and v1 `SymbolUpdate` fails if it is set.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sessionQuote")]
+        public System.Collections.Generic.List<System.Collections.Generic.List<MT5SymbolSession>>? SessionQuote { get; set; } = default!;
+
+        /// <summary>
+        /// &lt;strong&gt;Returned when the symbol is read. It cannot be changed through this API: v2 update calls do not accept it, and v1 `SymbolUpdate` fails if it is set.&lt;/strong&gt;
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sessionTrade")]
+        public System.Collections.Generic.List<System.Collections.Generic.List<MT5SymbolSession>>? SessionTrade { get; set; } = default!;
+
+        /// <summary>
+        /// source symbol name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("source")]
+        public string? Source { get; set; } = default!;
+
+        /// <summary>
+        /// The splicing shift as a number of days to the past from the symbol's expiration date TimeExpiration
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spliceTimeDays")]
+        public int? SpliceTimeDays { get; set; } = default!;
+
+        /// <summary>
+        /// futures splice time type EnSpliceType
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spliceTimeType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSpliceTimeType>))]
+        public EnSpliceTimeType? SpliceTimeType { get; set; } = default!;
+
+        /// <summary>
+        /// futures splice type EnSpliceType
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spliceType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSpliceType>))]
+        public EnSpliceType? SpliceType { get; set; } = default!;
 
         /// <summary>
         /// symbol spread (0-floating)
@@ -17500,131 +18553,16 @@ namespace CPlugin.SaaSWebApi.Models
         public int? SpreadDiffBalance { get; set; } = default!;
 
         /// <summary>
-        /// tick value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
-        public double? TickValue { get; set; } = default!;
-
-        /// <summary>
-        /// tick size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
-        public double? TickSize { get; set; } = default!;
-
-        /// <summary>
-        /// contract size
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
-
-        /// <summary>
         /// stops level
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
         public int? StopsLevel { get; set; } = default!;
 
         /// <summary>
-        /// freeze level
+        /// Delay for subscriptions
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
-        public int? FreezeLevel { get; set; } = default!;
-
-        /// <summary>
-        /// The time to wait for quotes in seconds, after which trading is automatically disabled for the symbol.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("quotesTimeout")]
-        public int? QuotesTimeout { get; set; } = default!;
-
-        /// <summary>
-        /// minimal volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
-        public long? VolumeMin { get; set; } = default!;
-
-        /// <summary>
-        /// maximal volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
-        public long? VolumeMax { get; set; } = default!;
-
-        /// <summary>
-        /// volume step
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeStep")]
-        public long? VolumeStep { get; set; } = default!;
-
-        /// <summary>
-        /// cumulative positions and orders limit
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeLimit")]
-        public long? VolumeLimit { get; set; } = default!;
-
-        /// <summary>
-        /// EnMarginFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginFlags")]
-        public string? MarginFlags { get; set; } = default!;
-
-        /// <summary>
-        /// initial margin
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginInitial")]
-        public double? MarginInitial { get; set; } = default!;
-
-        /// <summary>
-        /// maintenance margin
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginMaintenance")]
-        public double? MarginMaintenance { get; set; } = default!;
-
-        /// <summary>
-        /// long orders and positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginLong")]
-        public double? MarginLong { get; set; } = default!;
-
-        /// <summary>
-        /// short orders and positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginShort")]
-        public double? MarginShort { get; set; } = default!;
-
-        /// <summary>
-        /// limit orders and positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginLimit")]
-        public double? MarginLimit { get; set; } = default!;
-
-        /// <summary>
-        /// stop orders and positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginStop")]
-        public double? MarginStop { get; set; } = default!;
-
-        /// <summary>
-        /// stop-limit orders and positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginStopLimit")]
-        public double? MarginStopLimit { get; set; } = default!;
-
-        /// <summary>
-        /// EnSwapMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSwapMode>))]
-        public EnSwapMode? SwapMode { get; set; } = default!;
-
-        /// <summary>
-        /// long positions swaps rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
-        public double? SwapLong { get; set; } = default!;
-
-        /// <summary>
-        /// short positions swaps rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
-        public double? SwapShort { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("subscriptionsDelay")]
+        public int? SubscriptionsDelay { get; set; } = default!;
 
         /// <summary>
         /// 3 time swaps day, EnSwapDay
@@ -17634,293 +18572,41 @@ namespace CPlugin.SaaSWebApi.Models
         public EnSwapDays? Swap3Day { get; set; } = default!;
 
         /// <summary>
-        /// trade start date
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeStart")]
-        public System.DateTimeOffset? TimeStart { get; set; } = default!;
-
-        /// <summary>
-        /// The date of trading expiration for a symbol.&lt;br /&gt;
-        /// <br/>It is considered that there is no time limitation for trading by a symbol if both IMTConSymbol::TimeStart and IMTConSymbol::TimeExpiration are equal to 0.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeExpiration")]
-        public System.DateTimeOffset? TimeExpiration { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Not yet implemented. Contact us for further information&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>            Update a quoting session of a symbol by the day and index. The day is specified by a value 0 (Sunday) to 6 (Saturday).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sessionQuote")]
-        public System.Collections.Generic.List<System.Collections.Generic.List<MT5SymbolSession>>? SessionQuote { get; set; } = default!;
-
-        /// <summary>
-        /// &lt;strong&gt;Not yet implemented. Contact us for further information&lt;/strong&gt;
-        /// <br/>&lt;br /&gt;
-        /// <br/>&lt;br /&gt;
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sessionTrade")]
-        public System.Collections.Generic.List<System.Collections.Generic.List<MT5SymbolSession>>? SessionTrade { get; set; } = default!;
-
-        /// <summary>
-        /// request execution flags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reFlags")]
-        public string? ReFlags { get; set; } = default!;
-
-        /// <summary>
-        /// Time in seconds during which the price issued by a dealer in the request execution mode is valid.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("reTimeout")]
-        public int? ReTimeout { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution check mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieCheckMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnInstantMode>))]
-        public EnInstantMode? IeCheckMode { get; set; } = default!;
-
-        /// <summary>
-        /// Get and set the maximum allowed difference between the time of arrival of the price, at which the client places an order, and the time of the last price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieTimeout")]
-        public int? IeTimeout { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution profit slippage
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieSlipProfit")]
-        public int? IeSlipProfit { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution losing slippage
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieSlipLosing")]
-        public int? IeSlipLosing { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution max volume
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMax")]
-        public long? IeVolumeMax { get; set; } = default!;
-
-        /// <summary>
-        /// settle price (for futures)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceSettle")]
-        public double? PriceSettle { get; set; } = default!;
-
-        /// <summary>
-        /// price limit max (for futures)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceLimitMax")]
-        public double? PriceLimitMax { get; set; } = default!;
-
-        /// <summary>
-        /// price limit min (for futures)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceLimitMin")]
-        public double? PriceLimitMin { get; set; } = default!;
-
-        /// <summary>
-        /// EnTradeFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeFlags")]
-        public string? TradeFlags { get; set; } = default!;
-
-        /// <summary>
-        /// EnOrderFlags
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("orderFlags")]
-        public string? OrderFlags { get; set; } = default!;
-
-        /// <summary>
-        /// orders and positions margin rates
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginRateInitial")]
-        public MarginRateInitial? MarginRateInitial { get; set; } = default!;
-
-        /// <summary>
-        /// orders and positions margin rates
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenance")]
-        public MarginRateMaintenance? MarginRateMaintenance { get; set; } = default!;
-
-        /// <summary>
-        /// options mode EnOptionMode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("optionsMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnOptionMode>))]
-        public EnOptionMode? OptionsMode { get; set; } = default!;
-
-        /// <summary>
-        /// option strike price value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceStrike")]
-        public double? PriceStrike { get; set; } = default!;
-
-        /// <summary>
-        /// liquidity rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginRateLiquidity")]
-        public double? MarginRateLiquidity { get; set; } = default!;
-
-        /// <summary>
-        /// bond face value
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("faceValue")]
-        public double? FaceValue { get; set; } = default!;
-
-        /// <summary>
-        /// bond accrued interest
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accruedInterest")]
-        public double? AccruedInterest { get; set; } = default!;
-
-        /// <summary>
-        /// futures splice type EnSpliceType
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spliceType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSpliceType>))]
-        public EnSpliceType? SpliceType { get; set; } = default!;
-
-        /// <summary>
-        /// futures splice time type EnSpliceType
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spliceTimeType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSpliceTimeType>))]
-        public EnSpliceTimeType? SpliceTimeType { get; set; } = default!;
-
-        /// <summary>
-        /// The splicing shift as a number of days to the past from the symbol's expiration date IMTConSymbol::TimeExpiration
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spliceTimeDays")]
-        public int? SpliceTimeDays { get; set; } = default!;
-
-        /// <summary>
-        /// hedged positions margin rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
-        public double? MarginHedged { get; set; } = default!;
-
-        /// <summary>
-        /// currency rate
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("marginRateCurrency")]
-        public double? MarginRateCurrency { get; set; } = default!;
-
-        /// <summary>
-        /// gap level
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("filterGap")]
-        public int? FilterGap { get; set; } = default!;
-
-        /// <summary>
-        /// gap level ticks
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("filterGapTicks")]
-        public int? FilterGapTicks { get; set; } = default!;
-
-        /// <summary>
-        /// chart mode
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("chartMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnChartMode>))]
-        public EnChartMode? ChartMode { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution flags with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieFlags")]
-        public string? IeFlags { get; set; } = default!;
-
-        /// <summary>
-        /// minimal volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeMinExt")]
-        public long? VolumeMinExt { get; set; } = default!;
-
-        /// <summary>
-        /// maximal volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExt")]
-        public long? VolumeMaxExt { get; set; } = default!;
-
-        /// <summary>
-        /// volume step with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeStepExt")]
-        public long? VolumeStepExt { get; set; } = default!;
-
-        /// <summary>
-        /// cumulative positions and orders limit with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExt")]
-        public long? VolumeLimitExt { get; set; } = default!;
-
-        /// <summary>
-        /// instant execution max volume with extended accuracy
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExt")]
-        public long? IeVolumeMaxExt { get; set; } = default!;
-
-        /// <summary>
-        /// category
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("category")]
-        public string? Category { get; set; } = default!;
-
-        /// <summary>
-        /// exchange
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("exchange")]
-        public string? Exchange { get; set; } = default!;
-
-        /// <summary>
-        /// CFI
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("cfi")]
-        public string? Cfi { get; set; } = default!;
-
-        /// <summary>
-        /// Sector
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sector")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSectors>))]
-        public EnSectors? Sector { get; set; } = default!;
-
-        /// <summary>
-        /// Industry
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("industry")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnIndustries>))]
-        public EnIndustries? Industry { get; set; } = default!;
-
-        /// <summary>
-        /// Country - ISO 3166-1 alpha-3 code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
-        public string? Country { get; set; } = default!;
-
-        /// <summary>
-        /// Delay for subscriptions
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subscriptionsDelay")]
-        public int? SubscriptionsDelay { get; set; } = default!;
-
-        /// <summary>
-        /// Days in year
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapYearDays")]
-        public int? SwapYearDays { get; set; } = default!;
-
-        /// <summary>
         /// swap flags
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("swapFlags")]
         public string? SwapFlags { get; set; } = default!;
+
+        /// <summary>
+        /// long positions swaps rate
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
+        public double? SwapLong { get; set; } = default!;
+
+        /// <summary>
+        /// EnSwapMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSwapMode>))]
+        public EnSwapMode? SwapMode { get; set; } = default!;
+
+        /// <summary>
+        /// swap rate for Friday
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateFriday")]
+        public double? SwapRateFriday { get; set; } = default!;
+
+        /// <summary>
+        /// swap rate for Monday
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateMonday")]
+        public double? SwapRateMonday { get; set; } = default!;
+
+        /// <summary>
+        /// swap rate for Saturday
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateSaturday")]
+        public double? SwapRateSaturday { get; set; } = default!;
 
         /// <summary>
         /// swap rate for Sunday
@@ -17929,10 +18615,10 @@ namespace CPlugin.SaaSWebApi.Models
         public double? SwapRateSunday { get; set; } = default!;
 
         /// <summary>
-        /// swap rate for Monday
+        /// swap rate for Thursday
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapRateMonday")]
-        public double? SwapRateMonday { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateThursday")]
+        public double? SwapRateThursday { get; set; } = default!;
 
         /// <summary>
         /// swap rate for Tuesday
@@ -17947,29 +18633,128 @@ namespace CPlugin.SaaSWebApi.Models
         public double? SwapRateWednesday { get; set; } = default!;
 
         /// <summary>
-        /// swap rate for Thursday
+        /// short positions swaps rate
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapRateThursday")]
-        public double? SwapRateThursday { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
+        public double? SwapShort { get; set; } = default!;
 
         /// <summary>
-        /// swap rate for Friday
+        /// Days in year
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapRateFriday")]
-        public double? SwapRateFriday { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("swapYearDays")]
+        public int? SwapYearDays { get; set; } = default!;
 
         /// <summary>
-        /// swap rate for Saturday
+        /// name
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("swapRateSaturday")]
-        public double? SwapRateSaturday { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        /// <summary>
+        /// Depth of Market depth (both legs)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickBookDepth")]
+        public int? TickBookDepth { get; set; } = default!;
+
+        /// <summary>
+        /// EnTickFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickFlags")]
+        public string? TickFlags { get; set; } = default!;
+
+        /// <summary>
+        /// tick size
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
+        public double? TickSize { get; set; } = default!;
+
+        /// <summary>
+        /// tick value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tickValue")]
+        public double? TickValue { get; set; } = default!;
+
+        /// <summary>
+        /// The date of trading expiration for a symbol.&lt;br /&gt;
+        /// <br/>It is considered that there is no time limitation for trading by a symbol if both TimeStart and TimeExpiration are equal to 0.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeExpiration")]
+        public System.DateTimeOffset? TimeExpiration { get; set; } = default!;
+
+        /// <summary>
+        /// trade start date
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeStart")]
+        public System.DateTimeOffset? TimeStart { get; set; } = default!;
+
+        /// <summary>
+        /// EnTradeFlags
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeFlags")]
+        public string? TradeFlags { get; set; } = default!;
+
+        /// <summary>
+        /// EnTradeMode
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
+        public EnTradeMode? TradeMode { get; set; } = default!;
+
+        /// <summary>
+        /// cumulative positions and orders limit
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimit")]
+        public long? VolumeLimit { get; set; } = default!;
+
+        /// <summary>
+        /// cumulative positions and orders limit with extended accuracy
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExt")]
+        public long? VolumeLimitExt { get; set; } = default!;
+
+        /// <summary>
+        /// maximal volume
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
+        public long? VolumeMax { get; set; } = default!;
+
+        /// <summary>
+        /// maximal volume with extended accuracy
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExt")]
+        public long? VolumeMaxExt { get; set; } = default!;
+
+        /// <summary>
+        /// minimal volume
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
+        public long? VolumeMin { get; set; } = default!;
+
+        /// <summary>
+        /// minimal volume with extended accuracy
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMinExt")]
+        public long? VolumeMinExt { get; set; } = default!;
+
+        /// <summary>
+        /// volume step
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStep")]
+        public long? VolumeStep { get; set; } = default!;
+
+        /// <summary>
+        /// volume step with extended accuracy
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStepExt")]
+        public long? VolumeStepExt { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolApiResponse
@@ -17979,9 +18764,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Symbol? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18025,18 +18811,6 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Symbol name that was checked.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
-        /// Group name the check was made for.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
         /// True when the group settings allow working with the symbol.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("available")]
@@ -18048,12 +18822,25 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public string? Code { get; set; } = default!;
 
+        /// <summary>
+        /// Group name the check was made for.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Symbol name that was checked.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolExistResultApiResponse
@@ -18067,9 +18854,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SymbolExistResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18086,7 +18874,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolListApiResponse
@@ -18096,9 +18885,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5Symbol>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18113,7 +18903,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Request body naming one symbol, v2 write DTO.
+    /// Request body naming one symbol, v2 write record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolRequest
@@ -18130,24 +18920,6 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolSession
     {
-
-        /// <summary>
-        /// The session opening time in minutes from 00:00. For example, 100 denotes 01:40.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("open")]
-        public int? Open { get; set; } = default!;
-
-        /// <summary>
-        /// Get the number of hours in the opening time of trading or quoting session of a symbol.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openHours")]
-        public int? OpenHours { get; set; } = default!;
-
-        /// <summary>
-        /// The number of minutes in the opening time of trading or quoting session of a symbol.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("openMinutes")]
-        public int? OpenMinutes { get; set; } = default!;
 
         /// <summary>
         /// The session closing time in minutes from 00:00. For example, 100 denotes 01:40.
@@ -18167,6 +18939,24 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("closeMinutes")]
         public int? CloseMinutes { get; set; } = default!;
 
+        /// <summary>
+        /// The session opening time in minutes from 00:00. For example, 100 denotes 01:40.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("open")]
+        public int? Open { get; set; } = default!;
+
+        /// <summary>
+        /// Get the number of hours in the opening time of trading or quoting session of a symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openHours")]
+        public int? OpenHours { get; set; } = default!;
+
+        /// <summary>
+        /// The number of minutes in the opening time of trading or quoting session of a symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("openMinutes")]
+        public int? OpenMinutes { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -18175,6 +18965,19 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolUpdate
     {
+
+        /// <summary>
+        /// Margin calculation mode (forex, futures, CFD, etc.).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("calcMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCalcMode>))]
+        public EnCalcMode? CalcMode { get; set; } = default!;
+
+        /// <summary>
+        /// Contract size — units of base currency per standard lot.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
+        public double? ContractSize { get; set; } = default!;
 
         /// <summary>
         /// Human-readable symbol description shown in the terminal.
@@ -18189,28 +18992,17 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Digits { get; set; } = default!;
 
         /// <summary>
-        /// Current spread in points (0 = floating spread).
+        /// Order execution mode (instant, market, exchange, request).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("spread")]
-        public int? Spread { get; set; } = default!;
-
-        /// <summary>
-        /// Minimum stop loss / take profit distance from current price, in points.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
-        public int? StopsLevel { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("execMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
+        public EnExecutionMode? ExecMode { get; set; } = default!;
 
         /// <summary>
         /// Distance from current price at which orders are frozen before execution, in points.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
         public int? FreezeLevel { get; set; } = default!;
-
-        /// <summary>
-        /// Contract size — units of base currency per standard lot.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("contractSize")]
-        public double? ContractSize { get; set; } = default!;
 
         /// <summary>
         /// Initial margin requirement per lot.
@@ -18225,6 +19017,18 @@ namespace CPlugin.SaaSWebApi.Models
         public double? MarginMaintenance { get; set; } = default!;
 
         /// <summary>
+        /// Current spread in points (0 = floating spread).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spread")]
+        public int? Spread { get; set; } = default!;
+
+        /// <summary>
+        /// Minimum stop loss / take profit distance from current price, in points.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
+        public int? StopsLevel { get; set; } = default!;
+
+        /// <summary>
         /// Minimum price change step (pip size).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tickSize")]
@@ -18237,10 +19041,11 @@ namespace CPlugin.SaaSWebApi.Models
         public double? TickValue { get; set; } = default!;
 
         /// <summary>
-        /// Minimum trade volume, in MT5 volume units (1 lot = 10000 units).
+        /// Trade mode controlling which order types are allowed (full, close-only, no-trading, etc.).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
-        public long? VolumeMin { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
+        public EnTradeMode? TradeMode { get; set; } = default!;
 
         /// <summary>
         /// Maximum trade volume, in MT5 volume units (1 lot = 10000 units).
@@ -18249,30 +19054,15 @@ namespace CPlugin.SaaSWebApi.Models
         public long? VolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// Trade mode controlling which order types are allowed (full, close-only, no-trading, etc.).
+        /// Minimum trade volume, in MT5 volume units (1 lot = 10000 units).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
-        public EnTradeMode? TradeMode { get; set; } = default!;
-
-        /// <summary>
-        /// Margin calculation mode (forex, futures, CFD, etc.).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("calcMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnCalcMode>))]
-        public EnCalcMode? CalcMode { get; set; } = default!;
-
-        /// <summary>
-        /// Order execution mode (instant, market, exchange, request).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("execMode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
-        public EnExecutionMode? ExecMode { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
+        public long? VolumeMin { get; set; } = default!;
 
     }
 
     /// <summary>
-    /// Request body naming several symbols, v2 write DTO.
+    /// Request body naming several symbols, v2 write record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5SymbolsRequest
@@ -18287,7 +19077,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Ticks of one history request, v2 read DTO.
+    /// Ticks of one history request, v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5TickPage
@@ -18297,7 +19087,7 @@ namespace CPlugin.SaaSWebApi.Models
         /// Ticks of this page, ordered by time ascending.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ticks")]
-        public System.Collections.Generic.List<MT5TickV2>? Ticks { get; set; } = default!;
+        public System.Collections.Generic.List<MT5MarketTickShort>? Ticks { get; set; } = default!;
 
         /// <summary>
         /// Total number of ticks in the requested window.
@@ -18316,22 +19106,24 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5TickPageApiResponse
     {
 
         /// <summary>
-        /// Ticks of one history request, v2 read DTO.
+        /// Ticks of one history request, v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5TickPage? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18346,89 +19138,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// One historical tick of a symbol, v2 read DTO.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT5TickV2
-    {
-
-        /// <summary>
-        /// Tick time — milliseconds since 01.01.1970, in the trade server's trading time.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeMsc")]
-        public long? TimeMsc { get; set; } = default!;
-
-        /// <summary>
-        /// The same tick time in seconds since 01.01.1970.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public long? Time { get; set; } = default!;
-
-        /// <summary>
-        /// The same tick time as a date-time without offset, for direct display.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dateTime")]
-        public System.DateTimeOffset? DateTime { get; set; } = default!;
-
-        /// <summary>
-        /// Bid price at the tick.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("bid")]
-        public double? Bid { get; set; } = default!;
-
-        /// <summary>
-        /// Ask price at the tick.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ask")]
-        public double? Ask { get; set; } = default!;
-
-        /// <summary>
-        /// The price of the last committed transaction.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("last")]
-        public double? Last { get; set; } = default!;
-
-        /// <summary>
-        /// Volume as the data provider passed it. The platform fills both this and
-        /// <br/>`VolumeExt`; the extended value has the higher accuracy.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volume")]
-        public long? Volume { get; set; } = default!;
-
-        /// <summary>
-        /// Volume with extended accuracy, as the data provider passed it.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
-        public long? VolumeExt { get; set; } = default!;
-
-        /// <summary>
-        /// Tick kind flags as a string: the names of the set bits, lowest bit first,
-        /// <br/>joined by a comma and a space — for example `"Bid, Volume"`. `None`
-        /// <br/>when no bit is set.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("flags")]
-        public string? Flags { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Server time configuration (MT5 CIMTConTime), v2 read DTO.
+    /// Server time configuration (the platform's server-time settings), v2 read record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Time
     {
-
-        /// <summary>
-        /// Server time zone, minutes from GMT (0 = GMT, 60 = GMT+1).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
-        public int? TimeZone { get; set; } = default!;
-
-        /// <summary>
-        /// Time synchronization server address (TIME/NTP).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("timeServer")]
-        public string? TimeServer { get; set; } = default!;
 
         /// <summary>
         /// Daylight saving time mode enabled.
@@ -18442,27 +19156,41 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("daylightState")]
         public int? DaylightState { get; set; } = default!;
 
+        /// <summary>
+        /// Time synchronization server address (TIME/NTP).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeServer")]
+        public string? TimeServer { get; set; } = default!;
+
+        /// <summary>
+        /// Server time zone, minutes from GMT (0 = GMT, 60 = GMT+1).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
+        public int? TimeZone { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5TimeApiResponse
     {
 
         /// <summary>
-        /// Server time configuration (MT5 CIMTConTime), v2 read DTO.
+        /// Server time configuration (the platform's server-time settings), v2 read record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Time? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18477,7 +19205,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// MT5 user, v2 read DTO — full field set (A4 expansion). Includes all editable
+    /// MT5 user, v2 read record — the full field set. Includes all editable
     /// <br/>            fields mirrored from MT5UserUpdate plus read-only financial/metadata fields.
     /// <br/>            `Rights` is a flags string: the names of the set bits, `"Enabled, Password"`.
     /// </summary>
@@ -18486,94 +19214,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// User login (identity, read-only).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// User group name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
-
-        /// <summary>
-        /// Full display name of the account holder.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Company or organisation name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("company")]
-        public string? Company { get; set; } = default!;
-
-        /// <summary>
-        /// Client country.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("country")]
-        public string? Country { get; set; } = default!;
-
-        /// <summary>
-        /// Client city.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        /// <summary>
-        /// Client state or province.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        /// <summary>
-        /// Client postal code.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
-
-        /// <summary>
-        /// Client phone number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phone")]
-        public string? Phone { get; set; } = default!;
-
-        /// <summary>
-        /// Client email address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("eMail")]
-        public string? EMail { get; set; } = default!;
-
-        /// <summary>
-        /// Internal comment on the account.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
-
-        /// <summary>
-        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("color")]
-        public int? Color { get; set; } = default!;
-
-        /// <summary>
-        /// Account leverage (e.g. 100 = 1:100).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        /// <summary>
         /// Account ID string (external account identifier).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("account")]
         public string? Account { get; set; } = default!;
-
-        /// <summary>
-        /// Client language code (MT5 locale uint).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("language")]
-        public int? Language { get; set; } = default!;
 
         /// <summary>
         /// Client postal/physical address.
@@ -18582,136 +19226,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Client document ID (passport, national ID, etc.).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
-
-        /// <summary>
-        /// Client KYC / account status label.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        /// <summary>
         /// Introducing agent login.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public long? Agent { get; set; } = default!;
 
         /// <summary>
-        /// Marketing lead campaign name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadCampaign")]
-        public string? LeadCampaign { get; set; } = default!;
-
-        /// <summary>
-        /// Marketing lead source name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
-        public string? LeadSource { get; set; } = default!;
-
-        /// <summary>
-        /// External CRM client ID.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
-        public long? ClientID { get; set; } = default!;
-
-        /// <summary>
-        /// Given name (first name).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
-        public string? FirstName { get; set; } = default!;
-
-        /// <summary>
-        /// Family name (last name).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
-        public string? LastName { get; set; } = default!;
-
-        /// <summary>
-        /// Patronymic / middle name.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("middleName")]
-        public string? MiddleName { get; set; } = default!;
-
-        /// <summary>
-        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rights")]
-        public string? Rights { get; set; } = default!;
-
-        /// <summary>
-        /// SSL certificate serial number (read-only).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("certSerialNumber")]
-        public long? CertSerialNumber { get; set; } = default!;
-
-        /// <summary>
-        /// Account registration timestamp (UTC). Null when not set (unix 0).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("registration")]
-        public System.DateTimeOffset? Registration { get; set; } = default!;
-
-        /// <summary>
-        /// Last login timestamp (UTC). Null when not set.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastAccess")]
-        public System.DateTimeOffset? LastAccess { get; set; } = default!;
-
-        /// <summary>
-        /// Last password change timestamp (UTC). Null when not set.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastPassChange")]
-        public System.DateTimeOffset? LastPassChange { get; set; } = default!;
-
-        /// <summary>
-        /// Last known client IP address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastIP")]
-        public string? LastIP { get; set; } = default!;
-
-        /// <summary>
         /// Current account balance.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("balance")]
         public double? Balance { get; set; } = default!;
-
-        /// <summary>
-        /// Current credit facility amount.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("credit")]
-        public double? Credit { get; set; } = default!;
-
-        /// <summary>
-        /// Annual interest rate on credit.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
-        public double? InterestRate { get; set; } = default!;
-
-        /// <summary>
-        /// Accumulated commission for the current day.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionDaily")]
-        public double? CommissionDaily { get; set; } = default!;
-
-        /// <summary>
-        /// Accumulated commission for the current month.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionMonthly")]
-        public double? CommissionMonthly { get; set; } = default!;
-
-        /// <summary>
-        /// Agent commission accrued today.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionAgentDaily")]
-        public double? CommissionAgentDaily { get; set; } = default!;
-
-        /// <summary>
-        /// Agent commission accrued this month.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("commissionAgentMonthly")]
-        public double? CommissionAgentMonthly { get; set; } = default!;
 
         /// <summary>
         /// Balance at end of previous trading day.
@@ -18726,56 +19250,58 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BalancePrevMonth { get; set; } = default!;
 
         /// <summary>
-        /// Equity at end of previous trading day.
+        /// SSL certificate serial number (read-only).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("equityPrevDay")]
-        public double? EquityPrevDay { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("certSerialNumber")]
+        public long? CertSerialNumber { get; set; } = default!;
 
         /// <summary>
-        /// Equity at end of previous calendar month.
+        /// Client city.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("equityPrevMonth")]
-        public double? EquityPrevMonth { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Request body of the account-creation operation: the editable record plus the
-    /// <br/>            optional login and the two passwords.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT5UserAddRequest
-    {
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
 
         /// <summary>
-        /// Account login to create. Omit or send zero to let the trade server allocate one.
+        /// External CRM client ID.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
+        public long? ClientID { get; set; } = default!;
 
         /// <summary>
-        /// Master password. Optional — generated when missing.
+        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("password")]
-        public string? Password { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("color")]
+        public long? Color { get; set; } = default!;
 
         /// <summary>
-        /// Investor (read-only) password. Optional — generated when missing.
+        /// Internal comment on the account.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("passwordInvestor")]
-        public string? PasswordInvestor { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
 
         /// <summary>
-        /// User group name.
+        /// Agent commission accrued today.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("commissionAgentDaily")]
+        public double? CommissionAgentDaily { get; set; } = default!;
 
         /// <summary>
-        /// Full display name of the account holder.
+        /// Agent commission accrued this month.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("commissionAgentMonthly")]
+        public double? CommissionAgentMonthly { get; set; } = default!;
+
+        /// <summary>
+        /// Accumulated commission for the current day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionDaily")]
+        public double? CommissionDaily { get; set; } = default!;
+
+        /// <summary>
+        /// Accumulated commission for the current month.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commissionMonthly")]
+        public double? CommissionMonthly { get; set; } = default!;
 
         /// <summary>
         /// Company or organisation name.
@@ -18790,34 +19316,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Country { get; set; } = default!;
 
         /// <summary>
-        /// Client city.
+        /// Current credit facility amount.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        /// <summary>
-        /// Client state or province.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        /// <summary>
-        /// Client postal code.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
-
-        /// <summary>
-        /// Client phone number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phone")]
-        public string? Phone { get; set; } = default!;
-
-        /// <summary>
-        /// Phone password used for telephone trading.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phonePassword")]
-        public string? PhonePassword { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("credit")]
+        public double? Credit { get; set; } = default!;
 
         /// <summary>
         /// Client email address.
@@ -18826,46 +19328,28 @@ namespace CPlugin.SaaSWebApi.Models
         public string? EMail { get; set; } = default!;
 
         /// <summary>
-        /// Internal comment on the account.
+        /// Equity at end of previous trading day.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("equityPrevDay")]
+        public double? EquityPrevDay { get; set; } = default!;
 
         /// <summary>
-        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
+        /// Equity at end of previous calendar month.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("color")]
-        public int? Color { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("equityPrevMonth")]
+        public double? EquityPrevMonth { get; set; } = default!;
 
         /// <summary>
-        /// Account leverage (e.g. 100 = 1:100).
+        /// Given name (first name).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
+        public string? FirstName { get; set; } = default!;
 
         /// <summary>
-        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
+        /// User group name.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rights")]
-        public string? Rights { get; set; } = default!;
-
-        /// <summary>
-        /// Account ID string (external account identifier).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("account")]
-        public string? Account { get; set; } = default!;
-
-        /// <summary>
-        /// Client language code (MT5 locale uint).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("language")]
-        public int? Language { get; set; } = default!;
-
-        /// <summary>
-        /// Client postal/physical address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("address")]
-        public string? Address { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
 
         /// <summary>
         /// Client document ID (passport, national ID, etc.).
@@ -18874,16 +19358,40 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Id { get; set; } = default!;
 
         /// <summary>
-        /// Client KYC / account status label.
+        /// Annual interest rate on credit.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("interestRate")]
+        public double? InterestRate { get; set; } = default!;
 
         /// <summary>
-        /// Introducing agent login.
+        /// Client language code (MT5 locale uint).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("agent")]
-        public long? Agent { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("language")]
+        public int? Language { get; set; } = default!;
+
+        /// <summary>
+        /// Last login timestamp (UTC). Null when not set.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastAccess")]
+        public System.DateTimeOffset? LastAccess { get; set; } = default!;
+
+        /// <summary>
+        /// Last known client IP address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastIP")]
+        public string? LastIP { get; set; } = default!;
+
+        /// <summary>
+        /// Family name (last name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
+        public string? LastName { get; set; } = default!;
+
+        /// <summary>
+        /// Last password change timestamp (UTC). Null when not set.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastPassChange")]
+        public System.DateTimeOffset? LastPassChange { get; set; } = default!;
 
         /// <summary>
         /// Marketing lead campaign name.
@@ -18898,22 +19406,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? LeadSource { get; set; } = default!;
 
         /// <summary>
-        /// External CRM client ID.
+        /// Account leverage (e.g. 100 = 1:100).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
-        public long? ClientID { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
 
         /// <summary>
-        /// Given name (first name).
+        /// User login (identity, read-only).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
-        public string? FirstName { get; set; } = default!;
-
-        /// <summary>
-        /// Family name (last name).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
-        public string? LastName { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
 
         /// <summary>
         /// Patronymic / middle name.
@@ -18922,10 +19424,182 @@ namespace CPlugin.SaaSWebApi.Models
         public string? MiddleName { get; set; } = default!;
 
         /// <summary>
-        /// Account registration date and time.
+        /// Full display name of the account holder.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Client phone number.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phone")]
+        public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// Account registration timestamp (UTC). Null when not set (unix 0).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("registration")]
         public System.DateTimeOffset? Registration { get; set; } = default!;
+
+        /// <summary>
+        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rights")]
+        public string? Rights { get; set; } = default!;
+
+        /// <summary>
+        /// Client state or province.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// Client KYC / account status label.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Client postal code.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Request body of the account-creation operation: the editable record plus the
+    /// <br/>            optional login and the two passwords.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5UserAddRequest
+    {
+
+        /// <summary>
+        /// Account ID string (external account identifier).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("account")]
+        public string? Account { get; set; } = default!;
+
+        /// <summary>
+        /// Client postal/physical address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        public string? Address { get; set; } = default!;
+
+        /// <summary>
+        /// Introducing agent login.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("agent")]
+        public long? Agent { get; set; } = default!;
+
+        /// <summary>
+        /// Client city.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
+
+        /// <summary>
+        /// External CRM client ID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
+        public long? ClientID { get; set; } = default!;
+
+        /// <summary>
+        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("color")]
+        public long? Color { get; set; } = default!;
+
+        /// <summary>
+        /// Internal comment on the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
+
+        /// <summary>
+        /// Company or organisation name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("company")]
+        public string? Company { get; set; } = default!;
+
+        /// <summary>
+        /// Client country.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("country")]
+        public string? Country { get; set; } = default!;
+
+        /// <summary>
+        /// Client email address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("eMail")]
+        public string? EMail { get; set; } = default!;
+
+        /// <summary>
+        /// Given name (first name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
+        public string? FirstName { get; set; } = default!;
+
+        /// <summary>
+        /// User group name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Client document ID (passport, national ID, etc.).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Client language code (MT5 locale uint).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("language")]
+        public int? Language { get; set; } = default!;
+
+        /// <summary>
+        /// Family name (last name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
+        public string? LastName { get; set; } = default!;
+
+        /// <summary>
+        /// Marketing lead campaign name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leadCampaign")]
+        public string? LeadCampaign { get; set; } = default!;
+
+        /// <summary>
+        /// Marketing lead source name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leadSource")]
+        public string? LeadSource { get; set; } = default!;
+
+        /// <summary>
+        /// Account leverage (e.g. 100 = 1:100).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
+
+        /// <summary>
+        /// Account login to create. Omit or send zero to let the trade server allocate one.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Patronymic / middle name.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("middleName")]
+        public string? MiddleName { get; set; } = default!;
+
+        /// <summary>
+        /// Full display name of the account holder.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
 
         /// <summary>
         /// Shared secret for two-factor authentication (OTP).
@@ -18933,14 +19607,88 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("otpSecret")]
         public string? OtpSecret { get; set; } = default!;
 
+        /// <summary>
+        /// Master password. Optional — generated when missing.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string? Password { get; set; } = default!;
+
+        /// <summary>
+        /// Investor (read-only) password. Optional — generated when missing.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("passwordInvestor")]
+        public string? PasswordInvestor { get; set; } = default!;
+
+        /// <summary>
+        /// Client phone number.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phone")]
+        public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// Phone password used for telephone trading.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phonePassword")]
+        public string? PhonePassword { get; set; } = default!;
+
+        /// <summary>
+        /// Account registration date and time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("registration")]
+        public System.DateTimeOffset? Registration { get; set; } = default!;
+
+        /// <summary>
+        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rights")]
+        public string? Rights { get; set; } = default!;
+
+        /// <summary>
+        /// Client state or province.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// Client KYC / account status label.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Client postal code.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// The created account and the passwords it was created with.
+    /// The created account, and the passwords only when the service generated them.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserAddResult
     {
+
+        /// <summary>
+        /// The master password, when this answer carries passwords. Absent otherwise.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string? Password { get; set; } = default!;
+
+        /// <summary>
+        /// The investor (read-only) password, when this answer carries passwords. Absent otherwise.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("passwordInvestor")]
+        public string? PasswordInvestor { get; set; } = default!;
+
+        /// <summary>
+        /// Whether MT5UserAddResult.Password and MT5UserAddResult.PasswordInvestor are in this answer. They
+        /// <br/>are present only when the service generated them in this call; a repeated call answered from
+        /// <br/>the idempotent cache always reports `false` and carries no password.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("passwordsAvailable")]
+        public bool? PasswordsAvailable { get; set; } = default!;
 
         /// <summary>
         /// The account as the trade server stored it, including the allocated login.
@@ -18948,39 +19696,29 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("user")]
         public MT5User? User { get; set; } = default!;
 
-        /// <summary>
-        /// The master password the account was created with.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("password")]
-        public string? Password { get; set; } = default!;
-
-        /// <summary>
-        /// The investor (read-only) password the account was created with.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("passwordInvestor")]
-        public string? PasswordInvestor { get; set; } = default!;
-
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserAddResultApiResponse
     {
 
         /// <summary>
-        /// The created account and the passwords it was created with.
+        /// The created account, and the passwords only when the service generated them.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5UserAddResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -18997,14 +19735,15 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserApiResponse
     {
 
         /// <summary>
-        /// MT5 user, v2 read DTO — full field set (A4 expansion). Includes all editable
+        /// MT5 user, v2 read record — the full field set. Includes all editable
         /// <br/>            fields mirrored from MT5UserUpdate plus read-only financial/metadata fields.
         /// <br/>            `Rights` is a flags string: the names of the set bits, `"Enabled, Password"`.
         /// </summary>
@@ -19012,9 +19751,10 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5User? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -19036,24 +19776,25 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the account the result belongs to.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("login")]
-        public long? Login { get; set; } = default!;
-
-        /// <summary>
         /// Result of the operation for this account.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<MT5Result>))]
         public MT5Result? Code { get; set; } = default!;
 
+        /// <summary>
+        /// Login of the account the result belongs to.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("login")]
+        public long? Login { get; set; } = default!;
+
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserBatchResultListApiResponse
@@ -19063,9 +19804,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5UserBatchResult>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -19097,7 +19839,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserListApiResponse
@@ -19107,9 +19850,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5User>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -19124,23 +19868,53 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// MT5 user update DTO: the editable field set of an account, every field optional.
+    /// MT5 user update record: the editable field set of an account, every field optional.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5UserUpdate
     {
 
         /// <summary>
-        /// User group name.
+        /// Account ID string (external account identifier).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("group")]
-        public string? Group { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("account")]
+        public string? Account { get; set; } = default!;
 
         /// <summary>
-        /// Full display name of the account holder.
+        /// Client postal/physical address.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("address")]
+        public string? Address { get; set; } = default!;
+
+        /// <summary>
+        /// Introducing agent login.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("agent")]
+        public long? Agent { get; set; } = default!;
+
+        /// <summary>
+        /// Client city.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("city")]
+        public string? City { get; set; } = default!;
+
+        /// <summary>
+        /// External CRM client ID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
+        public long? ClientID { get; set; } = default!;
+
+        /// <summary>
+        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("color")]
+        public long? Color { get; set; } = default!;
+
+        /// <summary>
+        /// Internal comment on the account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("comment")]
+        public string? Comment { get; set; } = default!;
 
         /// <summary>
         /// Company or organisation name.
@@ -19155,76 +19929,22 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Country { get; set; } = default!;
 
         /// <summary>
-        /// Client city.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("city")]
-        public string? City { get; set; } = default!;
-
-        /// <summary>
-        /// Client state or province.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("state")]
-        public string? State { get; set; } = default!;
-
-        /// <summary>
-        /// Client postal code.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
-        public string? ZipCode { get; set; } = default!;
-
-        /// <summary>
-        /// Client phone number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("phone")]
-        public string? Phone { get; set; } = default!;
-
-        /// <summary>
         /// Client email address.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("eMail")]
         public string? EMail { get; set; } = default!;
 
         /// <summary>
-        /// Internal comment on the account.
+        /// Given name (first name).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("comment")]
-        public string? Comment { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
+        public string? FirstName { get; set; } = default!;
 
         /// <summary>
-        /// Colour tag assigned to the account in MT5 Manager (ARGB uint).
+        /// User group name.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("color")]
-        public int? Color { get; set; } = default!;
-
-        /// <summary>
-        /// Account leverage (e.g. 100 = 1:100).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
-        public int? Leverage { get; set; } = default!;
-
-        /// <summary>
-        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("rights")]
-        public string? Rights { get; set; } = default!;
-
-        /// <summary>
-        /// Account ID string (external account identifier).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("account")]
-        public string? Account { get; set; } = default!;
-
-        /// <summary>
-        /// Client language code (MT5 locale uint).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("language")]
-        public int? Language { get; set; } = default!;
-
-        /// <summary>
-        /// Client postal/physical address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("address")]
-        public string? Address { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("group")]
+        public string? Group { get; set; } = default!;
 
         /// <summary>
         /// Client document ID (passport, national ID, etc.).
@@ -19233,16 +19953,16 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Id { get; set; } = default!;
 
         /// <summary>
-        /// Client KYC / account status label.
+        /// Client language code (MT5 locale uint).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("language")]
+        public int? Language { get; set; } = default!;
 
         /// <summary>
-        /// Introducing agent login.
+        /// Family name (last name).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("agent")]
-        public long? Agent { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
+        public string? LastName { get; set; } = default!;
 
         /// <summary>
         /// Marketing lead campaign name.
@@ -19257,28 +19977,52 @@ namespace CPlugin.SaaSWebApi.Models
         public string? LeadSource { get; set; } = default!;
 
         /// <summary>
-        /// External CRM client ID.
+        /// Account leverage (e.g. 100 = 1:100).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("clientID")]
-        public long? ClientID { get; set; } = default!;
-
-        /// <summary>
-        /// Given name (first name).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("firstName")]
-        public string? FirstName { get; set; } = default!;
-
-        /// <summary>
-        /// Family name (last name).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("lastName")]
-        public string? LastName { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("leverage")]
+        public int? Leverage { get; set; } = default!;
 
         /// <summary>
         /// Patronymic / middle name.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("middleName")]
         public string? MiddleName { get; set; } = default!;
+
+        /// <summary>
+        /// Full display name of the account holder.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Client phone number.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phone")]
+        public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// Account permission flags: names of the set bits, `"Enabled, Password"` (the MT5UserRights schema).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("rights")]
+        public string? Rights { get; set; } = default!;
+
+        /// <summary>
+        /// Client state or province.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("state")]
+        public string? State { get; set; } = default!;
+
+        /// <summary>
+        /// Client KYC / account status label.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Client postal code.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zipCode")]
+        public string? ZipCode { get; set; } = default!;
 
     }
 
@@ -19393,6 +20137,24 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Runtime.Serialization.EnumMember(Value = @"StartMonth")]
         StartMonth = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum Mt4BodyState
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NotReported")]
+        NotReported = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NotIncluded")]
+        NotIncluded = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Available")]
+        Available = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Malformed")]
+        Malformed = 3,
 
     }
 
@@ -19606,16 +20368,16 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Opaque token for the next page; pass it back as ?cursor=. Null when there are no more items.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("nextCursor")]
-        public string? NextCursor { get; set; } = default!;
-
-        /// <summary>
         /// True if more items are available; explicit boolean form of NextCursor != null.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("hasMore")]
         public bool? HasMore { get; set; } = default!;
+
+        /// <summary>
+        /// Opaque token for the next page; pass it back as ?cursor=. Null when there are no more items.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nextCursor")]
+        public string? NextCursor { get; set; } = default!;
 
     }
 
@@ -19875,8 +20637,14 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Runtime.Serialization.EnumMember(Value = @"TradeProhibitedByFIFO")]
         TradeProhibitedByFIFO = 38,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"UnsupportedOperation")]
+        UnsupportedOperation = 39,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"OperationPending")]
+        OperationPending = 40,
+
         [System.Runtime.Serialization.EnumMember(Value = @"UnhandledException")]
-        UnhandledException = 39,
+        UnhandledException = 41,
 
     }
 
@@ -19958,7 +20726,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class StringApiResponse
@@ -19968,9 +20737,10 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20054,29 +20824,23 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// State of an account taken from an external trading system, v2 request DTO.
+    /// State of an account taken from an external trading system, v2 request record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeAccountSetRequest
     {
 
         /// <summary>
-        /// Caller-side identifier used to tie the call to its completion event; optional.
+        /// Balance the account must have after the synchronisation.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("requestId")]
-        public long? RequestId { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("balance")]
+        public double? Balance { get; set; } = default!;
 
         /// <summary>
         /// Login of the account whose data is synchronised.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
-
-        /// <summary>
-        /// Balance the account must have after the synchronisation.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("balance")]
-        public double? Balance { get; set; } = default!;
 
         /// <summary>
         /// Orders the account must have; omitted means the orders are not synchronised.
@@ -20089,6 +20853,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positions")]
         public System.Collections.Generic.List<MT5Position>? Positions { get; set; } = default!;
+
+        /// <summary>
+        /// Caller-side identifier used to tie the call to its completion event; optional.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("requestId")]
+        public long? RequestId { get; set; } = default!;
 
     }
 
@@ -20213,7 +20983,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Order whose margin requirement is checked, v2 request DTO.
+    /// Order whose margin requirement is checked, v2 request record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeMarginCheckRequest
@@ -20224,6 +20994,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Execution price of the hypothetical order.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("price")]
+        public double? Price { get; set; } = default!;
 
         /// <summary>
         /// Symbol of the hypothetical order.
@@ -20244,27 +21020,20 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
-        /// <summary>
-        /// Execution price of the hypothetical order.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("price")]
-        public double? Price { get; set; } = default!;
-
     }
 
     /// <summary>
-    /// Answer of a margin check, v2 response DTO.
+    /// Answer of a margin check, v2 response record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeMarginCheckResult
     {
 
         /// <summary>
-        /// Whether the account has enough free margin for the order. `false` is a normal
-        /// <br/>answer, not an error: the order would be rejected by the trade server.
+        /// State of the account at the moment of the check.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("allowed")]
-        public bool? Allowed { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("accountCurrent")]
+        public MT5Account? AccountCurrent { get; set; } = default!;
 
         /// <summary>
         /// Estimated state of the account after the order; empty when the server did not fill it.
@@ -20273,32 +21042,35 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Account? AccountNew { get; set; } = default!;
 
         /// <summary>
-        /// State of the account at the moment of the check.
+        /// Whether the account has enough free margin for the order. `false` is a normal
+        /// <br/>answer, not an error: the order would be rejected by the trade server.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("accountCurrent")]
-        public MT5Account? AccountCurrent { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("allowed")]
+        public bool? Allowed { get; set; } = default!;
 
     }
 
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeMarginCheckResultApiResponse
     {
 
         /// <summary>
-        /// Answer of a margin check, v2 response DTO.
+        /// Answer of a margin check, v2 response record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public TradeMarginCheckResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20328,7 +21100,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Conditions of a profit calculation, v2 request DTO.
+    /// Conditions of a profit calculation, v2 request record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeProfitRequest
@@ -20339,6 +21111,18 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("group")]
         public string? Group { get; set; } = default!;
+
+        /// <summary>
+        /// Close price of the hypothetical position.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceClose")]
+        public double? PriceClose { get; set; } = default!;
+
+        /// <summary>
+        /// Open price of the hypothetical position.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
+        public double? PriceOpen { get; set; } = default!;
 
         /// <summary>
         /// Symbol the calculation is performed for.
@@ -20359,22 +21143,10 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
-        /// <summary>
-        /// Open price of the hypothetical position.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
-        public double? PriceOpen { get; set; } = default!;
-
-        /// <summary>
-        /// Close price of the hypothetical position.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("priceClose")]
-        public double? PriceClose { get; set; } = default!;
-
     }
 
     /// <summary>
-    /// Result of a profit calculation, v2 response DTO.
+    /// Result of a profit calculation, v2 response record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeProfitResult
@@ -20397,22 +21169,24 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeProfitResultApiResponse
     {
 
         /// <summary>
-        /// Result of a profit calculation, v2 response DTO.
+        /// Result of a profit calculation, v2 response record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public TradeProfitResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20427,7 +21201,7 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Conditions of a conversion rate calculation, v2 request DTO.
+    /// Conditions of a conversion rate calculation, v2 request record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeRateRequest
@@ -20452,21 +21226,21 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Group { get; set; } = default!;
 
         /// <summary>
-        /// Symbol to use in place of the market one.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
-        public string? Symbol { get; set; } = default!;
-
-        /// <summary>
         /// Price of the symbol above; ignored for the symbols always converted at the market price.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
 
+        /// <summary>
+        /// Symbol to use in place of the market one.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("symbol")]
+        public string? Symbol { get; set; } = default!;
+
     }
 
     /// <summary>
-    /// Result of a conversion rate calculation, v2 response DTO.
+    /// Result of a conversion rate calculation, v2 response record.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeRateResult
@@ -20483,22 +21257,24 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TradeRateResultApiResponse
     {
 
         /// <summary>
-        /// Result of a conversion rate calculation, v2 response DTO.
+        /// Result of a conversion rate calculation, v2 response record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public TradeRateResult? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20587,7 +21363,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UInt64ApiResponse
@@ -20597,9 +21374,10 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20616,7 +21394,8 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// Unified v2 response envelope: data is the payload (null on error); error is the
     /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UInt64ListApiResponse
@@ -20626,9 +21405,10 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<long>? Data { get; set; } = default!;
 
         /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("error")]
         public ApiError? Error { get; set; } = default!;
@@ -20642,6 +21422,11 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Password slot of an account. The trade server has these three slots only: the master
+    /// <br/>(`Main`), the investor and the API password. `Trader` is not a slot of the
+    /// <br/>platform and is not accepted by the API.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum UsersPasswords
     {
@@ -20654,9 +21439,6 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Runtime.Serialization.EnumMember(Value = @"API")]
         API = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"Trader")]
-        Trader = 3,
 
     }
 
@@ -20748,407 +21530,11 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Runtime.Serialization.EnumMember(Value = @"Busy")]
         Busy = 9,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"Conflict")]
+        Conflict = 10,
+
         [System.Runtime.Serialization.EnumMember(Value = @"Internal")]
-        Internal = 10,
-
-    }
-
-    /// <summary>
-    /// Unified v2 response envelope: data is the payload (null on error); error is the
-    /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4PluginListApiResponse
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public System.Collections.Generic.List<MT4Plugin>? Data { get; set; } = default!;
-
-        /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("error")]
-        public ApiError? Error { get; set; } = default!;
-
-        /// <summary>
-        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
-        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("meta")]
-        public ApiMeta? Meta { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for MT4 plugin metadata (sidecar-only). Mirrors the platform's
-    /// <br/>`ConPlugin` with its embedded `PluginInfo` flattened.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4Plugin
-    {
-
-        /// <summary>
-        /// Plugin DLL filename (max 256 chars on the platform side)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("file")]
-        public string? File { get; set; } = default!;
-
-        /// <summary>
-        /// Plugin display name (from `PluginInfo.Name`)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Plugin version (from `PluginInfo.Version`)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("version")]
-        public int? Version { get; set; } = default!;
-
-        /// <summary>
-        /// Plugin copyright string
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("copyright")]
-        public string? Copyright { get; set; } = default!;
-
-        /// <summary>
-        /// Enabled flag (raw int — 0 = disabled, non-zero = enabled)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
-        public int? Enabled { get; set; } = default!;
-
-        /// <summary>
-        /// Configurable flag (plugin exposes editable parameters)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("configurable")]
-        public int? Configurable { get; set; } = default!;
-
-        /// <summary>
-        /// Manager-terminal-accessible flag
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("managerAccess")]
-        public int? ManagerAccess { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for an MT4 plugin together with its parameter set (sidecar-only).
-    /// <br/>Mirrors the platform's `ConPluginParam`.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4PluginParam
-    {
-
-        /// <summary>
-        /// Plugin metadata
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("plugin")]
-        public MT4Plugin? Plugin { get; set; } = default!;
-
-        /// <summary>
-        /// Plugin parameter array (name/value pairs)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("params")]
-        public System.Collections.Generic.List<MT4PluginConfig>? Params { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for a single plugin parameter pair (sidecar-only).
-    /// <br/>Mirrors the platform's `PluginCfg`.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4PluginConfig
-    {
-
-        /// <summary>
-        /// Parameter name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Parameter value (free-form string)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public string? Value { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Unified v2 response envelope: data is the payload (null on error); error is the
-    /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4PluginParamApiResponse
-    {
-
-        /// <summary>
-        /// v2 DTO for an MT4 plugin together with its parameter set (sidecar-only).
-        /// <br/>Mirrors the platform's `ConPluginParam`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public MT4PluginParam? Data { get; set; } = default!;
-
-        /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("error")]
-        public ApiError? Error { get; set; } = default!;
-
-        /// <summary>
-        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
-        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("meta")]
-        public ApiMeta? Meta { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 request DTO for `POST NewsSend` — pushes a single news item
-    /// <br/>to the MT4 server, which fans it out to all connected client
-    /// <br/>terminals. Platform signature: `ResultCode NewsSend(NewsTopic news)`.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4NewsSendRequest
-    {
-
-        /// <summary>
-        /// News headline (required, up to 256 chars)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("topic")]
-        public string? Topic { get; set; } = default!;
-
-        /// <summary>
-        /// News category (optional, up to 64 chars)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("category")]
-        public string? Category { get; set; } = default!;
-
-        /// <summary>
-        /// News body text (required)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public string? Body { get; set; } = default!;
-
-        /// <summary>
-        /// High-priority flag (`true` = priority 1, `false` = priority 0)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("highPriority")]
-        public bool? HighPriority { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Unified v2 response envelope: data is the payload (null on error); error is the
-    /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4MailBoxListApiResponse
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public System.Collections.Generic.List<MT4MailBox>? Data { get; set; } = default!;
-
-        /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("error")]
-        public ApiError? Error { get; set; } = default!;
-
-        /// <summary>
-        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
-        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("meta")]
-        public ApiMeta? Meta { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for a single mailbox entry returned by `GET MailsRequest`
-    /// <br/>(sidecar-only). Curated subset of the platform's `MailBox` —
-    /// <br/>keeps the consumer-facing fields, drops the internal
-    /// <br/>`ReceiversCount` bookkeeping.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4MailBox
-    {
-
-        /// <summary>
-        /// Receive time (UTC)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("time")]
-        public System.DateTimeOffset? Time { get; set; } = default!;
-
-        /// <summary>
-        /// Sender login (0 when sent by anonymous source)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("senderLogin")]
-        public int? SenderLogin { get; set; } = default!;
-
-        /// <summary>
-        /// Sender display name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
-        public string? SenderName { get; set; } = default!;
-
-        /// <summary>
-        /// Subject line
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
-
-        /// <summary>
-        /// Body text
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public string? Body { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 request DTO for `POST MailSend` (sidecar-only). Sends an
-    /// <br/>email to one or more client logins. Platform signature:
-    /// <br/>`ResultCode MailSend(MailBox mail, ICollection&lt;int&gt; logins)`.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4MailSendRequest
-    {
-
-        /// <summary>
-        /// Sender login (0 = no reply allowed; otherwise valid manager login)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("senderLogin")]
-        public int? SenderLogin { get; set; } = default!;
-
-        /// <summary>
-        /// Sender display name (optional, up to 64 chars)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("senderName")]
-        public string? SenderName { get; set; } = default!;
-
-        /// <summary>
-        /// Email subject line (up to 128 chars)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("subject")]
-        public string? Subject { get; set; } = default!;
-
-        /// <summary>
-        /// Email body (required, non-empty)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("body")]
-        public string? Body { get; set; } = default!;
-
-        /// <summary>
-        /// Recipient logins (at least 1, batch cap 10000)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("logins")]
-        public System.Collections.Generic.List<int>? Logins { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Unified v2 response envelope: data is the payload (null on error); error is the
-    /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4ExternalCommandBinaryResponseApiResponse
-    {
-
-        /// <summary>
-        /// v2 DTO for the response of `ExternalCommandBinary` (sidecar-only).
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public MT4ExternalCommandBinaryResponse? Data { get; set; } = default!;
-
-        /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("error")]
-        public ApiError? Error { get; set; } = default!;
-
-        /// <summary>
-        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
-        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("meta")]
-        public ApiMeta? Meta { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for the response of `ExternalCommandBinary` (sidecar-only).
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4ExternalCommandBinaryResponse
-    {
-
-        /// <summary>
-        /// Binary payload received from the first plugin that returned RET_OK (base64-encoded)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public byte[]? Data { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// v2 DTO for binary `ExternalCommand` roundtrips (sidecar-only).
-    /// <br/>The MT4 server's plugin API has no enforced wire-format — clients
-    /// <br/>agree with their plugin on the binary layout and pass arbitrary
-    /// <br/>bytes through this endpoint.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4ExternalCommandBinaryRequest
-    {
-
-        /// <summary>
-        /// Binary payload to send to the plugin (base64-encoded)
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public byte[]? Data { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// Unified v2 response envelope: data is the payload (null on error); error is the
-    /// <br/>error object (null on success, always serialised); meta contains response metadata
-    /// <br/>(activityId and optional paging). HTTP status is always 200.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MT4PluginParamListApiResponse
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("data")]
-        public System.Collections.Generic.List<MT4PluginParam>? Data { get; set; } = default!;
-
-        /// <summary>
-        /// v2 error body. Code is the stable transport error code; ManagerCode is the raw MT4
-        /// <br/>ResultCode (serialized as a string for a known enum member, or as a number for an
-        /// <br/>unrecognised value returned by MT4); Message is a human-readable description.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("error")]
-        public ApiError? Error { get; set; } = default!;
-
-        /// <summary>
-        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
-        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("meta")]
-        public ApiMeta? Meta { get; set; } = default!;
+        Internal = 11,
 
     }
 
@@ -21159,23 +21545,23 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("Buy")]
         public double? Buy { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
-        public double? Sell { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BuyLimit")]
         public double? BuyLimit { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
-        public double? SellLimit { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BuyStop")]
         public double? BuyStop { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
-        public double? SellStop { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BuyStopLimit")]
         public double? BuyStopLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
+        public double? Sell { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
+        public double? SellLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
+        public double? SellStop { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("SellStopLimit")]
         public double? SellStopLimit { get; set; } = default!;
@@ -21189,23 +21575,23 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("Buy")]
         public double? Buy { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
-        public double? Sell { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BuyLimit")]
         public double? BuyLimit { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
-        public double? SellLimit { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BuyStop")]
         public double? BuyStop { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
-        public double? SellStop { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BuyStopLimit")]
         public double? BuyStopLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
+        public double? Sell { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
+        public double? SellLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
+        public double? SellStop { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("SellStopLimit")]
         public double? SellStopLimit { get; set; } = default!;

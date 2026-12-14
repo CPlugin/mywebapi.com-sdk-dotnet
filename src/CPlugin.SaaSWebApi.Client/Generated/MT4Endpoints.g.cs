@@ -55,11 +55,11 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Admin balance integrity check for a single account.
     /// 
-    /// Manager (live) call. Returns the difference between the recorded
+    /// Asks the trade server directly. Returns the difference between the recorded
     /// account balance and what the MT4 server recomputes from closed
     /// orders + balance operations. `diff = 0` → balance is intact;
-    /// non-zero → admin tooling can run `AdmBalanceFix` to recompute
-    /// (forthcoming Wave 3 endpoint).
+    /// non-zero → admin tooling can run `AdmBalanceFix` to recompute it
+    /// (see MT4 v2 :: Users).
     /// 
     /// Read-only operation despite the platform's "Adm" prefix (the prefix
     /// signals the elevated authorization requirement, not a write side
@@ -82,7 +82,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Admin balance fix — recompute balances for the given logins.
     /// 
-    /// POST mutator. Asks MT4 server to take the diffs reported by
+    /// Asks MT4 server to take the diffs reported by
     /// `AdmBalanceCheck` and write them onto the accounts. Empty body —
     /// the logins are submitted as repeated query parameters
     /// (`?logins=1001&amp;logins=1002`) to keep the URL shape parallel
@@ -112,7 +112,7 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Modify trade record (admin)</summary>
     /// <remarks>
-    /// Admin direct edit of a single trade record — Type 1 with read-first.
+    /// Admin direct edit of a single trade record: the record is read first, changed, and written back.
     /// 
     /// &lt;br&gt;
     /// Low-level back-office override that writes directly to the trade
@@ -123,10 +123,11 @@ public sealed partial class MT4Endpoints
     /// profit, comment, magic) that the standard TradeTransaction path
     /// does not cover.
     /// &lt;br&gt;
-    /// Flow: read existing trade via `TradeRecordsRequest`, patch the
-    /// allow-listed fields in place, submit via `AdmTradeRecordModify`.
-    /// Order/Login/Symbol/Volume/OpenPrice/OpenTime/CloseTime and gateway
-    /// internals are preserved by virtue of not being on the input DTO.
+    /// Only the fields present in the body are written: `sl`, `tp`, `magic`, `comment`,
+    /// `commission`, `commissionAgent`, `storage`, `profit` and `taxes`. A field
+    /// left out keeps the value the record has on the trade server, so a correction of one field does
+    /// not touch the others. A body with none of them, and a non-finite number, are refused.
+    /// Order, login, symbol, volume, prices, times and gateway fields are never taken from the body.
     /// &lt;br&gt;
     /// Idempotency-Key strongly recommended. A retried edit without it can
     /// land twice — usually harmless, but generates audit log noise.
@@ -135,7 +136,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="ticket">Order ticket (path)</param>
-    /// <param name="body">Patch fields. The DTO's `order` field is ignored — the path parameter is the source of truth.</param>
+    /// <param name="body">The fields to change; an omitted one keeps its server value. `order` is ignored — the path is the source of truth.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4Trade?> AdmTradeRecordModifyAsync(int ticket, MT4TradeUpdate body, CallOptions? options = null)
@@ -150,7 +151,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Bulk-deletes a list of trade tickets (administrative scope). Used for cleanup after reconciliation mistakes, simulator state reset, or compliance-mandated removal.
     /// 
-    /// Manager-live POST. The platform accepts a flat `int[]` of order
+    /// The platform accepts a flat `int[]` of order
     /// tickets and a count; we mirror the existing batched-int pattern
     /// (repeat `?orders=` per ticket — same convention as
     /// `UserRecordsRequest`'s `?logins=`). Empty arrays are
@@ -181,7 +182,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All trades belonging to accounts in a given group (admin scope).
     /// 
-    /// Manager (live) call. Returns trades for every account assigned to
+    /// Asks the trade server directly. Returns trades for every account assigned to
     /// the given group. `openOnly=true` filters out closed trades on
     /// the server side. Pair with `Idempotency-Key` on retry — large
     /// groups can return substantial payloads.
@@ -207,11 +208,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All user accounts in a given group (admin scope) — the safe variant that honors permission checks server-side.
     /// 
-    /// Manager (live) call. Returns the curated `MT4User` projection
-    /// for every account in the specified group. The platform's "Safe" suffix
-    /// indicates it runs through `RunSafe` with the `Admin` rights
-    /// guard — a manager lacking that permission receives a sensible error
-    /// rather than a connection drop.
+    /// Asks the trade server directly. Returns the curated `MT4User` projection
+    /// for every account in the specified group. The platform checks the manager's `Admin`
+    /// right on this call: a manager without it receives an error instead of a dropped
+    /// connection.
     /// 
     /// Comma-separated group lists are accepted by the platform (it strips
     /// commas and trims whitespace internally); the simplest call pattern
@@ -235,7 +235,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// List backup order files available on the MT4 server for a given mode.
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `BackupInfoOrders(int mode)`. Order-side counterpart of
     /// `BackupInfoUsers` — same shape, different catalog.
     /// Read-only operation.
@@ -257,7 +257,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// List backup user files available on the MT4 server for a given mode.
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `BackupInfoUsers(int mode)`. Returns the catalog of backup
     /// files (filename, size, mtime) — does NOT touch the files themselves.
     /// Read-only operation: safe to call repeatedly.
@@ -283,17 +283,17 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Read trade records out of a backup file (does NOT restore — read-only).
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `BackupRequestOrders(string file, string request)`. Order-side
     /// counterpart of `BackupRequestUsers`. Same caveats:
     /// read-only, full file loaded server-side regardless of `limit`,
-    /// destructive restore is a separate (Wave 4b) operation.
+    /// restoring is `BackupRestoreOrders`, a separate destructive call.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="file">Backup file name (from `BackupInfoOrders`)</param>
     /// <param name="request">Filter request string (empty = all orders)</param>
-    /// <param name="limit">Server-side response cap (1..100000, default 10000)</param>
+    /// <param name="limit">Optional safety bound (1..100000). Omit to read the whole backup; when the file holds more records than the bound the call is refused instead of returning a partial read.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Trade>> BackupRequestOrdersAsync(string file, string? request = null, int? limit = null, CallOptions? options = null)
@@ -312,11 +312,11 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Read user records out of a backup file (does NOT restore — read-only).
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `BackupRequestUsers(string file, string request)`. The platform
     /// extracts records from the named backup file but does NOT write
-    /// them back to the live DB — that requires a separate (destructive)
-    /// `BackupRestoreUsers` call which is part of Wave 4b.
+    /// them back to the live DB — that is `BackupRestoreUsers`, a
+    /// separate and destructive call (see MT4 v2 :: Backup (destructive)).
     /// &lt;br&gt;
     /// Use `BackupInfoUsers` first to discover valid
     /// file names. The optional `request` query
@@ -332,7 +332,7 @@ public sealed partial class MT4Endpoints
     /// </remarks>
     /// <param name="file">Backup file name (from `BackupInfoUsers`)</param>
     /// <param name="request">Filter request string (empty = all users)</param>
-    /// <param name="limit">Server-side response cap (1..100000, default 10000)</param>
+    /// <param name="limit">Optional safety bound (1..100000). Omit to read the whole backup; when the file holds more records than the bound the call is refused instead of returning a partial read.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4User>> BackupRequestUsersAsync(string file, string? request = null, int? limit = null, CallOptions? options = null)
@@ -351,8 +351,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Restore order records into the live MT4 database. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's
-    /// `BackupRestoreOrders(TradeRecord[] trades)`. Returns
+    /// Server-side call to the platform's
+    /// `BackupRestoreOrders(TradeRecordUnsafe[] trades)`. Returns
     /// `MT4TradeRestoreResult[]` — one entry per input trade, with
     /// `Order` (ticket) and `Res` (0 = error, 1 = restored).
     /// Position in the response array matches position in the request.
@@ -382,11 +382,11 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Restore user records into the live MT4 database. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's
-    /// `BackupRestoreUsers(UserRecord[] users)`. Each input
-    /// `MT4UserRestoreInput` is mapped to a fresh `UserRecord`
+    /// Server-side call to the platform's
+    /// `BackupRestoreUsers(UserRecordUnsafe[] users)`. Each input
+    /// `MT4UserRestoreInput` is mapped to a fresh `UserRecordUnsafe`
     /// with the narrow restore field set — secrets, OTP, server-managed
-    /// timestamps, and reserved blobs are NOT carried (see DTO docs).
+    /// timestamps, and reserved blobs are NOT carried (the §MT4User fields are listed on the users page).
     /// &lt;br&gt;
     /// Idempotency-Key header is &lt;b&gt;strongly recommended&lt;/b&gt;: a network
     /// blip during a multi-user restore can leave the client uncertain
@@ -414,21 +414,38 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete IP firewall rule</summary>
     /// <remarks>
-    /// Deletes an entry from the server's IP firewall (Access) configuration table by zero-based row position.
+    /// Deletes an entry from the server's IP firewall (Access) configuration table, identified by
+    /// the range and action it currently carries.
     /// 
-    /// Manager-live POST. Maps to the platform's `CfgDeleteAccess(int pos)`.
-    /// Read the current table via `CfgRequestAccess`, find the target
-    /// row's index, then delete. Destructive — pair with `Idempotency-Key`
-    /// on retry.
+    /// The row is located by the query values and the delete is issued at the
+    /// index the server holds for it, both inside one manager admission, so
+    /// another request of this process cannot move the table between the read
+    /// and the delete. If several rules share the same range and action the
+    /// answer is a Conflict envelope and nothing is deleted. A rule that is
+    /// not found yields a NotFound envelope and nothing is deleted.
+    /// Destructive — pair with `Idempotency-Key` on retry.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the access-rules table</param>
+    /// <param name="ipFrom">Lower bound of the rule to delete</param>
+    /// <param name="ipTo">Upper bound of the rule to delete</param>
+    /// <param name="action">Action value of the rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteAccessAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteAccessAsync(long? ipFrom = null, long? ipTo = null, int? action = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteAccess/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteAccess";
+        var qs = new List<string>();
+        if (ipFrom is not null) qs.Add("ipFrom=" + ipFrom.Value.ToString(CultureInfo.InvariantCulture));
+        if (ipTo is not null) qs.Add("ipTo=" + ipTo.Value.ToString(CultureInfo.InvariantCulture));
+        if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -436,16 +453,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete data-server entry</summary>
     /// <remarks>
-    /// Deletes an entry from the server's access-server (DataServer) configuration table by zero-based row position.
+    /// Deletes an entry from the server's access-server (DataServer) configuration table, identified by its server name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the data-server table</param>
+    /// <param name="server">Server name of the entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteDataServerAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteDataServerAsync(string server, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteDataServer/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteDataServer";
+        var qs = new List<string>();
+        qs.Add("server=" + Uri.EscapeDataString(server));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -453,16 +479,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete feeder config</summary>
     /// <remarks>
-    /// Deletes an entry from the quote/news feeder configuration table by zero-based row position.
+    /// Deletes an entry from the quote/news feeder configuration table, identified by its name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the feeders table</param>
+    /// <param name="name">Name of the feeder to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteFeederAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteFeederAsync(string name, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteFeeder/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteFeeder";
+        var qs = new List<string>();
+        qs.Add("name=" + Uri.EscapeDataString(name));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -470,16 +505,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete gateway account</summary>
     /// <remarks>
-    /// Deletes an STP gateway-account configuration entry by zero-based row position.
+    /// Deletes an STP gateway-account configuration entry, identified by its stable internal Id.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the gateway-accounts table</param>
+    /// <param name="id">Stable internal Id of the gateway-account entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteGatewayAccountAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteGatewayAccountAsync(int? id = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayAccount/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayAccount";
+        var qs = new List<string>();
+        if (id is not null) qs.Add("id=" + id.Value.ToString(CultureInfo.InvariantCulture));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -487,16 +531,27 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete gateway markup</summary>
     /// <remarks>
-    /// Deletes a per-symbol gateway markup rule by zero-based row position.
+    /// Deletes a per-symbol gateway markup rule, identified by its source and symbol.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the gateway-markup table</param>
+    /// <param name="source">Source of the markup rule to delete</param>
+    /// <param name="symbol">Symbol of the markup rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteGatewayMarkupAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteGatewayMarkupAsync(string source, string symbol, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayMarkup/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayMarkup";
+        var qs = new List<string>();
+        qs.Add("source=" + Uri.EscapeDataString(source));
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -504,16 +559,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete gateway rule</summary>
     /// <remarks>
-    /// Deletes an STP execution-routing (gateway) rule by zero-based row position.
+    /// Deletes an STP execution-routing (gateway) rule, identified by its name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the gateway-rules table</param>
+    /// <param name="name">Name of the gateway rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteGatewayRuleAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteGatewayRuleAsync(string name, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayRule/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteGatewayRule";
+        var qs = new List<string>();
+        qs.Add("name=" + Uri.EscapeDataString(name));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -521,16 +585,33 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete holiday entry</summary>
     /// <remarks>
-    /// Deletes a holiday-calendar entry by zero-based row position.
+    /// Deletes a holiday-calendar entry, identified by its date, trading-window start and symbol.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the holiday table</param>
+    /// <param name="year">Year of the entry to delete</param>
+    /// <param name="month">Month of the entry to delete</param>
+    /// <param name="day">Day of the entry to delete</param>
+    /// <param name="from">Trading-window start, in minutes from midnight</param>
+    /// <param name="symbol">Symbol of the entry; empty for a market-wide entry</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteHolidayAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteHolidayAsync(int? year = null, int? month = null, int? day = null, int? @from = null, string? symbol = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteHoliday/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteHoliday";
+        var qs = new List<string>();
+        if (year is not null) qs.Add("year=" + year.Value.ToString(CultureInfo.InvariantCulture));
+        if (month is not null) qs.Add("month=" + month.Value.ToString(CultureInfo.InvariantCulture));
+        if (day is not null) qs.Add("day=" + day.Value.ToString(CultureInfo.InvariantCulture));
+        if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
+        if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -538,16 +619,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete LiveUpdate config</summary>
     /// <remarks>
-    /// Deletes a LiveUpdate service configuration by zero-based row position.
+    /// Deletes a LiveUpdate service configuration, identified by its company name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the live-update table</param>
+    /// <param name="company">Company name of the LiveUpdate entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteLiveUpdateAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteLiveUpdateAsync(string company, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteLiveUpdate/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteLiveUpdate";
+        var qs = new List<string>();
+        qs.Add("company=" + Uri.EscapeDataString(company));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -555,16 +645,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete manager config</summary>
     /// <remarks>
-    /// Deletes a manager-account configuration entry by zero-based row position.
+    /// Deletes a manager-account configuration entry, identified by its login.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the managers table</param>
+    /// <param name="login">Login of the manager account to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteManagerAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteManagerAsync(int? login = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteManager/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteManager";
+        var qs = new List<string>();
+        if (login is not null) qs.Add("login=" + login.Value.ToString(CultureInfo.InvariantCulture));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -572,16 +671,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete symbol config</summary>
     /// <remarks>
-    /// Deletes a symbol configuration entry by zero-based row position. This permanently removes the symbol from the server — pair with `Idempotency-Key` and prefer `SymbolHide` when you only want to suspend visibility.
+    /// Deletes a symbol configuration entry, identified by its name. This permanently removes the symbol from the server — pair with `Idempotency-Key` and prefer `SymbolHide` when you only want to suspend visibility.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the symbols table</param>
+    /// <param name="symbol">Name of the symbol to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteSymbolAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteSymbolAsync(string symbol, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteSymbol/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteSymbol";
+        var qs = new List<string>();
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -589,16 +697,27 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Delete sync rule</summary>
     /// <remarks>
-    /// Deletes a chart-history synchronization rule by zero-based row position.
+    /// Deletes a chart-history synchronization rule, identified by its server and login.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the sync-rules table</param>
+    /// <param name="server">Server name of the sync rule to delete</param>
+    /// <param name="login">Login of the sync rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgDeleteSyncAsync(int pos, CallOptions? options = null)
+    public async Task<bool> CfgDeleteSyncAsync(string server, string login, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteSync/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgDeleteSync";
+        var qs = new List<string>();
+        qs.Add("server=" + Uri.EscapeDataString(server));
+        qs.Add("login=" + Uri.EscapeDataString(login));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -608,18 +727,18 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All firewall (IP access) rules configured on the MT4 server, paginated.
     /// 
-    /// Manager-live read (round-trip). Each entry describes an IP range
+    /// Each entry describes an IP range
     /// (IpFrom..IpTo, widened uint→long for JSON safety) with an Action
-    /// flag and a free-form Comment. Ordering: by (IpFrom, IpTo) ascending.
-    /// Cursor is an opaque base64 string holding the composite key
-    /// "{IpFrom:D10}|{IpTo:D10}" — D10 width matches uint range (max
-    /// 4_294_967_295 = 10 digits) so lexicographic compare matches
-    /// numeric compare, and the '|' delimiter cannot appear in IP values.
+    /// flag and a free-form Comment. Ordering: by the whole row — range, action
+    /// and comment — ascending. The table allows several rules with the same
+    /// range and a different action or comment, so the range alone is not a
+    /// unique page key; the cursor is an opaque token over the full row and a
+    /// page boundary between two equal-range rules does not drop the second.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Access>> CfgRequestAccessAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -638,8 +757,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// MT4 server backup configuration (full + archive + export schedules, watchdog HA pair settings).
     /// 
-    /// Manager-live read (round-trip). Returns the platform's ConBackup as
-    /// MT4Backup DTO — full/archive/export schedule enums and paths, last
+    /// Returns the platform's ConBackup as
+    /// Backup schedule — full/archive/export schedule enums and paths, last
     /// completion timestamps, and HA-watchdog fields. The platform's
     /// `WatchPassword` (slave-server credential) is intentionally
     /// dropped from the v2 contract for security and is NOT present in
@@ -683,9 +802,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List data servers</summary>
     /// <remarks>
-    /// All MT4 access-server (data-server) entries advertised to clients for connection, paginated by Server name.
+    /// All MT4 access-server (data-server) entries advertised to clients for connection, paginated by server name and IP (a name is not unique in the advertised table).
     /// 
-    /// Manager-live read (round-trip). Returns the broker-side advertised
+    /// Returns the broker-side advertised
     /// list of connection endpoints — each entry: Server (host:port),
     /// Ip, Description, IsProxy flag, Priority (0-7 base, 255 = idle),
     /// Loading (UINT_MAX = no reporting), IpInternal, IsWitness flag.
@@ -694,7 +813,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4DataServer>> CfgRequestDataServerAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -711,9 +830,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List feeder configs</summary>
     /// <remarks>
-    /// All quote/news feeder configurations on the MT4 server, paginated by Name.
+    /// All quote/news feeder configurations on the MT4 server, paginated by name and its file/server/login identity.
     /// 
-    /// Manager-live read (round-trip). Each entry: Name, File (loader
+    /// Each entry: Name, File (loader
     /// path), Server (upstream), Login, Keywords (news filter),
     /// Enable flag, DataFeedMode (quotes/news/both), connection timeouts
     /// (Timeout, TimeoutReconnect, TimeoutSleep, AttempsSleep),
@@ -723,7 +842,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Feeder>> CfgRequestFeederAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -742,7 +861,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All STP gateway-account configuration entries on the MT4 server, paginated by stable internal Id.
     /// 
-    /// Manager-live read (round-trip). Each entry describes an external
+    /// Each entry describes an external
     /// MT4 server connection used for STP order routing: public Name, an
     /// internal Id (stable identifier — used as the cursor key), the
     /// external server Login + Address, a NotifyLogins fixed-size array
@@ -753,7 +872,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4GatewayAccount>> CfgRequestGatewayAccountAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -772,17 +891,17 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All MT4 gateway-markup rules (per-symbol bid/ask spread adjustments applied to STP-routed quotes), paginated.
     /// 
-    /// Manager-live read (round-trip). Each entry maps an external Source
+    /// Each entry maps an external Source
     /// (symbol/mask/group) onto a local Symbol with per-side pip markups
-    /// (BidMarkup/AskMarkup). Ordering: by (Source, Symbol) ascending.
-    /// Cursor is an opaque base64 string holding the composite key
-    /// "{Source}|{Symbol}" — MT4 symbol wildcards use `*` and `?`
-    /// (not `|`), so the delimiter is safe.
+    /// (BidMarkup/AskMarkup). Ordering: by (Source, Symbol) ascending. The
+    /// cursor is an opaque token over that pair; sorting and paging use the
+    /// same comparison, so a source name that is a prefix of another does not
+    /// make a page boundary skip rows.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4GatewayMarkup>> CfgRequestGatewayMarkupAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -801,16 +920,16 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All MT4 gateway-rule entries (STP execution routing policies), paginated by Name.
     /// 
-    /// Manager-live read (round-trip). Each rule matches incoming orders
+    /// Each rule matches incoming orders
     /// by RequestSymbol + RequestGroup and routes them to a configured
     /// execution gateway-account (ExeAccountName/ExeAccountId) with
-    /// per-rule slippage and volume limits. Name is assumed unique
-    /// within the rules table and serves as the cursor key.
+    /// per-rule slippage and volume limits. Pages are ordered by name and then
+    /// by the routing fields, so two rules that share a name are both returned.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4GatewayRule>> CfgRequestGatewayRuleAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -827,11 +946,11 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trading groups (live configuration)</summary>
     /// <remarks>
-    /// Manager (live) call returning the group configuration set as stored on
+    /// Asks the trade server and returns the group configuration set as stored on
     /// the MT4 server — the same data the platform persists for
-    /// `CfgUpdateGroup`, unlike the pump-cached `GroupsGet`.
+    /// `CfgUpdateGroup`, unlike the cached `GroupsGet`.
     /// 
-    /// Curated DTO: SMTP credentials and template paths are dropped, and the
+    /// Curated record: SMTP credentials and template paths are dropped, and the
     /// nested security/margin arrays are served by their own endpoints. Order
     /// follows the server response. Typical group counts are small, so no
     /// pagination is needed.
@@ -852,7 +971,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All holiday-calendar entries configured on the MT4 server, paginated.
     /// 
-    /// Manager-live read (round-trip). Holidays describe trading-suspension
+    /// Holidays describe trading-suspension
     /// dates per symbol or symbol-group. Each entry carries date components
     /// (Year/Month/Day), a work-time window (From/To, minutes from midnight,
     /// both 0 for full closure), the affected Symbol (or "All"), a free-form
@@ -867,7 +986,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Holiday>> CfgRequestHolidayAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -884,9 +1003,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List LiveUpdate configs</summary>
     /// <remarks>
-    /// All MT4 LiveUpdate service configurations on the server, paginated by Company name.
+    /// All MT4 LiveUpdate service configurations on the server, paginated by company name and path.
     /// 
-    /// Manager-live read (round-trip). Each entry: Company (cursor key),
+    /// Each entry: Company (cursor key),
     /// Path, Version/Build, MaxConnect, current Connections (read-only),
     /// Type, Enable flag, TotalFiles. The platform's 128-element
     /// per-file Files descriptor table is dropped from this payload
@@ -895,7 +1014,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4LiveUpdate>> CfgRequestLiveUpdateAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -914,7 +1033,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All MT4 manager-account configurations on the connected server, paginated by Login.
     /// 
-    /// Manager-live read (round-trip). Each entry surfaces the manager's
+    /// Each entry surfaces the manager's
     /// Login/Name/Groups/MailBox, the 19 boolean permission rights (Manager,
     /// Money, Broker, Admin, Reports, Trades, MarketWatch, etc.), IP-filter
     /// range, and InfoDepth. Internal platform fields (SecGroups, Unused,
@@ -923,7 +1042,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4ManagerRights>> CfgRequestManagerAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -940,9 +1059,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get plugin config (live)</summary>
     /// <remarks>
-    /// Read the plugin configuration (Manager-live).
+    /// Read the plugin configuration from the trade server.
     /// 
-    /// Manager (live) call to the platform's `CfgRequestPlugin()`.
+    /// Asks the trade server directly.
     /// Returns the full plugin set with their parameter arrays — the
     /// Manager-side equivalent of `PluginsGet` + per-plugin
     /// `PluginParamGet` in one round-trip.
@@ -963,7 +1082,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Full server-side configuration for every symbol on the platform.
     /// 
-    /// Manager (live) call. Heavy response — typical platforms have dozens
+    /// Asks the trade server directly. Heavy response — typical platforms have dozens
     /// to hundreds of symbols, each with a 50+ field `ConSymbol`
     /// structure. Pair with `Idempotency-Key` on retry.
     /// 
@@ -983,8 +1102,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Full server-side configuration for a single symbol by name.
     /// 
-    /// Manager (live) call. Returns NotFound envelope when the symbol is
-    /// not configured on the server. Same DTO shape as `CfgRequestSymbol`'s
+    /// Asks the trade server directly. Returns NotFound envelope when the symbol is
+    /// not configured on the server. Same shape as `CfgRequestSymbol`'s
     /// list element.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -1025,11 +1144,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List sync rules</summary>
     /// <remarks>
-    /// All chart-history synchronization rules configured on the MT4 server, paginated by Server name.
+    /// All chart-history synchronization rules configured on the MT4 server, paginated by server and login.
     /// 
-    /// Manager-live read (round-trip). Each rule pulls historical bars
-    /// from an upstream source — Server (cursor key) + Login identify
-    /// the source, Mode/From/To/Securities define the sync scope, and
+    /// Each rule pulls historical bars
+    /// from an upstream source — Server + Login identify
+    /// the source and together form the page key, so two rules for the same
+    /// server with different logins are both returned. Mode/From/To/Securities define the sync scope, and
     /// TimeCorrection (minutes) adjusts incoming bar timestamps. The
     /// the platform's `Password` (replication credentials) is
     /// intentionally excluded from the v2 contract.
@@ -1037,7 +1157,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Sync>> CfgRequestSyncAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -1056,7 +1176,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Server access-hour matrix (per-hour 7×24 allow/deny grid) from the MT4 server's `ConTime` configuration.
     /// 
-    /// Manager-live read (round-trip). Returns `MT4ServerTime` with
+    /// Returns `MT4ServerTime` with
     /// a flat 168-element `AccessHours` array; each element is 0
     /// (denied) or 1 (allowed) for one hour of the week. Layout:
     /// `index = day*24 + hour`, day 0 = Sunday (MT4 convention).
@@ -1077,18 +1197,30 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder IP firewall rule</summary>
     /// <remarks>
-    /// Reorders an entry in the access-rules table by relative displacement.
+    /// Reorders an entry in the access-rules table by relative displacement, identified by the
+    /// range and action it currently carries.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="ipFrom">Lower bound of the rule to move</param>
+    /// <param name="ipTo">Upper bound of the rule to move</param>
+    /// <param name="action">Action value of the rule to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftAccessAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftAccessAsync(long? ipFrom = null, long? ipTo = null, int? action = null, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftAccess/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftAccess";
         var qs = new List<string>();
+        if (ipFrom is not null) qs.Add("ipFrom=" + ipFrom.Value.ToString(CultureInfo.InvariantCulture));
+        if (ipTo is not null) qs.Add("ipTo=" + ipTo.Value.ToString(CultureInfo.InvariantCulture));
+        if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1098,18 +1230,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder data-server entry</summary>
     /// <remarks>
-    /// Reorders an entry in the data-servers table by relative displacement.
+    /// Reorders an entry in the data-servers table by relative displacement, identified by its server name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="server">Server name of the entry to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftDataServerAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftDataServerAsync(string server, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftDataServer/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftDataServer";
         var qs = new List<string>();
+        qs.Add("server=" + Uri.EscapeDataString(server));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1119,18 +1258,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder feeder config</summary>
     /// <remarks>
-    /// Reorders an entry in the feeders table by relative displacement.
+    /// Reorders an entry in the feeders table by relative displacement, identified by its name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="name">Name of the feeder to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftFeederAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftFeederAsync(string name, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftFeeder/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftFeeder";
         var qs = new List<string>();
+        qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1140,18 +1286,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder gateway account</summary>
     /// <remarks>
-    /// Reorders an entry in the gateway-accounts table by relative displacement.
+    /// Reorders an entry in the gateway-accounts table by relative displacement, identified by its stable internal Id.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="id">Stable internal Id of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftGatewayAccountAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftGatewayAccountAsync(int? id = null, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayAccount/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayAccount";
         var qs = new List<string>();
+        if (id is not null) qs.Add("id=" + id.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1161,18 +1314,27 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder gateway markup</summary>
     /// <remarks>
-    /// Reorders an entry in the gateway-markup table by relative displacement.
+    /// Reorders an entry in the gateway-markup table by relative displacement, identified by its source and symbol.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="source">Source of the rule to move</param>
+    /// <param name="symbol">Symbol of the rule to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftGatewayMarkupAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftGatewayMarkupAsync(string source, string symbol, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayMarkup/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayMarkup";
         var qs = new List<string>();
+        qs.Add("source=" + Uri.EscapeDataString(source));
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1182,18 +1344,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder gateway rule</summary>
     /// <remarks>
-    /// Reorders an entry in the gateway-rules table by relative displacement.
+    /// Reorders an entry in the gateway-rules table by relative displacement, identified by its name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="name">Name of the rule to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftGatewayRuleAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftGatewayRuleAsync(string name, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayRule/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGatewayRule";
         var qs = new List<string>();
+        qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1203,18 +1372,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder trading group</summary>
     /// <remarks>
-    /// Reorders an entry in the trading-groups table by relative displacement.
+    /// Reorders an entry in the trading-groups table by relative displacement, identified by its group name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="group">Name of the group to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftGroupAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftGroupAsync(string group, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGroup/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftGroup";
         var qs = new List<string>();
+        qs.Add("group=" + Uri.EscapeDataString(group));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1224,18 +1400,33 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder holiday entry</summary>
     /// <remarks>
-    /// Reorders an entry in the holiday-calendar table by relative displacement.
+    /// Reorders an entry in the holiday-calendar table by relative displacement, identified by its date, trading-window start and symbol.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="year">Year of the entry to move</param>
+    /// <param name="month">Month of the entry to move</param>
+    /// <param name="day">Day of the entry to move</param>
+    /// <param name="from">Trading-window start, in minutes from midnight</param>
+    /// <param name="symbol">Symbol of the entry; empty for a market-wide entry</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftHolidayAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftHolidayAsync(int? year = null, int? month = null, int? day = null, int? @from = null, string? symbol = null, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftHoliday/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftHoliday";
         var qs = new List<string>();
+        if (year is not null) qs.Add("year=" + year.Value.ToString(CultureInfo.InvariantCulture));
+        if (month is not null) qs.Add("month=" + month.Value.ToString(CultureInfo.InvariantCulture));
+        if (day is not null) qs.Add("day=" + day.Value.ToString(CultureInfo.InvariantCulture));
+        if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
+        if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1245,18 +1436,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder LiveUpdate config</summary>
     /// <remarks>
-    /// Reorders an entry in the live-update table by relative displacement.
+    /// Reorders an entry in the live-update table by relative displacement, identified by its company name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="company">Company name of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftLiveUpdateAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftLiveUpdateAsync(string company, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftLiveUpdate/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftLiveUpdate";
         var qs = new List<string>();
+        qs.Add("company=" + Uri.EscapeDataString(company));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1266,18 +1464,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder manager config</summary>
     /// <remarks>
-    /// Reorders an entry in the managers table by relative displacement.
+    /// Reorders an entry in the managers table by relative displacement, identified by its login.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="login">Login of the manager account to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftManagerAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftManagerAsync(int? login = null, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftManager/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftManager";
         var qs = new List<string>();
+        if (login is not null) qs.Add("login=" + login.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1290,16 +1495,44 @@ public sealed partial class MT4Endpoints
     /// Reorders an entry in the plugins table by relative displacement. Only
     /// the order of the rows changes; plugin parameters are not touched.
     /// 
+    /// The row is identified by the plugin DLL file. Several
+    /// entries can share a file name; in that case name
+    /// selects one of them by its display name. The identity is resolved against
+    /// the plugin configuration read in the same manager admission as the shift,
+    /// in native table order, so a position captured earlier by another host or
+    /// session is never used.
+    /// 
+    /// If the file (together with the name, when supplied) matches no row the
+    /// answer is NotFound and nothing is moved; if it matches more than one row
+    /// the answer is a Conflict and nothing is moved.
+    /// 
+    /// `file` and `name` are validated in bytes of the connection
+    /// encoding against the native field capacity, not in characters; a value
+    /// that does not fit is a validation error and no native call runs.
+    /// 
+    /// This is a breaking change of the v2 contract: the previous `{pos}`
+    /// path segment carried a raw native index from the 32-bit companion host,
+    /// which is not stable across sessions.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="file">Plugin DLL file name of the entry to move (native `file`)</param>
+    /// <param name="name">Plugin display name, when several entries share the file name</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftPluginAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftPluginAsync(string file, string? name = null, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftPlugin/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftPlugin";
         var qs = new List<string>();
+        qs.Add("file=" + Uri.EscapeDataString(file));
+        if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1309,18 +1542,25 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder symbol entry</summary>
     /// <remarks>
-    /// Reorders an entry in the symbols table by relative displacement.
+    /// Reorders an entry in the symbols table by relative displacement, identified by its name.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="symbol">Name of the symbol to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftSymbolAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftSymbolAsync(string symbol, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftSymbol/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftSymbol";
         var qs = new List<string>();
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1330,18 +1570,27 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Reorder sync rule</summary>
     /// <remarks>
-    /// Reorders an entry in the sync-rules table by relative displacement.
+    /// Reorders an entry in the sync-rules table by relative displacement, identified by its server and login.
+    /// &lt;br&gt;
+    /// Only the calls made through this process are serialised with each other.
+    /// Another MT4 session can still change the table concurrently: the SDK
+    /// offers no compare-and-set and no row lock, so such an external change
+    /// remains a risk.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based source row index</param>
+    /// <param name="server">Server name of the sync rule to move</param>
+    /// <param name="login">Login of the sync rule to move</param>
     /// <param name="shift">Relative displacement</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> CfgShiftSyncAsync(int pos, int? shift = null, CallOptions? options = null)
+    public async Task<bool> CfgShiftSyncAsync(string server, string login, int? shift = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftSync/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgShiftSync";
         var qs = new List<string>();
+        qs.Add("server=" + Uri.EscapeDataString(server));
+        qs.Add("login=" + Uri.EscapeDataString(login));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
@@ -1351,29 +1600,36 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update IP firewall rule</summary>
     /// <remarks>
-    /// Update an IP firewall rule at a given list position — Type 1 mutator.
+    /// Update an IP firewall rule, identified by the range and action it currently carries.
     /// 
-    /// Manager (live) call. The platform's `CfgUpdateAccess(cfg, pos)`
-    /// signature requires a position rather than a unique-key lookup (the
-    /// rule table has no stable identifiers — multiple rules can carry the
-    /// same range/action/comment). The v2 endpoint exposes the position as
-    /// a route parameter; callers must read the current list via
-    /// `CfgRequestAccess` first and pass the index of the row to
-    /// update. Flow:
-    /// &lt;list type="number"&gt;&lt;item&gt;Read the live list via `CfgRequestAccess`.&lt;/item&gt;&lt;item&gt;Bounds-check `pos` against the list length — out of
-    /// range yields a NotFound envelope.&lt;/item&gt;&lt;item&gt;Apply DTO overlay onto `list[pos]`.&lt;/item&gt;&lt;item&gt;Write back with `CfgUpdateAccess(merged, pos)`.&lt;/item&gt;&lt;/list&gt;`IpFrom`/`IpTo` in the body must fit in `[0, uint.MaxValue]`
-    /// — out-of-range values are rejected with `errorCode=Validation`
-    /// before anything is written.
+    /// Asks the trade server directly. The rule is identified by the range
+    /// and action it currently carries: the row is located by the
+    /// ipFrom, ipTo and
+    /// action query values the read shows. Flow:
+    /// &lt;list type="number"&gt;&lt;item&gt;Read the live rule list from the trade server.&lt;/item&gt;&lt;item&gt;Find the row whose range and action match the query — no
+    /// match yields a NotFound envelope and nothing is written.&lt;/item&gt;&lt;item&gt;Apply the request over that row.&lt;/item&gt;&lt;item&gt;Write the result back.&lt;/item&gt;&lt;/list&gt;
+    /// If several rules share the same range and action, the first one the
+    /// read returns is the one updated. `IpFrom`/`IpTo` in
+    /// the body must fit in `[0, uint.MaxValue]`; out-of-range values
+    /// are rejected with `error.code` = `Validation` before
+    /// anything is written.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the firewall list</param>
-    /// <param name="body">Replacement contents for the row at pos</param>
+    /// <param name="body">Replacement contents for the matched row</param>
+    /// <param name="ipFrom">Current lower bound of the rule to update</param>
+    /// <param name="ipTo">Current upper bound of the rule to update</param>
+    /// <param name="action">Current action value of the rule to update</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT4Access?> CfgUpdateAccessAsync(int pos, MT4Access body, CallOptions? options = null)
+    public async Task<MT4Access?> CfgUpdateAccessAsync(MT4Access body, long? ipFrom = null, long? ipTo = null, int? action = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateAccess/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateAccess";
+        var qs = new List<string>();
+        if (ipFrom is not null) qs.Add("ipFrom=" + ipFrom.Value.ToString(CultureInfo.InvariantCulture));
+        if (ipTo is not null) qs.Add("ipTo=" + ipTo.Value.ToString(CultureInfo.InvariantCulture));
+        if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4AccessApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -1381,14 +1637,14 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update backup config</summary>
     /// <remarks>
-    /// Update server backup configuration — Type 1 mutator.
+    /// Update server backup configuration.
     /// 
-    /// Manager (live) call. Reads the current `ConBackup`, overlays
+    /// Asks the trade server directly. Reads the current `ConBackup`, overlays
     /// the fields in `MT4Backup` onto it, and writes back via
     /// `CfgUpdateBackup`. Two classes of preserved fields:
     /// &lt;list type="bullet"&gt;&lt;item&gt;&lt;b&gt;Slave-server credential&lt;/b&gt; — `WatchPassword` stays
     /// whatever the platform read live. It is unreachable from the
-    /// v2 request body (DTO does not expose it).&lt;/item&gt;&lt;item&gt;&lt;b&gt;Last-completion timestamps&lt;/b&gt; — `FullBackupLastTime`,
+    /// v2 request body (the request does not carry it).&lt;/item&gt;&lt;item&gt;&lt;b&gt;Last-completion timestamps&lt;/b&gt; — `FullBackupLastTime`,
     /// `ArchiveLastTime`, `ExportLastTime`, `WatchTimestamp`.
     /// Server-derived runtime state that clients must not overwrite.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4Backup` in the response.
@@ -1414,7 +1670,7 @@ public sealed partial class MT4Endpoints
     /// fields, omitting the key keeps the value while sending `""` clears it. A body without
     /// any field is rejected.
     /// 
-    /// Preserved fields the DTO does not touch:
+    /// Fields the request does not carry:
     /// &lt;list type="bullet"&gt;&lt;item&gt;Runtime counters (LastOrder, LastLogin, LostLogin,
     /// optimization timestamps, overnight rollover state).&lt;/item&gt;&lt;item&gt;Protocol identity (ServerVersion, ServerBuild).&lt;/item&gt;&lt;item&gt;Bind / web address arrays (variable-length nested
     /// collections — own endpoints planned).&lt;/item&gt;&lt;item&gt;Demo-account subsystem, paths, rollover/statement modes
@@ -1438,9 +1694,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update data-server entry</summary>
     /// <remarks>
-    /// Update a DataServer (access-server) entry at a given list position — Type 1 mutator.
+    /// Update a DataServer (access-server) entry, identified by its server name.
     /// 
-    /// Same position-based read-modify-write pattern as
+    /// The read endpoint re-sorts the table, so the row position is not a
+    /// stable identity; the row is located by the server
+    /// name the read shows and the platform call is issued at the index the
+    /// server reports for it. Same read-modify-write flow as
     /// `CfgUpdateAccess`. Preserves internal padding
     /// (`Reserved1`, `Reserved2`) and the `Next` pointer.
     /// `Loading`/`IpInternal` in the body must fit in
@@ -1448,13 +1707,16 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the DataServer list</param>
-    /// <param name="body">Replacement contents for the row at pos</param>
+    /// <param name="body">Replacement contents for the matched row</param>
+    /// <param name="server">Current server name of the entry to update</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT4DataServer?> CfgUpdateDataServerAsync(int pos, MT4DataServer body, CallOptions? options = null)
+    public async Task<MT4DataServer?> CfgUpdateDataServerAsync(MT4DataServer body, string server, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateDataServer/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateDataServer";
+        var qs = new List<string>();
+        qs.Add("server=" + Uri.EscapeDataString(server));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4DataServerApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -1462,9 +1724,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update feeder config</summary>
     /// <remarks>
-    /// Update a quote/news feeder configuration — Type 1 mutator.
+    /// Update a quote/news feeder configuration.
     /// 
-    /// Manager (live) call. Feeder configurations are paged on the read
+    /// Asks the trade server directly. Feeder configurations are paged on the read
     /// side (see `CfgRequestFeeder`); the v2 contract identifies a
     /// feeder by its `Name`. Same read-modify-write flow as
     /// `CfgUpdateSync`; the datafeed credential (`Password`)
@@ -1485,13 +1747,13 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update gateway account</summary>
     /// <remarks>
-    /// Update an STP gateway-account entry — Type 1 mutator.
+    /// Update an STP gateway-account entry.
     /// 
-    /// Manager (live) call. Gateway-account entries are paged on the read
+    /// Asks the trade server directly. Gateway-account entries are paged on the read
     /// side (see `CfgRequestGatewayAccount`); the v2 contract
     /// identifies an entry by its stable internal `Id`. Flow:
     /// &lt;list type="number"&gt;&lt;item&gt;Read the current list via `CfgRequestGatewayAccount`.&lt;/item&gt;&lt;item&gt;Find the entry whose `Id` matches the body. Missing
-    /// entry → NotFound envelope.&lt;/item&gt;&lt;item&gt;Apply DTO overlay onto the matched entry — the STP MT4
+    /// entry → NotFound envelope.&lt;/item&gt;&lt;item&gt;Apply the request over the matched entry — the STP MT4
     /// credential (`Password`) carried by the live struct is
     /// preserved.&lt;/item&gt;&lt;item&gt;Write the merged struct back.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4GatewayAccount` in the response.
@@ -1511,9 +1773,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update gateway markup</summary>
     /// <remarks>
-    /// Update a gateway markup rule — Type 1 mutator.
+    /// Update a gateway markup rule.
     /// 
-    /// Manager (live) call. Markup rules are paged on the read side (see
+    /// Asks the trade server directly. Markup rules are paged on the read side (see
     /// `CfgRequestGatewayMarkup`); the v2 contract identifies a rule
     /// by the composite key `(Source, Symbol)` (same cursor key the
     /// read endpoint uses). Same read-modify-write flow as
@@ -1535,9 +1797,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update gateway rule</summary>
     /// <remarks>
-    /// Update an STP gateway-rule entry — Type 1 mutator.
+    /// Update an STP gateway-rule entry.
     /// 
-    /// Manager (live) call. Gateway rules are paged on the read side (see
+    /// Asks the trade server directly. Gateway rules are paged on the read side (see
     /// `CfgRequestGatewayRule`); the v2 contract identifies a rule
     /// by its public `Name`. Same read-modify-write flow; the two
     /// platform reserved padding blocks (`RequestRreserved` 32-int,
@@ -1566,7 +1828,8 @@ public sealed partial class MT4Endpoints
     /// is left out keeps its server value; for the string fields, omitting the key keeps the
     /// value while sending `""` clears it. Fields the body cannot carry (SMTP credentials,
     /// templates, the securities hash, reserved and nested arrays) keep their server values. A
-    /// body with the group name but no field to change is rejected.
+    /// body with the group name but no field to change is rejected, and a string that does not
+    /// fit the platform's fixed buffer is refused with the field name instead of being cut.
     /// 
     /// Idempotency-Key strongly recommended: the change applies to every
     /// account in the group at once.
@@ -1586,22 +1849,37 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update holiday entry</summary>
     /// <remarks>
-    /// Update a holiday-calendar entry at a given list position — Type 1 mutator.
+    /// Update a holiday-calendar entry, identified by its date, trading-window start and symbol.
     /// 
-    /// Position-based read-modify-write. The platform stores `Enable`
-    /// as `int` (0/1) — the DTO surfaces it as `bool`; the
-    /// mapper bridges with a `BoolToInt` helper. The 13-int
-    /// `Reserved` padding and `Next` pointer are preserved.
+    /// The read endpoint re-sorts the table (date first), so the platform
+    /// position is not a stable identity: the row is located by
+    /// year, month, day,
+    /// from and symbol as the read
+    /// shows them, and the platform call is issued at the index the server
+    /// reports for that row. The platform stores `Enable` as `int`
+    /// (0/1); here it is a `bool`. The 13-int `Reserved` padding
+    /// and `Next` pointer are preserved.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the holiday list</param>
-    /// <param name="body">Replacement contents for the row at pos</param>
+    /// <param name="body">Replacement contents for the matched row</param>
+    /// <param name="year">Current year of the entry to update</param>
+    /// <param name="month">Current month of the entry to update</param>
+    /// <param name="day">Current day of the entry to update</param>
+    /// <param name="from">Current trading-window start, in minutes from midnight</param>
+    /// <param name="symbol">Current symbol of the entry; empty for a market-wide entry</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT4Holiday?> CfgUpdateHolidayAsync(int pos, MT4Holiday body, CallOptions? options = null)
+    public async Task<MT4Holiday?> CfgUpdateHolidayAsync(MT4Holiday body, int? year = null, int? month = null, int? day = null, int? @from = null, string? symbol = null, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateHoliday/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateHoliday";
+        var qs = new List<string>();
+        if (year is not null) qs.Add("year=" + year.Value.ToString(CultureInfo.InvariantCulture));
+        if (month is not null) qs.Add("month=" + month.Value.ToString(CultureInfo.InvariantCulture));
+        if (day is not null) qs.Add("day=" + day.Value.ToString(CultureInfo.InvariantCulture));
+        if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
+        if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4HolidayApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -1609,9 +1887,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update LiveUpdate config</summary>
     /// <remarks>
-    /// Update a LiveUpdate service configuration — Type 1 mutator.
+    /// Update a LiveUpdate service configuration.
     /// 
-    /// Manager (live) call. LiveUpdate entries are paged on the read side
+    /// Asks the trade server directly. LiveUpdate entries are paged on the read side
     /// (see `CfgRequestLiveUpdate`); the v2 contract identifies an
     /// entry by its `Company` field (same cursor key the read
     /// endpoint uses). Flow: read live list → match by `Company` →
@@ -1634,19 +1912,19 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update manager config</summary>
     /// <remarks>
-    /// Update a manager-account configuration — Type 1 mutator.
+    /// Update a manager-account configuration.
     /// 
-    /// Manager (live) call. Manager-account entries are paged on the read
+    /// Asks the trade server directly. Manager-account entries are paged on the read
     /// side (see `CfgRequestManager`); the v2 contract identifies an
     /// entry by `Login`. Flow: read live list → match by Login →
     /// overlay (19 permission flags + IP filter + MailBox/Groups/InfoDepth)
     /// → write back. The platform's `Name` (read-only — server sets
     /// it), `SecGroups` (32-entry permission table), `ExpTime`,
     /// `Unused`, and `Reserved` are preserved.
-    /// &lt;br&gt;`IpFrom`/`IpTo` in the body are `long` (DTO widens
+    /// &lt;br&gt;`IpFrom`/`IpTo` in the body are `long` (the field widens
     /// the platform's `uint` for safe JSON numerics) — values outside
     /// `[0, uint.MaxValue]` are rejected with
-    /// `errorCode=Validation` before anything is written.
+    /// `error.code` = `Validation` before anything is written.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -1664,9 +1942,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update plugin config</summary>
     /// <remarks>
-    /// Update plugin configuration (Manager-live).
+    /// Update the plugin configuration on the trade server.
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `CfgUpdatePlugin(ConPlugin cp, PluginCfg[] cfgs)`. Body is
     /// `MT4PluginParam` — the plugin metadata plus its parameter
     /// array. Returns a bare-bool envelope.
@@ -1686,23 +1964,23 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update symbol config</summary>
     /// <remarks>
-    /// Update a symbol's full configuration — Type 1 mutator with secret-preservation read.
+    /// Update a symbol's full configuration — with secret-preservation read.
     /// 
-    /// Completes the User/Group/Symbol Type 1 mutator triad. Same flow as
+    /// The symbol counterpart of the account and group patches. Same flow as
     /// `UserRecordUpdate` and `CfgUpdateGroup`: read the existing
     /// `ConSymbol` from MT4 server, overlay the
-    /// `MT4SymbolConfigUpdate` DTO over it, write the merged structure
+    /// `MT4SymbolConfigUpdate` request over it, write the merged structure
     /// back. Preserves the `Sessions` nested array, reserved/unused
     /// padding, and server-derived fields (`Count`, `CountOriginal`,
     /// `FilterCounter`, `Point`, `Multiply`, tick-value pair)
-    /// — those are `[MapperIgnoreTarget]`'d on the mapper.
+    /// Those are not changed by this call.
     /// 
     /// Idempotency-Key strongly recommended.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="symbol">Symbol name (path parameter, max 12 chars, immutable identity)</param>
-    /// <param name="body">Replacement fields. Omitted-from-DTO fields are preserved server-side.</param>
+    /// <param name="body">Replacement fields. Omitted fields are preserved server-side.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4SymbolConfig?> CfgUpdateSymbolAsync(string symbol, MT4SymbolConfigUpdate body, CallOptions? options = null)
@@ -1715,20 +1993,26 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update symbol group</summary>
     /// <remarks>
-    /// Update a symbol group at a given list position — Type 1 mutator.
+    /// Update a symbol group, identified by its name.
     /// 
-    /// Position-based read-modify-write. `ConSymbolGroup` has no
+    /// The read endpoint re-sorts the table by name, so the platform position is
+    /// not a stable identity: the row is located by the
+    /// name the read shows and the platform call is issued at
+    /// the index the server reports for it. `ConSymbolGroup` has no
     /// reserved padding or internal pointers, so the overlay is trivial.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="pos">Zero-based row index in the symbol-group list</param>
-    /// <param name="body">Replacement contents for the row at pos</param>
+    /// <param name="body">Replacement contents for the matched row</param>
+    /// <param name="name">Current name of the group to update</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT4SymbolGroup?> CfgUpdateSymbolGroupAsync(int pos, MT4SymbolGroup body, CallOptions? options = null)
+    public async Task<MT4SymbolGroup?> CfgUpdateSymbolGroupAsync(MT4SymbolGroup body, string name, CallOptions? options = null)
     {
-        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateSymbolGroup/{pos.ToString(CultureInfo.InvariantCulture)}";
+        var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateSymbolGroup";
+        var qs = new List<string>();
+        qs.Add("name=" + Uri.EscapeDataString(name));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4SymbolGroupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -1736,13 +2020,13 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update sync rule</summary>
     /// <remarks>
-    /// Update a chart-history synchronization rule — Type 1 mutator.
+    /// Update a chart-history synchronization rule.
     /// 
-    /// Manager (live) call. Sync configurations are paged on the read
+    /// Asks the trade server directly. Sync configurations are paged on the read
     /// side (see `CfgRequestSync`); the v2 contract identifies a
     /// rule by the composite key `(Server, Login)`. Flow:
     /// &lt;list type="number"&gt;&lt;item&gt;Read the current list via `CfgRequestSync`.&lt;/item&gt;&lt;item&gt;Find the entry whose `(Server, Login)` matches the
-    /// body. Missing entry → NotFound envelope.&lt;/item&gt;&lt;item&gt;Apply DTO overlay onto the matched entry — the
+    /// body. Missing entry → NotFound envelope.&lt;/item&gt;&lt;item&gt;Apply the request over the matched entry — the
     /// replication credential (`Password`) carried by the
     /// live struct is preserved.&lt;/item&gt;&lt;item&gt;Write the merged struct back.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4Sync` in the response.
@@ -1762,9 +2046,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update access-hour matrix</summary>
     /// <remarks>
-    /// Update the 7×24 access-hour matrix — Type 1 mutator.
+    /// Update the 7×24 access-hour matrix.
     /// 
-    /// Manager (live) call. Reads the current `ConTime`, replaces the
+    /// Asks the trade server directly. Reads the current `ConTime`, replaces the
     /// 168-hour access matrix with the supplied `AccessHours`, and
     /// writes back. The platform's internal `DaysControl` (server
     /// housekeeping) and `Reserved` (forward-compat padding) fields
@@ -1772,9 +2056,9 @@ public sealed partial class MT4Endpoints
     /// 
     /// `AccessHours` must be exactly 168 entries long; index =
     /// `day * 24 + hour` with day 0 = Sunday. Each value is
-    /// `0` (denied) or `1` (allowed) — any other value is
-    /// passed through verbatim (the platform does not validate, and
-    /// MT4 may treat anything non-zero as allowed depending on build).
+    /// `0` (denied) or `1` (allowed); any other value is refused,
+    /// because the platform would accept it and MT4 may treat it as allowed
+    /// depending on build.
     /// 
     /// Echoes the merged `MT4ServerTime` in the response.
     /// 
@@ -1795,10 +2079,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Append OHLC bars to a symbol's chart history — POST destructive.
     /// 
-    /// Manager (live) call that appends the provided bars to the symbol's
+    /// Asks the trade server to append the provided bars to the symbol's
     /// historical chart for the given `period`. The platform looks up the
     /// symbol's scale (`Multiply`/`Digits`) internally to encode the
-    /// float OHLC values back into native integer prices.
+    /// float OHLC values back into platform integer prices.
     /// 
     /// Idempotency-Key strongly recommended — duplicate writes can corrupt the
     /// historical data series.
@@ -1825,7 +2109,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Delete OHLC bars from a symbol's chart history — POST destructive.
     /// 
-    /// Manager (live) call. Removes bars whose `Time` matches the
+    /// Asks the trade server directly. Removes bars whose `Time` matches the
     /// entries in `Rates` for the given `period`. Only the bar
     /// timestamp is consulted server-side; OHLC values can be zero.
     /// 
@@ -1855,7 +2139,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// OHLC chart bars for a symbol over a date range.
     /// 
-    /// Manager (live) call. Resolves the symbol's `ConSymbol` first
+    /// Asks the trade server directly. Resolves the symbol's `ConSymbol` first
     /// (needed by the platform to set scale/digits), then asks for bars of
     /// the given `period` in the date window. `mode` defaults to
     /// `RangeInExcludeOutOfRage` — bars whose time falls strictly
@@ -1888,7 +2172,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Overwrite existing OHLC bars in a symbol's chart history — POST destructive.
     /// 
-    /// Manager (live) call. Replaces bars at the timestamps provided in
+    /// Asks the trade server directly. Replaces bars at the timestamps provided in
     /// `Rates` for the given `period`. Bars whose timestamps don't
     /// match an existing bar are silently ignored by the MT4 server.
     /// 
@@ -1916,7 +2200,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// End-of-day balance/equity/PnL snapshots for a batch of account logins within a date window — the broker daily-report data set, flat shape (one row per (login, day) pair).
     /// 
-    /// Manager-live read (round-trip to MT4 server). Pass logins as repeated
+    /// (round-trip to MT4 server). Pass logins as repeated
     /// query parameters: `?logins=1001&amp;logins=1002&amp;logins=1003`.
     /// Server-side billing counts this as one Manager request regardless of
     /// batch size — prefer one batched call over a per-login loop.
@@ -1935,18 +2219,18 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
-    /// <param name="to">Window end (UTC, ISO 8601 — required)</param>
+    /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
+    /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="logins">Account logins to include (repeat the query              parameter — must be non-empty)</param>
-    /// <param name="name">Report template name (max 31 chars). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
+    /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT4DailyReport>> DailyReportsRequestAsync(DateTimeOffset? @from = null, DateTimeOffset? @to = null, IReadOnlyList<int>? logins = null, string? name = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT4DailyReport>> DailyReportsRequestAsync(DateTimeOffset @from, DateTimeOffset @to, IReadOnlyList<int> logins, string? name = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/DailyReportsRequest";
         var qs = new List<string>();
-        if (@from is not null) qs.Add("from=" + Uri.EscapeDataString(@from.Value.ToString("O", CultureInfo.InvariantCulture)));
-        if (@to is not null) qs.Add("to=" + Uri.EscapeDataString(@to.Value.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("from=" + Uri.EscapeDataString(@from.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("to=" + Uri.EscapeDataString(@to.ToString("O", CultureInfo.InvariantCulture)));
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
@@ -1959,7 +2243,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Same data set as `DailyReportsRequest`, but server-side grouped by login. Convenience shape for clients that pivot the data per-account (per-day rollups, account dashboards).
     /// 
-    /// Manager-live read — single round-trip to MT4 server, identical billing
+    /// Single round-trip to the trade server, identical billing
     /// cost to `DailyReportsRequest`. The platform returns a sorted-list
     /// of sorted-lists (by login, then by date); the v2 envelope flattens
     /// the inner list to a chronologically-ordered `MT4DailyReport`
@@ -1971,18 +2255,18 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
-    /// <param name="to">Window end (UTC, ISO 8601 — required)</param>
+    /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
+    /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="logins">Account logins to include (repeat the query              parameter — must be non-empty)</param>
-    /// <param name="name">Report template name (max 31 chars). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
+    /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<Dictionary<string, List<MT4DailyReport>?>?> DailyReportsRequestExAsync(DateTimeOffset? @from = null, DateTimeOffset? @to = null, IReadOnlyList<int>? logins = null, string? name = null, CallOptions? options = null)
+    public async Task<Dictionary<string, List<MT4DailyReport>?>?> DailyReportsRequestExAsync(DateTimeOffset @from, DateTimeOffset @to, IReadOnlyList<int> logins, string? name = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/DailyReportsRequestEx";
         var qs = new List<string>();
-        if (@from is not null) qs.Add("from=" + Uri.EscapeDataString(@from.Value.ToString("O", CultureInfo.InvariantCulture)));
-        if (@to is not null) qs.Add("to=" + Uri.EscapeDataString(@to.Value.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("from=" + Uri.EscapeDataString(@from.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("to=" + Uri.EscapeDataString(@to.ToString("O", CultureInfo.InvariantCulture)));
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
@@ -1995,14 +2279,14 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Drains the daily-report snapshot opened by the most recent `DailySyncStart` call. Returns every record reserved by the server in that sync session.
     /// 
-    /// Manager-live POST (consumes server-side session state — the snapshot
-    /// is dropped after a successful read). Empty payload (`[]`) is a
-    /// valid response when the snapshot held no records; this is NOT an
-    /// error.
+    /// (consumes server-side session state — the snapshot
+    /// is dropped after a successful read). An empty read is answered as an
+    /// OutcomeUnknown error, because the native answer carries no status:
+    /// an empty snapshot cannot be distinguished from an unreported read.
     /// 
     /// Call `DailySyncStart` first; calling `DailySyncRead` without
     /// a prior `DailySyncStart` may return an empty list or a non-Ok
-    /// `managerAPICode` depending on server build.
+    /// `error.managerCode` depending on server build.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2020,13 +2304,13 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Opens a server-side incremental sync session for daily reports modified at or after timestamp. Follow up with `DailySyncRead` to retrieve the snapshot.
     /// 
-    /// Manager-live POST (modifies server-side session state). The two-call
+    /// (modifies server-side session state). The two-call
     /// cycle `DailySyncStart → DailySyncRead` is the broker pattern for
     /// pulling only-changed-since-last-poll daily reports; pass
     /// `timestamp=0` to request all records.
     /// 
     /// `timestamp` is a Unix epoch second (int32) in MT4 server-local
-    /// time, not UTC. Platform marshals it directly to `__time32_t` —
+    /// time, not UTC. It is a 32-bit value —
     /// pre-1970 / post-2038 values are out of range.
     /// 
     /// Returns a bare success envelope (no payload); the actual data comes
@@ -2052,12 +2336,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Checks whether a trading group exists on the connected MT4 server. Useful as a validation pre-flight before creating users, moving users between groups, or wiring up automated provisioning.
     /// 
-    /// Manager-live read. The platform's `EnsureGroupNameExist` helper
-    /// is internal/private, so this v2 endpoint re-implements the check
-    /// directly: enumerate the full group catalog via
-    /// `GroupsRequest` and look up the key. The same Manager request
-    /// is incurred either way; there is no cheaper "exists" call in the
-    /// MT4 trade-server surface.
+    /// The check enumerates the group catalog and looks the name up; there is no cheaper call for it
+    /// on the trade-server surface, so it costs the same as listing the groups.
     /// 
     /// Returns `true` if the group is configured on the server,
     /// `false` otherwise. Group lookup is case-sensitive (MT4 group
@@ -2123,7 +2403,7 @@ public sealed partial class MT4Endpoints
     /// Pass arbitrary binary payload to the MT4 server's plugin pipeline.
     /// 
     /// &lt;br&gt;
-    /// Manager (live) call via the platform's
+    /// Server-side call via the platform's
     /// `ExternalCommandCustom&lt;byte[], byte[]&gt;` overload with a
     /// pass-through byte-array marshaller. The first installed plugin
     /// that returns `RET_OK` wins; its response bytes become the
@@ -2131,17 +2411,9 @@ public sealed partial class MT4Endpoints
     /// &lt;br&gt;
     /// Wire format: `byte[]` serializes as base64 in JSON. Clients
     /// agree with the plugin author on the binary layout.
-    /// &lt;br&gt;&lt;b&gt;Why sidecar-only:&lt;/b&gt; the platform's binary variants rely on
-    /// `Marshal.SizeOf` + native `ExternalCommand` dispatch.
-    /// On `mtmanapi64.dll` the signed/unsigned marshalling
-    /// diverges from `mtmanapi.dll` — same payload byte-for-byte
-    /// can decode differently on x64. The x86 sidecar process loads the
-    /// 32-bit DLL where the marshalling is the original one.
     /// &lt;br&gt;
-    /// The platform's third `ExternalCommandCustom` overload that
-    /// takes an `ICustomSerializer` interface is genuinely not
-    /// REST-translatable — it requires the caller to provide C#
-    /// serialization logic in-process. Not exposed.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -2161,7 +2433,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Plugin custom-command channel with JSON payload in both directions.
     /// 
-    /// Manager (live) call wrapping `ExternalCommandJSON`. The MT4
+    /// Server-side call wrapping `ExternalCommandJSON`. The MT4
     /// server forwards the body to whichever installed plugin claims the
     /// command first; the first plugin returning `RET_OK` wins and its
     /// response becomes the v2 payload. The request body is sent verbatim
@@ -2195,7 +2467,7 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Patch trading group</summary>
     /// <remarks>
-    /// Type 2 mutator — partial update of a trading group. Same semantics as `UserRecordPatch`; see that endpoint for the read-merge- write flow and forwards-compat behavior.
+    /// Partial update of a trading group: only the fields you send change. Same read-merge-write flow as the account patch: a patch must carry at least one known field, unknown keys and values of the wrong type are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -2213,9 +2485,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get trading group (cached)</summary>
     /// <remarks>
-    /// Single trading group configuration by name (pump-cached).
+    /// Single trading group configuration by name (cached).
     /// 
-    /// Pump-cached lookup. Returns NotFound envelope if no group with the
+    /// Cached lookup. Returns NotFound envelope if no group with the
     /// given name exists. Group names are case-sensitive — the platform does
     /// an exact dictionary lookup.
     /// 
@@ -2236,7 +2508,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Security-group entries (`SecGroups[32]`) for one trading group.
     /// 
-    /// Pump-cached read. Returns the full 32-element array; entries whose
+    /// Cached read. Returns the full 32-element array; entries whose
     /// `Trade` and `Show` are both 0 are placeholders (the platform
     /// reserves the slot for the symbol-group regardless of whether the
     /// group is configured to trade it). Filter on the client side.
@@ -2258,10 +2530,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Special-securities margin overrides (`SecMargins`) for one group.
     /// 
-    /// Pump-cached read. Returns the first `SecMarginsTotal` entries of
+    /// Cached read. Returns the first `SecMarginsTotal` entries of
     /// the platform's 128-element `SecMargins` array — the trailing
     /// slots are always uninitialised padding. `SecMarginsTotal` itself
-    /// is part of the parent `MT4Group` DTO.
+    /// is part of the parent `MT4Group` record.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2278,12 +2550,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trading groups (cached)</summary>
     /// <remarks>
-    /// All trading groups configured on the MT4 server from the pump cache.
+    /// All trading groups configured on the MT4 server from the cached copy.
     /// 
-    /// Pump-cached read. Curated DTO drops SMTP credentials, template paths,
-    /// and nested SecGroups/SecMargins arrays (those get dedicated v2
-    /// endpoints in a later wave). Typical group counts are small (dozens),
-    /// so no pagination is needed.
+    /// Cached read. Curated record drops SMTP credentials, template paths,
+    /// and nested SecGroups/SecMargins arrays (those are read with
+    /// `GroupSecGroupsGet` and `GroupSecMarginsGet`). Typical group
+    /// counts are small (dozens), so no pagination is needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2299,12 +2571,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trading groups (live)</summary>
     /// <remarks>
-    /// Manager (live) call returning a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64.
+    /// Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Group>> GroupsRequestAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -2323,7 +2595,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Recompute and patch internal consistency of a symbol's chart history.
     /// 
-    /// Manager (live) call. The MT4 server walks the symbol's full bar
+    /// Asks the trade server directly. The MT4 server walks the symbol's full bar
     /// history for every period and fixes inconsistencies (gaps, broken
     /// OHLC relationships, mismatched aggregates). Returns the count of
     /// bars that the server corrected — zero is a valid result (history
@@ -2351,7 +2623,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Server journal (log) entries for a date window.
     /// 
-    /// Manager (live) call — round-trips to MT4 server. Returns log entries
+    /// Round-trips to the trade server. Returns log entries
     /// in `[from, to]` range filtered by `mode` and an optional
     /// free-text `filter`. Defaults: `mode = Full`, `to = now`
     /// (server time).
@@ -2386,11 +2658,12 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Check a license name against the MT4 server's license registry — admin-only read.
     /// 
-    /// Manager (live) call to the platform's `LicenseCheck(name)`.
-    /// Returns a bare `bool` payload: `true` when the platform's
-    /// result code is `Ok`, indicating the license is recognized;
-    /// `false` on any non-Ok code (covers both "license not found"
-    /// and "manager lacks permission to query the license registry").
+    /// Asks the trade server directly.
+    /// Returns a bare `bool` payload: `true` when the license is in
+    /// the server's registry, `false` when the server says the name is not
+    /// there. Any other failure of the check (connection, rights, server
+    /// malfunction) is an error envelope carrying the trade-server code — it is
+    /// not reported as "license absent".
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2416,6 +2689,10 @@ public sealed partial class MT4Endpoints
     /// that connection is re-established. Other connections of the same trade
     /// platform, and other trade platforms, are not affected.
     /// 
+    /// The platform has no status channel for this call: the answer is a bare
+    /// `true` when the SDK call returned, not a confirmation that the
+    /// server applied the mode.
+    /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="body">Mode to apply</param>
@@ -2435,10 +2712,12 @@ public sealed partial class MT4Endpoints
     /// connection that serves this request: the result code, the source and
     /// the message supplied in the body.
     /// 
-    /// The call has no return value of its own — the platform reports
-    /// success by returning at all — so the answer is a bare `true` once
-    /// the entry is filed. Logging must be enabled on the connection (see
-    /// `LogsMode`) for the entry to be kept.
+    /// The platform has no status channel for this call: the answer is a bare
+    /// `true` when the SDK call returned, not a confirmation that the
+    /// server kept the entry. The answer is an error when the call was
+    /// refused (for example text the connection code page cannot encode) or
+    /// when no status was reported. Logging must be enabled on the connection
+    /// (see `LogsMode`) for the entry to be kept.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2455,9 +2734,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get last mail path</summary>
     /// <remarks>
-    /// Path of the most recent mail received in the pump cache.
+    /// Path of the most recent mail received in the cached copy.
     /// 
-    /// Pump-cached read — returns the path/identifier of the last mail.
+    /// Cached read — returns the path/identifier of the last mail.
     /// Empty string when no mail has been received yet on the connection.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2476,7 +2755,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Send an email to one or more client logins. Requires 'Email' admin right.
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `MailSend(MailBox mail, ICollection&lt;int&gt; logins)`.
     /// The call is not available in the 64-bit build,
     /// so this endpoint exists only in the sidecar build.
@@ -2498,7 +2777,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// List all mail messages currently stored on the MT4 server.
     /// 
-    /// Manager (live) call to the platform's `MailsRequest()`.
+    /// Asks the trade server directly.
     /// Returns the server-side mailbox store as a flat list of
     /// `MT4MailBox` entries. Read-only; no batching parameters
     /// (the platform has no native pagination).
@@ -2561,9 +2840,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get account margin (cached)</summary>
     /// <remarks>
-    /// Margin level for a single account from the pump cache.
+    /// Margin level for a single account from the cached copy.
     /// 
-    /// Pump variant — two-step lookup: `UserRecordGet` to resolve the
+    /// Cached variant — two-step lookup: `UserRecordGet` to resolve the
     /// account's group, then `MarginLevelGet(login, group)`. Returns
     /// NotFound envelope if the account is unknown or has no open trades.
     /// For a live round-trip use MarginLevelRequest.
@@ -2585,10 +2864,9 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Margin level for a single account — live round-trip to MT4 server.
     /// 
-    /// Manager variant — bypasses the pump cache and asks the MT4 server
-    /// directly. Slower than `MarginLevelGet` but always fresh. Cost-
-    /// equivalent to other live Manager calls (billed per request, unlike
-    /// pump reads).
+    /// Asks the trade server directly instead of answering from the live connection's cache.
+    /// Slower than `MarginLevelGet`, but always fresh. Counts as one API call, like any other
+    /// request.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2605,9 +2883,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List account margins (cached)</summary>
     /// <remarks>
-    /// Margin levels for all accounts from the pump cache.
+    /// Margin levels for all accounts from the cached copy.
     /// 
-    /// Pump-cached snapshot of margin/equity/free margin per login. Use this
+    /// Cached snapshot of margin/equity/free margin per login. Use this
     /// for bulk monitoring of account health (margin calls / stop-out
     /// proximity). For a single account, prefer the existing
     /// MarginLevelGet/MarginLevelRequest endpoints.
@@ -2628,7 +2906,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Body text of a cached news item by its key.
     /// 
-    /// Pump-cached read — pair with `NewsTotal` and `NewsGet` (later)
+    /// Cached read — pair with `NewsTotal` and `NewsGet` (later)
     /// to enumerate cached news. The key is the news item id known to MT4.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2646,12 +2924,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Request news body fetch</summary>
     /// <remarks>
-    /// Ask the pump to fetch the body for the given news key (fire-and-forget).
+    /// Ask the live connection to fetch the body for the given news key (fire-and-forget).
     /// 
-    /// POST because this is a side-effect on the pump (it queues a fetch).
+    /// POST because this is a side effect on the live connection (it queues a fetch).
     /// The platform method returns `void` — there is no synchronous
     /// success/failure to surface. A subsequent `NewsBodyGet(key)` will
-    /// see the body once the pump has retrieved it. The payload is a sentinel
+    /// see the body once the live connection has retrieved it. The payload is a sentinel
     /// `true` meaning "request dispatched".
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2671,10 +2949,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All cached news topic headers (no body — fetch separately).
     /// 
-    /// Pump-cached read — returns the full news topic table held by the
-    /// pumping connection. Each entry is a header (Key, Time, Topic,
+    /// Cached read — returns the full news topic table held by the
+    /// live connection. Each entry is a header (Key, Time, Topic,
     /// Category, Keywords, Priority, LangId). Body text is fetched via
-    /// `NewsBodyGet(key)` after asking the pump to populate it via
+    /// `NewsBodyGet(key)` after asking the live connection to populate it via
     /// `NewsBodyRequest(key)`.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2693,9 +2971,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Push a news item to all connected client terminals. Requires 'Send news' admin right.
     /// 
-    /// Manager (live) call to the platform's `NewsSend(NewsTopic news)`.
-    /// Sidecar-only because `mtmanapi64.dll` throws
-    /// `PlatformNotSupportedException` on the body setter.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -2714,7 +2991,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Single cached news topic header by zero-based index.
     /// 
-    /// Pump-cached read — useful for paginating news without re-marshalling
+    /// Cached read — useful for paginating news without re-marshalling
     /// the whole array. Pair with `NewsTotal` to bound the index.
     /// Returns a platform-failure envelope when pos is
     /// out of range.
@@ -2734,9 +3011,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get news count</summary>
     /// <remarks>
-    /// Total number of news items currently held in the pumping cache.
+    /// Total number of news items currently held in the cached copy.
     /// 
-    /// Pump-cached read — instant local lookup, no round-trip to MT4 server.
+    /// Cached read — instant local lookup, no round-trip to MT4 server.
     /// Useful as a cheap polling probe before fetching news bodies.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2755,7 +3032,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Send a push notification to one or more MT4 mobile clients — admin write.
     /// 
-    /// Manager (live) call to the platform's
+    /// Server-side call to the platform's
     /// `NotificationsSend2(int[] logins, string message)`. The MT4
     /// server fans the message out to each login's registered mobile
     /// device via the MetaQuotes push channel.
@@ -2781,19 +3058,18 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List online users (cached)</summary>
     /// <remarks>
-    /// Pump-cached snapshot of currently online users, paginated by login.
+    /// Cached snapshot of currently online users, paginated by login.
     /// 
-    /// Pump-cached read — instant local lookup, no MT4 round-trip. Sort
+    /// Cached read — instant local lookup, no MT4 round-trip. Sort
     /// order is the login ascending. `?limit=` caps the page size;
-    /// without it the full set returns in one page. When the pump cache
-    /// is not yet warmed (fresh connection) the response is a NoConnect
-    /// error with a retry hint, not an empty list — empty list means
-    /// "warmed but currently no online sessions".
+    /// without it the full set returns in one page. An unreported cached
+    /// read is answered as an OutcomeUnknown error with a diagnostic, never
+    /// as an empty success.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Online>> OnlineGetAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -2810,18 +3086,18 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List online sessions (live)</summary>
     /// <remarks>
-    /// Live snapshot of every currently-online session, fetched from the MT4 server (Manager round-trip — not pump cache).
+    /// Live snapshot of every currently-online session, read from the trade server on every call.
     /// 
-    /// Manager (live) counterpart to `OnlineGet`. Useful when the pump
-    /// cache hasn't warmed yet, when staleness is unacceptable, or as a
-    /// reconciliation pass against the pump snapshot. Heavier than
+    /// Server-side counterpart of `OnlineGet`. Useful when the cached copy
+    /// has not warmed up yet, when staleness is unacceptable, or as a
+    /// reconciliation pass against the cached snapshot. Heavier than
     /// `OnlineGet`: every call hits the MT4 server. Paged the same way
     /// for caller symmetry — cursor is the trailing login (ascending).
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Online>> OnlineRequestAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -2840,26 +3116,27 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Time series of MT4 server resource snapshots — CPU, memory, network, sockets, connected-users — captured at server-defined cadence.
     /// 
-    /// Manager-live read (round-trip to MT4 server). The MT4 server records
+    /// (round-trip to MT4 server). The MT4 server records
     /// these snapshots periodically (typically every five minutes, broker-
     /// configurable). Pass from as the earliest timestamp
     /// to include; the server returns every snapshot at or after that point
     /// up to the present, in ascending `Ctm` order. Useful for capacity
-    /// dashboards, oncall incident timelines, and load investigations. Pump
+    /// dashboards, oncall incident timelines, and load investigations. The live connection
     /// cache is NOT consulted — data reflects the authoritative server log.
-    /// Returns an empty list (Ok envelope, not an error) when the window
-    /// contains no snapshots.
+    /// An empty snapshot set is answered as an OutcomeUnknown error with a
+    /// diagnostic: the native read carries no status, so an empty window
+    /// cannot be distinguished from an unreported read.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="from">Window start timestamp (UTC, ISO 8601). Snapshots with              `Ctm &gt;= from` are returned. Marshalled to the platform as              `__time32_t` — values before 1970 or after 2038 are out of range.</param>
+    /// <param name="from">Window start timestamp (UTC, ISO 8601), required. Snapshots with              `Ctm &gt;= from` are returned. Marshalled to the platform as              32-bit Unix seconds — values before 1970 or after 2038 are out of range.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT4Performance>> PerformanceRequestAsync(DateTimeOffset? @from = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT4Performance>> PerformanceRequestAsync(DateTimeOffset @from, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/PerformanceRequest";
         var qs = new List<string>();
-        if (@from is not null) qs.Add("from=" + Uri.EscapeDataString(@from.Value.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("from=" + Uri.EscapeDataString(@from.ToString("O", CultureInfo.InvariantCulture)));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4PerformanceListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
@@ -2870,9 +3147,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Get a single plugin's parameters by position in the `PluginsGet` list.
     /// 
-    /// Manager-pump call to the platform's `PluginParamGet(pos, out ConPluginParam)`.
-    /// The `ConPluginParam.Params` auto-dereferences a 32-bit pointer —
-    /// safe on x86, sign-extension hazard on x64. Sidecar-only.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2889,9 +3165,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update plugin parameter</summary>
     /// <remarks>
-    /// Apply a plugin parameter update via the pump-side platform. Requires admin rights.
+    /// Apply a plugin parameter update via the live connection. Requires admin rights.
     /// 
-    /// Manager-live call to the platform's `PluginUpdate(ConPluginParam cpp)`.
+    /// Asks the trade server directly: `PluginUpdate(ConPluginParam cpp)`.
     /// Body is `MT4PluginParam` (the same shape `PluginParamGet` returns).
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -2909,12 +3185,10 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List plugins (cached)</summary>
     /// <remarks>
-    /// List MT4 server plugins currently configured (pump-side cache).
+    /// List MT4 server plugins currently configured (cached copy).
     /// 
-    /// Manager-pump call to the platform's `PluginsGet()`. The
-    /// platform marks this `[Obsolete]` on x64 (mtmanapi64.dll has
-    /// silently-changing plugin layouts); the x86 sidecar process loads
-    /// mtmanapi.dll where the layout is stable, so the call is safe.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2932,7 +3206,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Closed-trade reports for a batch of account logins within a time window — the data set that drives broker financial reporting (PnL, commissions, taxes) and customer trade-history exports.
     /// 
-    /// Manager-live read (round-trip to MT4 server). Pass logins as repeated
+    /// (round-trip to MT4 server). Pass logins as repeated
     /// query parameters: `?logins=1001&amp;logins=1002&amp;logins=1003`.
     /// Server-side billing counts this as one Manager request regardless of
     /// batch size — prefer one batched call over a per-login loop.
@@ -2943,7 +3217,7 @@ public sealed partial class MT4Endpoints
     /// server-defined report template — leave it null/empty to use the
     /// default `"RTL_report"` template (closed trades within the window).
     /// 
-    /// Pump cache is NOT consulted — data reflects authoritative server
+    /// The cached copy is not consulted — data reflects authoritative server
     /// history. Note: the platform comment warns that asking for a window
     /// where the manager account lacks the `Reports` permission may
     /// cause MT4 to drop the manager connection; this endpoint guards that
@@ -2956,15 +3230,15 @@ public sealed partial class MT4Endpoints
     /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required)</param>
     /// <param name="logins">Account logins to include (repeat the query              parameter for batch — must be non-empty)</param>
-    /// <param name="name">Report template name (max 32 chars). Defaults to              `"RTL_report"` when null or empty.</param>
+    /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_report"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT4Trade>> ReportsRequestAsync(DateTimeOffset? @from = null, DateTimeOffset? @to = null, IReadOnlyList<int>? logins = null, string? name = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT4Trade>> ReportsRequestAsync(DateTimeOffset @from, DateTimeOffset @to, IReadOnlyList<int> logins, string? name = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ReportsRequest";
         var qs = new List<string>();
-        if (@from is not null) qs.Add("from=" + Uri.EscapeDataString(@from.Value.ToString("O", CultureInfo.InvariantCulture)));
-        if (@to is not null) qs.Add("to=" + Uri.EscapeDataString(@to.Value.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("from=" + Uri.EscapeDataString(@from.ToString("O", CultureInfo.InvariantCulture)));
+        qs.Add("to=" + Uri.EscapeDataString(@to.ToString("O", CultureInfo.InvariantCulture)));
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
@@ -2977,8 +3251,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Server time of the connected MT4 trade server.
     /// 
-    /// Smoke-test endpoint exercising the v2 envelope. Returns current MT4
-    /// server time wrapped in ApiResponse&lt;DateTime&gt;.
+    /// Returns the current time of the MT4 trade server. A cheap call to
+    /// check that the token, the trade platform id and the connection work.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2996,7 +3270,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Force chart-history resync across the plugin set. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's `SrvChartsSync()`. Forces
+    /// Asks the trade server directly. Forces
     /// the MT4 server to walk every plugin's chart-history feed and bring
     /// the local cache in sync. Idempotent — running twice is a no-op
     /// against an already-synced state.
@@ -3021,7 +3295,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Server log for a single feeder by name (admin-only read).
     /// 
-    /// Manager (live) call to the platform's `SrvFeederLog(name)`. Returns
+    /// Asks the trade server directly. Returns
     /// the feeder's log buffer as a string (empty when the feeder is unknown
     /// or has no recent log activity). Payload is the raw log text — not an
     /// array of lines — to preserve formatting at the platform boundary.
@@ -3039,34 +3313,38 @@ public sealed partial class MT4Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>List data feeders</summary>
+    /// <summary>List server datafeeds</summary>
     /// <remarks>
-    /// List of running data feeders on the MT4 server (admin-only read).
+    /// The datafeeds the MT4 trade server has loaded (admin-only read).
     /// 
-    /// Manager (live) call to the platform's `SrvFeeders`. Returns the
-    /// current set of running feeder configurations as opposed to
-    /// `CfgRequestFeeder` which returns the static configuration. The
-    /// data shape is the same as `CfgRequestFeeder` — `MT4Feeder`
-    /// — and the credential (`Password`) is intentionally excluded.
+    /// Asks the trade server directly with `SrvFeeders`. Each record is the native
+    /// `ServerFeed`: the feed DLL file name plus the feed's own description record —
+    /// protocol version, name, copyright, web, email, server, default feeder name, raw
+    /// `FeederModes` value, description text and licence module.
+    /// 
+    /// This is NOT the configuration catalogue of `CfgRequestFeeder`: it lists the feeds
+    /// the server actually has loaded, several entries may share one DLL file, and the record
+    /// has no per-feeder enable flag, timeouts or configuration name. The datafeed password
+    /// (`Userpass`) and the reserved block are never returned.
     /// &lt;br&gt;
-    /// Sorted by `Name` ascending. Paged with the same cursor codec as
-    /// the rest of the v2 paged endpoints (`Name` is the cursor key).
+    /// Sorted by feed name, then file and module. Paged with the same cursor codec as the rest
+    /// of the v2 paged endpoints; the page key is that same name/file/module identity.
     /// 
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<Page<MT4Feeder>> SrvFeedersAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
+    public async Task<Page<MT4ServerFeed>> SrvFeedersAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SrvFeeders";
         var qs = new List<string>();
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4FeederListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ServerFeedListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3075,7 +3353,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Restart all running data feeders. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's `SrvFeedsRestart()`.
+    /// Asks the trade server directly.
     /// Cycles all running quote/news feeders. May cause a brief gap in
     /// the tick stream — typically a second or two. Idempotent.
     /// 
@@ -3099,7 +3377,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Kick the LiveUpdate distributor. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's `SrvLiveUpdateStart()`.
+    /// Asks the trade server directly.
     /// Starts (or restarts) the server's outbound LiveUpdate broadcast.
     /// Affects connected client terminals — they may receive an update prompt.
     /// 
@@ -3123,7 +3401,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Soft-restart of the MT4 server process. Destructive — requires `?confirm=true`.
     /// 
-    /// Manager (live) call to the platform's `SrvRestart()`. The current
+    /// Asks the trade server directly. The current
     /// manager connection is dropped during the restart cycle — clients
     /// should expect the next request to surface a fresh login. Audit lines
     /// are emitted on both sides of the platform call (independently of the
@@ -3270,7 +3548,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Add a symbol to the platform's active set.
     /// 
-    /// Promotes a configured symbol into the platform's currently-pumping
+    /// Promotes a configured symbol into the platform's live
     /// set so it starts receiving ticks and accepting orders. Reversible via
     /// `SymbolHide`. The call changes server state, so it is a POST and
     /// is safe to retry only with an `Idempotency-Key`.
@@ -3292,13 +3570,18 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Adjusts the per-symbol trading attributes that dealers manage from the MT4 Manager UI — spread, stops-level, smoothing, quote color, execution mode.
     /// 
-    /// Manager-live POST. Maps 1:1 to the platform's `SymbolChange`
+    /// Maps 1:1 to the platform's `SymbolChange`
     /// call which marshals an entire `SymbolProperties` struct down
-    /// to the native server. Only the seven editable fields are exposed
+    /// to the platform server. Only the seven editable fields are exposed
     /// on the v2 contract; the reserved fields are sent as zeros.
     /// 
+    /// Every attribute except `symbol` is optional: the current symbol
+    /// configuration is read from the trade server first and an attribute the
+    /// body leaves out keeps its current value. A body with only `symbol`
+    /// changes nothing and is refused with a validation error.
+    /// 
     /// This is intentionally separate from the heavier `CfgUpdateSymbol`
-    /// Type 1 mutator: `SymbolChange` is the dealer-tier adjustment
+    /// : `SymbolChange` is the dealer-tier adjustment
     /// path; `CfgUpdateSymbol` changes structural symbol configuration
     /// (currency, calc mode, margin, swap) that requires admin privileges
     /// and broker-side coordination.
@@ -3318,7 +3601,7 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Patch symbol config</summary>
     /// <remarks>
-    /// Type 2 mutator — partial update of a symbol configuration. Same flow as `UserRecordPatch`; reads existing config live, overlays the patch, writes back.
+    /// Partial update of a symbol configuration: only the fields you send change. The current configuration is read from the trade server, the patch is applied, and the result is written back. A patch must carry at least one known field; unknown keys, values of the wrong type and undeclared enum values are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -3359,9 +3642,8 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Current cached market data for a single symbol.
     /// 
-    /// Pump-cached read — Bid/Ask/High/Low/Spread/Digits and last-tick time
-    /// for the requested instrument. Returns NotFound-shaped envelope (the
-    /// platform-level result code surfaces in ManagerAPICode / ErrorCode)
+    /// Cached read — Bid/Ask/High/Low/Spread/Digits and last-tick time
+    /// for the requested instrument. Answers `error.code` = NotFound
     /// when the symbol is not loaded on the connected server.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -3369,11 +3651,11 @@ public sealed partial class MT4Endpoints
     /// <param name="symbol">Symbol name (e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT4SymbolInfo?> SymbolInfoGetAsync(string? symbol = null, CallOptions? options = null)
+    public async Task<MT4SymbolInfo?> SymbolInfoGetAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolInfoGet";
         var qs = new List<string>();
-        if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4SymbolInfoApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
@@ -3382,16 +3664,16 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List updated symbols (cached)</summary>
     /// <remarks>
-    /// Snapshot of all symbols that have been updated since the last pump flush, keyed by symbol name (values-only on the wire).
+    /// Snapshot of the symbols the pump dequeued since the previous call, keyed by symbol name (values-only on the wire).
     /// 
-    /// Pump-cached read — instant local lookup, no MT4 round-trip. Useful for
+    /// Cached read — instant local lookup, no MT4 round-trip. Useful for
     /// bulk refresh of a quote panel or watchlist. Sort key is the symbol
     /// name; cursors are opaque base64 strings.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4SymbolInfo>> SymbolInfoUpdatedAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -3410,7 +3692,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Injects a synthetic tick into the MT4 server for the given symbol — used to keep the feed alive on instruments where the upstream datafeed is paused, or to drive simulator tooling.
     /// 
-    /// Manager-live POST. The platform requires the manager account to hold
+    /// The platform requires the manager account to hold
     /// the `Market Watch` permission; without it the server typically
     /// drops the connection rather than returning an error. The API-side
     /// `ResourceAccessAuthorize` on this endpoint guards against API
@@ -3465,13 +3747,13 @@ public sealed partial class MT4Endpoints
         return (IReadOnlyList<MT4SymbolDaySessions>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolDaySessions>();
     }
 
-    /// <summary>List symbols (pumping)</summary>
+    /// <summary>List symbols (cached)</summary>
     /// <remarks>
-    /// Every symbol configured on the MT4 server, read through the pumping
+    /// Every symbol configured on the MT4 server, read through the live
     /// connection and mapped to the same configuration shape as
     /// `CfgRequestSymbol`.
     /// 
-    /// Uses the streaming (pumping) manager object rather than the request
+    /// Uses the live connection object rather than the request
     /// manager, so it works while the platform is streamed by this instance.
     /// The data itself is a full server-side read — typical platforms have
     /// dozens to hundreds of symbols with 50+ fields each.
@@ -3488,9 +3770,9 @@ public sealed partial class MT4Endpoints
         return (IReadOnlyList<MT4SymbolConfig>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolConfig>();
     }
 
-    /// <summary>Get symbol (pumping)</summary>
+    /// <summary>Get symbol (cached)</summary>
     /// <remarks>
-    /// Single symbol configuration by name, read through the pumping
+    /// Single symbol configuration by name, read through the live
     /// connection. Same shape as one element of `SymbolsGetAll`.
     /// 
     /// Returns NotFound envelope when no symbol with the given name is
@@ -3531,12 +3813,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get last ticks, all symbols (cached)</summary>
     /// <remarks>
-    /// Last known bid/ask tick for ALL symbols in the pump cache.
+    /// Last known bid/ask tick for ALL symbols in the pumping connection's cached copy.
     /// 
-    /// Snapshot of every symbol the pump has received quotes for. Empty list
-    /// when no quotes have been received yet. For sub-second updates use the
-    /// SignalR tick stream — this endpoint is intended for one-shot snapshots
-    /// (warm-up, monitoring dashboards, idempotent cache scenarios).
+    /// Native snapshot of every symbol the pump has received quotes for. For sub-second
+    /// updates use the SignalR tick stream — this endpoint is intended for one-shot
+    /// snapshots (warm-up, monitoring dashboards, idempotent cache scenarios). An answer
+    /// the SDK did not report is `OutcomeUnknown`, never an empty list.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3552,13 +3834,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get last tick (cached)</summary>
     /// <remarks>
-    /// Last known bid/ask tick for a single symbol from the pump cache.
+    /// Last known bid/ask tick for a single symbol from the pumping connection's cached copy.
     /// 
-    /// Pump-cached read of the last tick. For sub-second updates prefer the
-    /// SignalR tick stream over polling. Returns NotFound envelope when the
-    /// pump cache has no tick for the requested symbol (symbol not in the
-    /// active subscription set, or the platform has never received a tick
-    /// since startup).
+    /// A native call served from the pump's last-tick snapshot — no trade-server round-trip.
+    /// For sub-second updates prefer the SignalR tick stream over polling. Returns NotFound
+    /// envelope when the snapshot has no tick for the requested symbol; an answer the SDK did
+    /// not report is `OutcomeUnknown`, never a guessed NotFound.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3577,7 +3858,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Historical ticks for a symbol over a date range.
     /// 
-    /// Manager (live) call returning a list of `MT4TickRecord` DTOs.
+    /// Asks the trade server and returns a list of `MT4TickRecord` records.
     /// `flags` controls whether raw and/or normalised ticks are
     /// included (defaults to `All`). Heavy endpoint — pair with
     /// `Idempotency-Key` for retry safety.
@@ -3631,7 +3912,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Validate an order's SL/TP/pending-open levels against the symbol's administrator-set `stops_level`.
     /// 
-    /// Pump-cached call. The MT4 server verifies that the supplied SL/TP
+    /// The MT4 server verifies that the supplied SL/TP
     /// (and, for pending orders, the open price) sit at least
     /// `stops_level` away from the current market and that pending
     /// expiration is at least ten minutes in the future. Returns a bare
@@ -3644,7 +3925,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
-    /// <param name="body">Trade transaction shape — same DTO as `TradeTransaction`.</param>
+    /// <param name="body">Trade transaction shape — same shape as `TradeTransaction`.</param>
     /// <param name="price">Reference price for the validation (typically current bid/ask).</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3663,7 +3944,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Roll back an in-flight trade transaction by ticket.
     /// 
-    /// Pump-cached call. Cancels a pending trade transaction that the
+    /// Cancels a pending trade transaction that the
     /// MT4 server is still holding in the rollback buffer (e.g. an
     /// instant-execution requote that has not yet been confirmed). Has
     /// no effect once the transaction has been committed; returns the
@@ -3686,12 +3967,11 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get trade record (cached)</summary>
     /// <remarks>
-    /// Single trade record by order ticket from the pump cache.
+    /// Single trade record by order ticket from the pumping connection's local copy.
     /// 
-    /// Pump-cached lookup of one order. Platform-level failures (unknown
-    /// ticket, cache miss) surface in the envelope's ManagerAPICode /
-    /// ErrorCode pair — clients must branch on isError before dereferencing
-    /// payload.
+    /// Cached lookup of one order. A platform failure (unknown ticket, cache miss) comes
+    /// back with `error.code` and `error.managerCode` set, and `data` null —
+    /// check `error` before using `data`.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3710,10 +3990,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Fresh-from-server fetch of a single trade record by ticket.
     /// 
-    /// Manager (live) counterpart to `TradeRecordGet`. Where the pump
+    /// Server-side counterpart of `TradeRecordGet`. Where the live connection
     /// variant reads from local cache (may lag by milliseconds), this round-
     /// trips to the MT4 server every call — slower but authoritative.
-    /// Useful for reconciliation, post-close ticket lookups (pump may have
+    /// Useful for reconciliation, post-close ticket lookups (the cached copy may have
     /// flushed), or any flow where the caller can tolerate the latency cost
     /// in exchange for guaranteed freshness. Returns NotFound envelope when
     /// the ticket does not exist on the server.
@@ -3735,7 +4015,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Trade records for a batch of order tickets — live round-trip.
     /// 
-    /// Manager (live) call. Pass tickets as repeated query parameters:
+    /// Asks the trade server directly. Pass tickets as repeated query parameters:
     /// `?orders=12345&amp;orders=67890`. Server-side billing counts this
     /// as one Manager request regardless of array length — prefer this over
     /// looping single `TradeRecordGet` calls.
@@ -3787,6 +4067,20 @@ public sealed partial class MT4Endpoints
     /// transaction without the header can open a second position, double-
     /// close, or apply a balance op twice. With the header the second call
     /// returns the cached envelope from the first.
+    /// &lt;br&gt;
+    /// The trade server can answer "accepted", "in process" or "timeout"
+    /// (`TradeAccepted`, `TradeProcess`, `TradeTimeout`), or a
+    /// temporary condition — requote, price changed, broker busy, too many
+    /// requests. Those are not plain failures: the request reached the server
+    /// and the order may exist or appear later. They are reported as
+    /// `OutcomeUnknown` with the raw code in `error.managerCode`, and
+    /// the answer is not reused for a retry with the same idempotency key.
+    /// Check the account's orders before repeating the trade.
+    /// &lt;br&gt;
+    /// A definite refusal (for example an invalid volume, no money or a closed
+    /// market) is answered as `MT4Error` with the raw code in
+    /// `error.managerCode`; nothing was executed, so the request may be
+    /// repeated with the same idempotency key.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -3804,12 +4098,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List open trades (cached)</summary>
     /// <remarks>
-    /// Pump-cached snapshot of all open trades on the platform, returned paginated. Sort key is the order ticket ascending. `?limit=` caps page size; without it all open trades come back in one page.
+    /// Cached snapshot of all open trades on the platform, returned paginated. Sort key is the order ticket ascending. `?limit=` caps page size; without it all open trades come back in one page.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4Trade>> TradesGetAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -3826,12 +4120,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get trade by ticket (cached)</summary>
     /// <remarks>
-    /// Open trade by ticket from the pump cache (dictionary lookup variant).
+    /// Open trade by ticket from the cached copy (dictionary lookup variant).
     /// 
-    /// Counterpart to `TradeRecordGet/{order}` — both are pump reads,
+    /// Counterpart to `TradeRecordGet/{order}` — both are cached reads,
     /// but the platform exposes two distinct call paths: `TradeRecordGet`
     /// uses a dedicated single-record method, while this endpoint looks the
-    /// trade up in the open-trades dictionary. Behaviourally equivalent for
+    /// trade up in the open-trades snapshot. Behaviourally equivalent for
     /// open trades; `TradeRecordGet` can also resolve recently closed
     /// trades that linger in cache.
     /// 
@@ -3850,12 +4144,13 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trades by account (cached)</summary>
     /// <remarks>
-    /// Open trades for a single account from the pump cache.
+    /// Open trades for a single account from the cached copy.
     /// 
-    /// Pump-cached lookup, keyed by login + group. The group parameter is
+    /// Cached lookup, keyed by login + group. The group parameter is
     /// required because the platform organises trades by group internally —
     /// callers can fetch the group via `UserRecordGet/{login}` first.
-    /// Empty list when the account has no open trades.
+    /// An unreported cached read is answered as an OutcomeUnknown error with
+    /// a diagnostic, never as an empty success.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3873,11 +4168,12 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List market trades (cached)</summary>
     /// <remarks>
-    /// All market-condition (non-pending) open trades from the pump cache.
+    /// All market-condition (non-pending) open trades from the pumping connection's local copy.
     /// 
-    /// Pump-cached snapshot of every open market order across all accounts.
-    /// Pending orders (limits/stops) are excluded — for those query per-symbol
-    /// or per-account. Empty array is a legitimate result on idle servers.
+    /// A native call served from the pump's cached copy — no trade-server round-trip.
+    /// Pending orders (limits/stops) are excluded — for those query per-symbol or
+    /// per-account. The manager API reports "no records" and a lost answer the same way, so
+    /// an empty result is answered as `OutcomeUnknown`, never as an empty success.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3893,22 +4189,23 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trades by symbol (cached)</summary>
     /// <remarks>
-    /// Open and pending orders for a specific symbol from the pump cache.
+    /// Open and pending orders for a specific symbol from the pumping connection's local copy.
     /// 
-    /// Pump-cached snapshot — instant local lookup, no MT4 round-trip. Useful
-    /// for per-instrument risk monitoring. Empty array is a legitimate result
-    /// (no live trades on that symbol).
+    /// A native call served from the pump's cached copy — no trade-server round-trip. Useful
+    /// for per-instrument risk monitoring. The manager API reports "no records" and a lost
+    /// answer the same way, so an empty result is answered as `OutcomeUnknown`, never as
+    /// an empty success: repeat the request to confirm a quiet symbol.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol to filter by (e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT4Trade>> TradesGetBySymbolAsync(string? symbol = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT4Trade>> TradesGetBySymbolAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradesGetBySymbol";
         var qs = new List<string>();
-        if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
+        qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
@@ -3917,20 +4214,20 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Query trades (live)</summary>
     /// <remarks>
-    /// Broad Manager-live trade query. Returns every trade visible to the authenticated manager, paged by ticket ascending.
+    /// Broad Trade query that asks the trade server directly. Returns every trade visible to the authenticated manager, paged by ticket ascending.
     /// 
-    /// Manager (live) — each call hits the MT4 server. Designed as the
-    /// "scan from scratch" counterpart to the pump variants
-    /// (`TradesGetByMarket`, `TradesGetBySymbol`): pump reads are
-    /// instant but limited to currently-open trades visible to the pump;
+    /// Each call asks the trade server directly. Designed as the
+    /// "scan from scratch" counterpart to the cached variants
+    /// (`TradesGetByMarket`, `TradesGetBySymbol`): cached reads are
+    /// instant but limited to currently-open trades visible to the live connection;
     /// this endpoint returns the full server-side set the manager can see.
-    /// Heavy — paginate aggressively, prefer pump variants when freshness
+    /// Heavy — paginate aggressively, prefer the cached variants when freshness
     /// is not critical.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="group">Optional case-sensitive exact-match filter on account group.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3951,12 +4248,12 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Atomic snapshot of all open/pending trades on the MT4 server.
     /// 
-    /// Manager (live) call to the platform's `TradesSnapshot()`.
-    /// Same UnpackObject-loop hazard as the user batch reads. Sidecar-only.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="limit">Optional server-side response cap (1..1000000, default 100000)</param>
+    /// <param name="limit">Optional safety bound (1..1000000). Omit to return every record; when the set is larger than the bound the call is refused instead of returning a partial snapshot.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Trade>> TradesSnapshotAsync(int? limit = null, CallOptions? options = null)
@@ -3974,13 +4271,14 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Read trade records buffered by a prior `TradesSyncStart` call.
     /// 
-    /// Manager (live) call to the platform's `TradesSyncRead()`.
-    /// Must be preceded by `POST TradesSyncStart` on the main x64
-    /// API. Same UnpackObject hazard — sidecar-only.
+    /// Must be preceded by `POST TradesSyncStart` on the main API. The read drains the
+    /// session: every buffered record is returned, and a second read returns only what a later
+    /// sync collected. Without `limit` the whole session is returned. Served only by the
+    /// 32-bit companion host.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="limit">Optional server-side response cap (1..1000000, default 100000)</param>
+    /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Trade>> TradesSyncReadAsync(int? limit = null, CallOptions? options = null)
@@ -3998,10 +4296,13 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Opens a server-side incremental sync session for trade records modified at or after timestamp.
     /// 
-    /// Manager-live POST (modifies server-side session state). The API does
-    /// not offer the follow-up read of the session yet. Pass
+    /// Read the session with `TradesSyncRead` on the companion host. Pass
     /// `timestamp=0` to request all trades. The timestamp is Unix
     /// epoch seconds (int32) in MT4 server-local time, not UTC.
+    /// 
+    /// There is one sync session per trade platform, shared by every caller of
+    /// that platform: a second start replaces the first, and a read by one
+    /// caller drains what another started. Serialize imports per trade platform.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -4023,10 +4324,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Closed trades history for a single account in a time range.
     /// 
-    /// Manager (live) call — round-trips to MT4 server. Default time range
+    /// Round-trips to the trade server. Default time range
     /// is "everything" (epoch → MaxValue) when query params are omitted.
     /// Returns an empty list if the account has no closed trades in the
-    /// window. Trades are mapped to the curated `MT4Trade` DTO; same
+    /// window. Trades are mapped to the curated `MT4Trade` record; same
     /// shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -4054,9 +4355,20 @@ public sealed partial class MT4Endpoints
     /// 
     /// POST body: the candidate password as a JSON string (e.g. `"secret123"`).
     /// Returns envelope with bool payload — `true` if MT4 server accepts
-    /// the password, `false` when platform returns InvalidLoginOrPassword
-    /// (envelope marked as MT4Error with the underlying ResultCode in
-    /// managerAPICode).
+    /// the password, `false` when the trade server answers
+    /// InvalidLoginOrPassword (then `error.code` is MT4Error and
+    /// `error.managerCode` carries the result code).
+    /// 
+    /// Requires the account-change right (the same right as
+    /// `UserPasswordSet`), not the read-only account-listing right: the
+    /// check is a password oracle and must not be available to a token that
+    /// may only read. Attempts are limited to five per minute for each
+    /// account; the next call within the window answers a `Busy` error
+    /// without reaching the trade server. The candidate may be at most 15
+    /// bytes in the platform's code page — the native buffer is 16 bytes
+    /// including the terminator, so a multi-byte code page fits fewer
+    /// characters. A value that does not fit is refused with a
+    /// `Validation` error instead of being cut.
     /// 
     /// Read-only operation: no state changes. Idempotency-Key on this endpoint
     /// is supported but rarely useful — pin if your retry policy expects the
@@ -4078,19 +4390,19 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Set account password</summary>
     /// <remarks>
-    /// Set the account password — Type 1 mutator (direct overwrite).
+    /// Sets the account password; the new value replaces the stored one.
     /// 
     /// POST body: the new password as a JSON string. Optional query params:
     /// `changeInvestor=true` sets the read-only investor password instead
     /// of the primary one; `cleanPubkey=true` resets the public key alongside
     /// the password (caller's RSA-protected secondary auth).
     /// 
-    /// &lt;br&gt;
-    /// This is a Type 1 mutator — full-replace semantics. The platform accepts
-    /// the new password directly without a read-modify-write loop. There is no
-    /// Type 2 ("set only this field, leave the rest alone") variant of password
-    /// change because the password is itself a single field — the read step
-    /// would be tautological.
+    /// The password may be at most 15 bytes in the platform's code page — the
+    /// native buffer is 16 bytes including the terminator, so a multi-byte code
+    /// page fits fewer characters. A value that does not fit is refused instead
+    /// of being cut, which would leave the client unable to log in with the
+    /// value it set.
+    /// 
     /// &lt;br&gt;
     /// Idempotency-Key is strongly recommended. A retried password change without
     /// the header risks setting it twice (the second call returns success even
@@ -4121,13 +4433,17 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Patch account</summary>
     /// <remarks>
-    /// Type 2 mutator — partial update of a user record. Client sends a JSON object containing only the fields to change; the server reads the current record live from MT4 (Manager, not pump), overlays the patch, and writes back. Echoes the merged record.
+    /// Partial update of an account: the body carries only the fields to change, the current record is read from the trade server, the patch is applied and the merged record is written back and returned.
     /// 
-    /// Unknown keys in the patch body are silently ignored (forwards-compat).
-    /// Field-level validation is delegated to MT4 server — invalid values
-    /// surface as `MT4Error` envelopes. Secret-preservation and
-    /// computed-field protection are handled by the existing Type 1 ApplyTo
-    /// mapper's ignore list.
+    /// A patch must carry at least one known field. An unknown key is a
+    /// `Validation` error that names every unknown field, and a value of
+    /// the wrong type is also a `Validation` error — neither is dropped
+    /// silently. An explicit `null` clears a string field; on any other
+    /// field it is refused (omit the key to keep the server value). String
+    /// values are checked against the platform's fixed buffers: a value that
+    /// does not fit would be cut, so it is refused with the field name.
+    /// Passwords, secrets and fields the server derives are never taken from
+    /// the body — they keep their stored values.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -4145,13 +4461,13 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get account (cached)</summary>
     /// <remarks>
-    /// Account record for a single login from the pump cache.
+    /// Account record for a single login from the connected trade platform's pumping view.
     /// 
-    /// Pump-cached read of the platform's `UserRecord`, mapped to the v2
-    /// `MT4User` DTO. Secrets (passwords, OTP secret, API blob) are
-    /// stripped at the mapper level — they cannot be exposed via this endpoint
+    /// Read of the platform's `UserRecord` from the pumping connection, mapped to the v2
+    /// `MT4User` record. Secrets (passwords, OTP secret, API blob) are
+    /// never returned, whatever the client's permissions — they cannot be exposed via this endpoint
     /// regardless of caller permissions. Returns NotFound envelope when the
-    /// pump cache does not contain the requested login.
+    /// cached copy does not contain the requested login.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4168,9 +4484,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Create account</summary>
     /// <remarks>
-    /// Create a new account — Type 1 mutator.
+    /// Create a new account.
     /// 
-    /// POST mutator. Pass the full `MT4UserCreate` DTO. Set
+    /// Pass the full `MT4UserCreate` record. Set
     /// `Login = 0` to let MT4 server assign the next free id, or
     /// request a specific id by setting `Login &gt; 0` (the server
     /// rejects collisions with an MT4 error envelope).
@@ -4178,6 +4494,13 @@ public sealed partial class MT4Endpoints
     /// The platform accepts the account with empty password bytes; clients
     /// MUST follow up with `POST UserPasswordSet/{login}` before the
     /// account is usable.
+    /// 
+    /// The record is validated before it reaches the server: `Group` is
+    /// required and, like every string field, must fit its fixed platform
+    /// buffer and contain only ASCII characters; `Leverage` must be
+    /// positive; `Login` is 0 (server-assigned) or positive; `MQID`
+    /// is in the unsigned 32-bit range. A value that does not fit is refused
+    /// with the field name instead of being cut.
     /// 
     /// Idempotency-Key strongly recommended — a retried create without it
     /// can land twice when the original response was lost on the wire,
@@ -4200,10 +4523,9 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Account record for a single login — live round-trip to MT4 server.
     /// 
-    /// Manager variant — bypasses the pump cache and asks the MT4 server
-    /// directly via `UserRecordsRequest` with a single-login array.
-    /// Slower than `UserRecordGet` but guarantees fresh data (just
-    /// changed group, balance fix, etc). Same curated DTO, same security
+    /// Asks the trade server directly instead of answering from the live connection's cache,
+    /// with a single-login array. Slower than `UserRecordGet` but always fresh (just
+    /// changed group, balance fix, etc). Same curated record, same security
     /// guarantees — passwords/OTP/API blob never cross the boundary.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -4229,7 +4551,9 @@ public sealed partial class MT4Endpoints
     /// is left out keeps its server value; for the string fields, omitting the key keeps the
     /// value while sending `""` clears it. Server-assigned and secret values (passwords, OTP
     /// secret, registration date, last login, previous-period balances) always keep their server
-    /// values. A body with the login but no field to change is rejected.
+    /// values. A body with the login but no field to change is rejected, and a
+    /// string that does not fit the platform's fixed buffer is refused with
+    /// the field name instead of being cut.
     /// 
     /// Idempotency-Key strongly recommended: a change to the account affects
     /// trading immediately, and a blind retry can overwrite concurrent edits.
@@ -4251,7 +4575,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Account records for a list of logins — live round-trip to MT4 server.
     /// 
-    /// Manager batch variant. Pass logins as repeated query parameters:
+    /// Asks the trade server directly. Pass logins as repeated query parameters:
     /// `?logins=1001&amp;logins=1002&amp;logins=1003`. Server-side billing
     /// counts this as one Manager request regardless of the array length —
     /// prefer batch over a loop of single-login calls.
@@ -4278,15 +4602,16 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List accounts (cached)</summary>
     /// <remarks>
-    /// Every account stored in the pump cache of the connected trade platform.
+    /// Every account stored in the connected trade platform's pumping view.
     /// 
-    /// Pump-cached read — instant local lookup, no MT4 round-trip. Accounts are
-    /// keyed by login; the response is the values-only list of the cache. Same
-    /// curated DTO as the single-account endpoints: passwords, OTP secret and
+    /// Served from the pumping connection, without opening a separate manager request. Accounts are
+    /// keyed by login; the response is the values-only list of that view. Same
+    /// curated record as the single-account endpoints: passwords, OTP secret and
     /// the API blob never cross the boundary.
     /// 
-    /// A cold cache (fresh connection) answers with an empty list until the
-    /// pump has flushed its first snapshot — use `UsersRequest` when a
+    /// When the pumping connection cannot deliver the list (not yet in sync, or no
+    /// answer), the call is answered as `OutcomeUnknown` — an empty list always
+    /// means "no accounts", never "nothing came back". Use `UsersRequest` when a
     /// guaranteed live answer is required.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -4303,9 +4628,9 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Bulk account operation</summary>
     /// <remarks>
-    /// Bulk operation on a list of account logins — change group, leverage, enable/disable, or delete in a single Manager round-trip.
+    /// Bulk operation on a list of account logins — change group, leverage, enable/disable, or delete in one call.
     /// 
-    /// Manager (live) call. Wraps `UsersGroupOp(GroupCommandInfo, ICollection&lt;int&gt;)`.
+    /// Asks the trade server directly. Changes the group, leverage or state of the listed accounts in one call, or deletes them.
     /// The body specifies the command and its parameter (NewGroup for
     /// SetGroup, Leverage for Leverage; both ignored for Delete/Enable/
     /// Disable) plus the list of target logins. The platform auto-fills
@@ -4332,7 +4657,7 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List accounts (live)</summary>
     /// <remarks>
-    /// Manager (live) call returning a paged list of every account on the platform. When `?limit=` is omitted the response contains all users in one page (back-compat). Set `?limit=N` to bound page size; the response's `paging.nextCursor` drives the next call.
+    /// Asks the trade server and returns a paged list of every account on the platform. When `?limit=` is omitted the response contains all users in one page (back-compat). Set `?limit=N` to bound page size; the response's `paging.nextCursor` drives the next call.
     /// 
     /// Platform-side this still fetches the full users dictionary — paging
     /// reduces only the wire payload, not MT4 server load. Items are sorted
@@ -4342,7 +4667,7 @@ public sealed partial class MT4Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT4User>> UsersRequestAsync(int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -4361,15 +4686,12 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Atomic snapshot of all registered users on the MT4 server.
     /// 
-    /// Manager (live) call to the platform's `UsersSnapshot()`.
-    /// Iterates `UnpackObject&lt;UserRecord&gt;(i)` over the native
-    /// array — on mtmanapi64.dll the per-struct cost combined with
-    /// ASLR alignment triggers access violations after some iterations,
-    /// so this endpoint is sidecar-only.
+    /// Served only by the 32-bit companion host (its address is on the home page); the main API
+    /// answers 404 for it.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="limit">Optional server-side response cap (1..1000000, default 100000)</param>
+    /// <param name="limit">Optional safety bound (1..1000000). Omit to return every record; when the set is larger than the bound the call is refused instead of returning a partial snapshot.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4User>> UsersSnapshotAsync(int? limit = null, CallOptions? options = null)
@@ -4387,14 +4709,14 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Read user records buffered by a prior `UsersSyncStart` call.
     /// 
-    /// Manager (live) call to the platform's `UsersSyncRead()`.
-    /// Must be preceded by `POST UsersSyncStart` on the main x64
-    /// API to seed the server-side snapshot. Same UnpackObject hazard
-    /// as `UsersSnapshot` — sidecar-only.
+    /// Must be preceded by `POST UsersSyncStart` on the main API to seed the server-side
+    /// snapshot. The read drains the session: every buffered record is returned, and a second
+    /// read returns only what a later sync collected. Without `limit` the whole session is
+    /// returned. Served only by the 32-bit companion host.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="limit">Optional server-side response cap (1..1000000, default 100000)</param>
+    /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4User>> UsersSyncReadAsync(int? limit = null, CallOptions? options = null)
@@ -4412,12 +4734,15 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Opens a server-side incremental sync session for user records modified at or after timestamp.
     /// 
-    /// Manager-live POST (modifies server-side session state). The API does
-    /// not offer the follow-up read of the session yet. Pass
+    /// Read the session with `UsersSyncRead` on the companion host. Pass
     /// `timestamp=0` to request all user records.
     /// 
     /// `timestamp` is Unix epoch seconds (int32) in MT4 server-local
     /// time, not UTC. Returns a bare success envelope.
+    /// 
+    /// There is one sync session per trade platform, shared by every caller of
+    /// that platform: a second start replaces the first, and a read by one
+    /// caller drains what another started. Serialize imports per trade platform.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>

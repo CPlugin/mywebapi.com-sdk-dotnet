@@ -176,7 +176,7 @@ await foreach (var trade in PageIterator.ItemsAsync(cur => mt4.TradesRequestAsyn
 
 ## Error handling
 
-Methods return the payload directly. When the v2 envelope carries an error, the SDK throws `ApiError`:
+Methods return the payload directly. When the v2 envelope carries an error — or the request is refused before it reaches an operation — the SDK throws `ApiError`:
 
 ```csharp
 try
@@ -191,7 +191,9 @@ catch (ApiError err)
 }
 ```
 
-OAuth2 token-endpoint and OIDC discovery failures throw `CPlugin.SaaSWebApi.Client.Auth.OAuth2TokenException` (a subclass of `HttpRequestException`). Catch `HttpRequestException` broadly to handle auth and transport failures uniformly.
+An answer with a non-success status that is not a v2 envelope (model validation, authentication, an unknown route, a refused connection or an unhandled exception) also throws `ApiError`, classified by status: `400`/`422` → `Validation`, `401`/`403` → `Forbidden`, `404` → `NotFound`, everything else → `Internal`. `Description` and `ActivityId` are taken from the body when it has them (ProblemDetails `detail`/`title` and `traceId`, the legacy `errorDescription` and `requestId`). A body that does carry the v2 envelope keeps the server's own `code`, message and activity id whatever the status.
+
+OAuth2 token-endpoint and OIDC discovery failures throw `CPlugin.SaaSWebApi.Client.Auth.OAuth2TokenException` (a subclass of `HttpRequestException`). Network failures and an unreadable successful answer still surface as `HttpRequestException`; every answered HTTP error is `ApiError`.
 
 ## Timeouts and retries
 

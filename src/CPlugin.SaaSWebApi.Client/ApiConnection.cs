@@ -55,9 +55,13 @@ internal sealed class ApiConnection
     /// <summary>Send a request and deserialize the v2 envelope of type <typeparamref name="TEnv"/>.</summary>
     /// <remarks>
     /// The v2 contract signals endpoint errors in-envelope (HTTP 200 + non-null <c>error</c>),
-    /// so this method parses the envelope on <b>any</b> status as long as the body is JSON.
-    /// Only non-JSON responses (proxies, dead routes) surface as <see cref="HttpRequestException"/>.
-    /// Unwrapping into data / <see cref="ApiError"/> is the caller's job (see <see cref="EnvelopeGuard"/>).
+    /// so a success status is parsed as the envelope and unwrapped by the caller
+    /// (see <see cref="EnvelopeGuard"/>). A non-success status is refused by the pipeline around
+    /// the operation and its body is not an envelope; it becomes <see cref="ApiError"/>: the body's
+    /// own error code when it carries one, otherwise the status mapping — 400/422
+    /// <c>Validation</c>, 401/403 <c>Forbidden</c>, 404 <c>NotFound</c>, the rest <c>Internal</c>.
+    /// Only a non-JSON <b>success</b> answer (a proxy in front of the service) surfaces as
+    /// <see cref="HttpRequestException"/>.
     /// <para><c>defaultRequestTimeoutSeconds</c> is the operation's documented server-side deadline
     /// (from the spec); it sizes the client-side wait when the caller requests no deadline.</para>
     /// </remarks>
@@ -96,6 +100,14 @@ internal sealed class ApiConnection
                 Header(resp, OutcomeHeader),
                 ParseSeconds(Header(resp, AppliedTimeoutHeader)));
 
+            // * Everything the service answers for an operation is HTTP 200 with the envelope, so a
+            // * non-success status comes from the pipeline around it: model validation (400/422
+            // * ProblemDetails), authentication (401/403), routing (404), a refusal or an unhandled
+            // * exception (503/500). Those bodies are not envelopes and must not be read as one —
+            // * an empty or foreign body would deserialize into a null envelope and look like success.
+            if (!resp.IsSuccessStatusCode)
+                throw await ReadHttpErrorAsync(resp, info, deadline.Token).ConfigureAwait(false);
+
             var isJson = resp.Content.Headers.ContentType?.MediaType?.IndexOf("json", StringComparison.OrdinalIgnoreCase) >= 0;
             if (!isJson)
             {
@@ -122,6 +134,118 @@ internal sealed class ApiConnection
         {
             throw deadline.TimeoutException(method, relativeUrl, ex);
         }
+    }
+
+    /// <summary>Turn a non-success response into <see cref="ApiError"/>: keep whatever the body says
+    /// (a v2 envelope error, a legacy HTTP error object or ProblemDetails) and otherwise classify by
+    /// status — 400/422 <c>Validation</c>, 401/403 <c>Forbidden</c>, 404 <c>NotFound</c>, the rest
+    /// <c>Internal</c>. The body is read only on this path.</summary>
+    private static async Task<ApiError> ReadHttpErrorAsync(HttpResponseMessage resp, ResponseInfo info, CancellationToken ct)
+    {
+        string? text = null;
+        try
+        {
+            if (resp.Content is not null)
+            {
+#if NET5_0_OR_GREATER
+                text = await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+#else
+                text = await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
+#endif
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            // * The status is enough to classify the failure; a body that cannot be read adds nothing.
+        }
+
+        string? code = null;
+        string? description = null;
+        string? activityId = null;
+        string? managerCode = null;
+
+        if (text is not null && text.Trim().Length > 0)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(text);
+                var root = doc.RootElement;
+                if (root.ValueKind == JsonValueKind.Object)
+                {
+                    // * v2 envelope error or the legacy error object of the v1 pipeline:
+                    // * {"error":{"code","message","managerCode"}} / {"error":{"code","description"}}.
+                    if (root.TryGetProperty("error", out var error) && error.ValueKind == JsonValueKind.Object)
+                    {
+                        code = ReadString(error, "code");
+                        description = ReadString(error, "message")
+                                      ?? ReadString(error, "description")
+                                      ?? ReadString(error, "errorDescription");
+                        managerCode = ReadString(error, "managerCode");
+                    }
+
+                    if (root.TryGetProperty("meta", out var meta) && meta.ValueKind == JsonValueKind.Object)
+                        activityId = ReadString(meta, "activityId");
+
+                    // * ProblemDetails carries traceId; the legacy HTTPError object carries requestId.
+                    activityId ??= ReadString(root, "traceId")
+                                   ?? ReadString(root, "activityId")
+                                   ?? ReadString(root, "requestId");
+
+                    description ??= ReadString(root, "detail")
+                                    ?? ReadString(root, "title")
+                                    ?? ReadString(root, "errorDescription");
+                }
+            }
+            catch (JsonException)
+            {
+                // * An HTML page of a proxy or a truncated body: classify by status below.
+            }
+        }
+
+        code ??= info.StatusCode switch
+        {
+            400 or 422 => ApiErrorCodes.Validation,
+            401 or 403 => ApiErrorCodes.Forbidden,
+            404 => ApiErrorCodes.NotFound,
+            _ => ApiErrorCodes.Internal,
+        };
+
+        if (string.IsNullOrEmpty(description))
+        {
+            var reason = string.IsNullOrWhiteSpace(resp.ReasonPhrase) ? null : resp.ReasonPhrase;
+            var preview = Preview(text);
+            description = reason is null ? preview
+                : preview is null ? reason
+                : $"{reason}: {preview}";
+        }
+
+        return new ApiError(code, description, activityId, managerCode, info.StatusCode,
+            info.Outcome, info.AppliedRequestTimeout);
+    }
+
+    private static string? ReadString(JsonElement obj, string name)
+    {
+        if (!obj.TryGetProperty(name, out var value)) return null;
+        return value.ValueKind switch
+        {
+            JsonValueKind.String => value.GetString(),
+            JsonValueKind.Number => value.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => null,
+        };
+    }
+
+    private static string? Preview(string? text)
+    {
+        if (text is null) return null;
+        var flat = text.Trim().Replace("\r", " ").Replace("\n", " ");
+        if (flat.Length == 0) return null;
+        return flat.Length <= 200 ? flat : flat.Substring(0, 200);
     }
 
     /// <summary>Client-side wait for one request: at least <paramref name="timeout"/>, and always

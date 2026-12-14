@@ -53,16 +53,28 @@ public class EnvelopeTests
     }
 
     [Fact]
+    public async Task Value_type_envelope_accepts_null_data()
+    {
+        // * v2 permits `data: null` even when the payload is a value type; the consumer gets null,
+        //   not an exception, because the envelope carries no error.
+        var h = new StubHandler { Respond = _ => Json("""{"data":null,"meta":{"activityId":"abc"}}""") };
+        var result = await Conn(h).SendAsync<BooleanApiResponse>(
+            HttpMethod.Get, "api/v2/MT4/g/Thing", null, null, default);
+        var env = result.Envelope;
+
+        Assert.Null(env.Data);
+        Assert.Null(EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.StatusCode));
+    }
+
+    [Fact]
     public async Task Error_envelope_throws_ApiError_with_activity_id()
     {
         var h = new StubHandler
         {
             Respond = _ => Json("""{"data":null,"error":{"code":"NotFound","message":"no such user"},"meta":{"activityId":"trace-1"}}""", HttpStatusCode.BadRequest),
         };
-        var result = await Conn(h).SendAsync<MT4UserApiResponse>(
-            HttpMethod.Get, "api/v2/MT4/g/UserRecord/42", null, null, default);
-        var env = result.Envelope;
-        var ex = Assert.Throws<ApiError>(() => EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.StatusCode));
+        var ex = await Assert.ThrowsAsync<ApiError>(() => Conn(h).SendAsync<MT4UserApiResponse>(
+            HttpMethod.Get, "api/v2/MT4/g/UserRecord/42", null, null, default));
         Assert.Equal("NotFound", ex.Code);
         Assert.Equal("no such user", ex.Description);
         Assert.Equal("trace-1", ex.ActivityId);
@@ -122,12 +134,27 @@ public class EnvelopeTests
     }
 
     [Fact]
-    public async Task Non_json_response_throws_HttpRequestException()
+    public async Task Non_json_error_response_maps_to_Internal_ApiError()
     {
         var h = new StubHandler
         {
             Respond = _ => new HttpResponseMessage(HttpStatusCode.BadGateway)
             { Content = new StringContent("<html>gateway</html>", Encoding.UTF8, "text/html") },
+        };
+        var ex = await Assert.ThrowsAsync<ApiError>(() =>
+            Conn(h).SendAsync<BooleanApiResponse>(HttpMethod.Get, "api/v2/MT4/g/Thing", null, null, default));
+        Assert.Equal("Internal", ex.Code);
+        Assert.Equal(502, ex.Status);
+        Assert.Contains("gateway", ex.Description);
+    }
+
+    [Fact]
+    public async Task Non_json_success_response_still_throws_HttpRequestException()
+    {
+        var h = new StubHandler
+        {
+            Respond = _ => new HttpResponseMessage(HttpStatusCode.OK)
+            { Content = new StringContent("<html>proxy</html>", Encoding.UTF8, "text/html") },
         };
         await Assert.ThrowsAsync<HttpRequestException>(() =>
             Conn(h).SendAsync<BooleanApiResponse>(HttpMethod.Get, "api/v2/MT4/g/Thing", null, null, default));

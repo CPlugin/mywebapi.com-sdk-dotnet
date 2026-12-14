@@ -228,7 +228,7 @@ public class RequestTimeoutTests
     {
         var h = new StubHandler { Respond = (_, _) => Task.FromResult(ErrorEnvelope("OutcomeUnknown", "unknown", "15")) };
         var ex = await Assert.ThrowsAsync<ApiError>(() =>
-            new MT4Endpoints(Conn(h), Platform).CfgDeleteAccessAsync(7,
+            new MT4Endpoints(Conn(h), Platform).CfgDeleteAccessAsync(7, options:
                 new CallOptions { IdempotencyKey = "k-1" }));
         Assert.True(ex.IsOutcomeUnknown);
         Assert.False(ex.IsInProgress);
@@ -396,8 +396,10 @@ public class RequestTimeoutTests
         var (client, sp) = DiClient(h, TimeSpan.FromSeconds(30));
         using (sp)
         {
-            await Assert.ThrowsAsync<HttpRequestException>(() =>
-                client.MT4(Platform).CfgDeleteAccessAsync(7, new CallOptions { IdempotencyKey = "k" }));
+            var ex = await Assert.ThrowsAsync<ApiError>(() =>
+                client.MT4(Platform).CfgDeleteAccessAsync(7, options: new CallOptions { IdempotencyKey = "k" }));
+            Assert.Equal(ApiErrorCodes.Internal, ex.Code);
+            Assert.Equal(503, ex.Status);
             Assert.Equal(1, h.Calls);
         }
     }
@@ -429,7 +431,9 @@ public class RequestTimeoutTests
         var (client, sp) = DiClient(h, TimeSpan.FromSeconds(30));
         using (sp)
         {
-            await Assert.ThrowsAsync<HttpRequestException>(() => client.MT4(Platform).ServerTimeAsync());
+            var ex = await Assert.ThrowsAsync<ApiError>(() => client.MT4(Platform).ServerTimeAsync());
+            Assert.True(ex.IsInProgress);
+            Assert.Equal("in-progress", ex.Outcome);
             Assert.Equal(1, h.Calls);
         }
     }
@@ -450,7 +454,7 @@ public class RequestTimeoutTests
         var (client, sp) = DiClient(h, TimeSpan.FromMilliseconds(100));
         using (sp)
         {
-            var ok = await client.MT4(Platform).CfgDeleteAccessAsync(7,
+            var ok = await client.MT4(Platform).CfgDeleteAccessAsync(7, options:
                 new CallOptions { RequestTimeout = TimeSpan.FromSeconds(1) });
             Assert.True(ok);
             Assert.Equal("1", SentTimeout(h));

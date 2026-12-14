@@ -212,7 +212,7 @@ static async Task<object> RunResilienceProbe(string verb, string failure, bool w
     {
         var options = withKey ? new CallOptions { IdempotencyKey = "synthetic-retry-key" } : null;
         if (verb == "GET") await mt4.ServerTimeAsync(options);
-        else if (verb == "POST") await mt4.CfgDeleteAccessAsync(7, options);
+        else if (verb == "POST") await mt4.CfgDeleteAccessAsync(7, options: options);
         else await mt4.GroupRecordAsync("fault-group", new { Leverage = 100 }, options);
     }
     catch (Exception ex) { failureSeen = ex; }
