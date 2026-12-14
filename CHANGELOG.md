@@ -33,6 +33,7 @@ The endpoint surface follows the merged v2 document of 14.12.2026 — 455 operat
 ### Changed
 
 - Ten MT5 list reads wait 30 s by default on the client (they were 10 s): the `Order*`, `Position*` and `User*` reads by logins, group, symbol or tickets. The document's deadline sizes the wait only; the header is still sent only when the caller sets a deadline.
+- **`TickInfoLastAsync` and `TickInfoLastBySymbolAsync` read the platform's stored newest quote per symbol**, not a fresh snapshot of the trade server's latest batch. A live symbol answers the same last bid/ask on every call; the all-symbols call returns one entry per symbol, sorted by name and never repeated; a symbol with no observed quote answers `NotFound` (single) and is absent from the list; a list with no quotes is empty rather than an error, while an unusable platform still answers `NoConnect`. The stored value can lag the trade server by a moment — use the SignalR tick stream for sub-second prices. No signature changed; the generated documentation now states this.
 - `spec/v2.json` is refreshed from the merged x64 + x86 document and the DTOs and endpoint facades are regenerated from it. The generated-surface test now compares the facade with the operations of the committed document instead of a hard-coded count.
 
 ### Compatibility

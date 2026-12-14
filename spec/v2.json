@@ -28052,7 +28052,7 @@
     },
     "/api/v2/MT4/{tradePlatform}/TickInfoLast": {
       "get": {
-        "description": "Last known bid/ask tick for ALL symbols in the pumping connection's cached copy.\r\n            \r\nNative snapshot of every symbol the pump has received quotes for. For sub-second\r\nupdates use the SignalR tick stream — this endpoint is intended for one-shot\r\nsnapshots (warm-up, monitoring dashboards, idempotent cache scenarios). An answer\r\nthe SDK did not report is `OutcomeUnknown`, never an empty list.\n\n**Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.",
+        "description": "Last known bid/ask tick for every symbol the platform has received a quote for.\r\n            \r\nOne entry per symbol, sorted by symbol name — never a duplicate of a symbol. Served from the\r\nplatform's cached copy, so repeated reads are stable and no trade-server round-trip is made.\r\nFor sub-second updates use the SignalR tick stream — this endpoint is intended for one-shot\r\nsnapshots (warm-up, monitoring dashboards, idempotent cache scenarios). An empty list means\r\nno quote has been received yet; it is not an error and not a failed read.\n\n**Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.",
         "parameters": [
           {
             "description": "Trade platform id (GUID)",
@@ -28097,7 +28097,7 @@
     },
     "/api/v2/MT4/{tradePlatform}/TickInfoLast/{symbol}": {
       "get": {
-        "description": "Last known bid/ask tick for a single symbol from the pumping connection's cached copy.\r\n            \r\nA native call served from the pump's last-tick snapshot — no trade-server round-trip.\r\nFor sub-second updates prefer the SignalR tick stream over polling. Returns NotFound\r\nenvelope when the snapshot has no tick for the requested symbol; an answer the SDK did\r\nnot report is `OutcomeUnknown`, never a guessed NotFound.\n\n**Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.",
+        "description": "Last known bid/ask tick for a single symbol, from the platform's cached copy of the quotes it has received.\r\n            \r\nServed from that cache — no trade-server round-trip, and a repeated read of a live symbol\r\nreturns the same last quote instead of alternating with an unknown answer. For sub-second\r\nupdates prefer the SignalR tick stream over polling. The cache is filled as quotes arrive,\r\nso until a quote of the symbol has been received the call answers NotFound (the symbol may\r\nalso be unknown or not quoting on the server); a name the platform cannot hold answers\r\nValidation.\n\n**Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.",
         "parameters": [
           {
             "description": "Trade platform id (GUID)",

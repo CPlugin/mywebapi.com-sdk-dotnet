@@ -3813,12 +3813,13 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get last ticks, all symbols (cached)</summary>
     /// <remarks>
-    /// Last known bid/ask tick for ALL symbols in the pumping connection's cached copy.
+    /// Last known bid/ask tick for every symbol the platform has received a quote for.
     /// 
-    /// Native snapshot of every symbol the pump has received quotes for. For sub-second
-    /// updates use the SignalR tick stream — this endpoint is intended for one-shot
-    /// snapshots (warm-up, monitoring dashboards, idempotent cache scenarios). An answer
-    /// the SDK did not report is `OutcomeUnknown`, never an empty list.
+    /// One entry per symbol, sorted by symbol name — never a duplicate of a symbol. Served from the
+    /// platform's cached copy, so repeated reads are stable and no trade-server round-trip is made.
+    /// For sub-second updates use the SignalR tick stream — this endpoint is intended for one-shot
+    /// snapshots (warm-up, monitoring dashboards, idempotent cache scenarios). An empty list means
+    /// no quote has been received yet; it is not an error and not a failed read.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3834,12 +3835,14 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Get last tick (cached)</summary>
     /// <remarks>
-    /// Last known bid/ask tick for a single symbol from the pumping connection's cached copy.
+    /// Last known bid/ask tick for a single symbol, from the platform's cached copy of the quotes it has received.
     /// 
-    /// A native call served from the pump's last-tick snapshot — no trade-server round-trip.
-    /// For sub-second updates prefer the SignalR tick stream over polling. Returns NotFound
-    /// envelope when the snapshot has no tick for the requested symbol; an answer the SDK did
-    /// not report is `OutcomeUnknown`, never a guessed NotFound.
+    /// Served from that cache — no trade-server round-trip, and a repeated read of a live symbol
+    /// returns the same last quote instead of alternating with an unknown answer. For sub-second
+    /// updates prefer the SignalR tick stream over polling. The cache is filled as quotes arrive,
+    /// so until a quote of the symbol has been received the call answers NotFound (the symbol may
+    /// also be unknown or not quoting on the server); a name the platform cannot hold answers
+    /// Validation.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
