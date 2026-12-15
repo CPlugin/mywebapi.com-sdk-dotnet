@@ -4,7 +4,7 @@ Versions follow [semver](https://semver.org/); while the major version is 0, a m
 
 ## 0.9.0
 
-The endpoint surface follows the merged v2 document of 14.12.2026 — 455 operations: the 442 of the x64 document plus the 13 MT4 companion (x86) operations. MT4 row operations address rows by identity; the MT5 surface loses one operation and changes four more.
+The endpoint surface follows the merged v2 document of 15.12.2026 — 455 operations: the 442 of the x64 document plus the 13 MT4 companion (x86) operations. MT4 row operations address rows by identity; the MT5 surface loses one operation and changes four more.
 
 ### Breaking
 
