@@ -24,5 +24,9 @@
          monorepo clients/_shared to link against). -->
     <None Include="Fixtures\openid-configuration.json"
           CopyToOutputDirectory="PreserveNewest" />
+    <!-- * ClientSurfaceTests reads the committed spec to check the facade against the current
+         operation set; no operation count is hard-coded. -->
+    <None Include="..\..\spec\v2.json" Link="spec\v2.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -186,6 +186,11 @@ public sealed partial class MT5Endpoints
     /// `ChartDelete` to remove bars without sending replacements.
     /// 
     /// &lt;br&gt;
+    /// Every sent bar must carry its opening time and all four prices as finite numbers greater
+    /// than zero, with low at or below open and close and high at or above them; an incomplete or
+    /// impossible bar is refused before the trade server is called.
+    /// 
+    /// &lt;br&gt;
     /// The call changes the history of the trade server and is not reversible: removed bars are
     /// not kept anywhere, so keep a backup of the trade server before writing. The response
     /// confirms the trade server accepted the call, not that terminals have already reloaded the
@@ -317,9 +322,11 @@ public sealed partial class MT5Endpoints
     /// stored range.
     /// 
     /// &lt;br&gt;
-    /// A bar whose opening price is zero deletes the stored bar with the same time. That is the
-    /// only way to remove a bar through this call — use `ChartDelete` to delete bars by time
-    /// without sending prices.
+    /// Every bar must carry its opening time and all four prices — open, high, low and close — as
+    /// finite numbers greater than zero, with low at or below open and close and high at or above
+    /// them. A bar with a missing or zero price is refused: the trade server would otherwise treat
+    /// a zero opening price as a request to delete the stored bar, so use `ChartDelete` to
+    /// remove bars by time.
     /// 
     /// &lt;br&gt;
     /// The call changes the history of the trade server and is not reversible: a replaced bar is
@@ -330,7 +337,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="symbol">Symbol name whose bars are changed, e.g. "EURUSD".</param>
-    /// <param name="body">Bars to write; each must carry its opening time.</param>
+    /// <param name="body">Bars to write; each must carry its opening time and all four prices.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> ChartUpdateAsync(string symbol, MT5MarketChartWriteRequest body, CallOptions? options = null)
@@ -470,11 +477,11 @@ public sealed partial class MT5Endpoints
     /// <param name="groups">Group mask, several groups or a negation list.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT5Client>> ClientRequestByGroupAsync(string? groups = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT5Client>> ClientRequestByGroupAsync(string groups, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/ClientRequestByGroup";
         var qs = new List<string>();
-        if (groups is not null) qs.Add("groups=" + Uri.EscapeDataString(groups));
+        qs.Add("groups=" + Uri.EscapeDataString(groups));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5ClientListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
@@ -1073,6 +1080,8 @@ public sealed partial class MT5Endpoints
     /// The ticket, when given, must fall inside the deal ticket range of the server and be above
     /// the last used one; when omitted the server assigns the next free ticket.
     /// The operation is not idempotent — a repeat after an unclear outcome may add a second deal.
+    /// An uncertain result code is answered as `OutcomeUnknown`;
+    /// `MT_RET_REQUEST_DONE` and `MT_RET_REQUEST_DONE_PARTIAL` say the deal was stored.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -1151,10 +1160,10 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Delete deals in bulk</summary>
     /// <remarks>
-    /// Deletes the listed deals and returns one result code per ticket, in the same order.
-    /// `MT_RET_OK` means all were deleted, `MT_RET_ERR_PARTIAL` means only some —
-    /// inspect each entry. On partial success the array carries a result for every ticket and
-    /// the caller inspects them itself; on a complete failure no array is returned.
+    /// Deletes the listed deals and returns one result code per ticket, in the same order. If
+    /// the server processed the batch, the response carries no `error` in the top-level
+    /// envelope even when only part of it was applied; the result array is the outcome to
+    /// check, one code per ticket. On a complete failure no array is returned.
     /// Deleting deals does not change balances or open positions, so the
     /// account may afterwards fail consistency checks.
     /// 
@@ -1173,14 +1182,27 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Perform a deal</summary>
     /// <remarks>
+    /// &lt;br&gt;
     /// Executes a trade on the account: the balance and the positions change as the trade
-    /// requires, which is what separates this call from storing a deal record. Login, symbol,
-    /// action, volume and price are mandatory; the closing of a position under the hedged
-    /// accounting mode also needs its identifier. The account must belong to the server this
-    /// request is addressed to. The reply is the deal as the server stored it, with the ticket and
-    /// time it assigned.
+    /// requires, which is what separates this call from storing a deal record. The account must
+    /// belong to the server this request is addressed to. The reply is the deal as the server
+    /// stored it, with the ticket and time it assigned.
+    /// 
+    /// &lt;br&gt;
+    /// The `action` is required and must name one of the defined actions: a body without it,
+    /// or with a value that is not an action, is rejected before the trade is attempted. Other
+    /// fields are optional, and a field left out is not written: it keeps the platform's default
+    /// for the operation — the entry defaults to a market entry. A buy or sell needs the
+    /// `symbol` of the instrument, a positive `volume` and a finite `price`; closing
+    /// a position under the hedged accounting mode also needs its identifier. For `Balance`,
+    /// `Credit` and `Correction` no symbol, volume or price is required: `profit`
+    /// carries the amount and is required and finite, a positive value adds it to the account and
+    /// a negative one subtracts it.
+    /// 
+    /// &lt;br&gt;
     /// The operation is not idempotent — a repeat after an unclear outcome performs the trade a
     /// second time and moves the balance twice.
+    /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -1200,6 +1222,10 @@ public sealed partial class MT5Endpoints
     /// Performs every deal of the body and answers one result code per deal, at the same index as
     /// in the request. A partial failure answers the array as well; a complete failure answers the
     /// error code only. An empty body is rejected as invalid input.
+    /// Every entry is checked like a single deal, and one unsafe entry rejects the whole body
+    /// before any trade is performed: a defined `action`, a symbol, volume and price for a
+    /// buy or sell, a finite `profit` for a balance, credit or correction, and finite prices
+    /// are required. The answer names the entry by its index.
     /// The operation is not idempotent — a repeat after an unclear outcome performs the trades a
     /// second time.
     /// 
@@ -1218,9 +1244,9 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Perform several deals (plain array form)</summary>
     /// <remarks>
-    /// Same effect and same reply as the batch form: one result code per deal of the body, at the
-    /// same index. Kept because the two forms are separate operations of the trade server and
-    /// differ in the shape of the array they accept.
+    /// Same effect, same validation and same reply as the batch form: one result code per deal of
+    /// the body, at the same index. Kept because the two forms are separate operations of the
+    /// trade server and differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome performs the trades a
     /// second time.
     /// 
@@ -1265,13 +1291,15 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns deals for all logins in groups matching the mask, ordered by Deal ID ascending.
     /// Both window bounds are optional: without them the whole history since 01.01.1970 is
-    /// read. Use the cursor for the next page.
+    /// read. Use the cursor for the next page; a cursor that was not issued by this
+    /// call is answered as a `Validation` error. `limit` is optional and
+    /// must be between 1 and 5000.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="from">Window start; omitted means 01.01.1970.</param>
     /// <param name="to">Window end; omitted means no upper bound.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1522,10 +1550,17 @@ public sealed partial class MT5Endpoints
     /// request is processed by the trade server immediately and cannot be answered twice.
     /// 
     /// &lt;br&gt;
-    /// The identifier in the confirmation is the identifier of the original request, not the
-    /// caller-side one. The queue must be opened with `DealerStart` first. A rejected
-    /// answer is returned as the platform error that explains it, and the request then stays
-    /// for the platform to expire.
+    /// The answer code (`retCode`) is required: a confirmation without it is rejected
+    /// before the request is answered. The identifier in the confirmation is the identifier of
+    /// the original request, not the caller-side one. The queue must be opened with
+    /// `DealerStart` first. A rejected answer is returned as the platform error that
+    /// explains it, and the request then stays for the platform to expire.
+    /// 
+    /// &lt;br&gt;
+    /// An uncertain result code is answered as `OutcomeUnknown`: the request may have been
+    /// answered. `MT_RET_REQUEST_DONE` and `MT_RET_REQUEST_DONE_PARTIAL` are reported
+    /// the same way, with a wording that the operation was executed. The request cannot be
+    /// answered twice — check its state instead of repeating the call.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -1553,6 +1588,14 @@ public sealed partial class MT5Endpoints
     /// On success the response carries the identifier of the created deal; a rejection is
     /// returned as the platform error that explains it.
     /// 
+    /// &lt;br&gt;
+    /// `MT_RET_REQUEST_DONE` is success: this is the normal answer of a created balance deal
+    /// and it carries the identifier of that deal. `MT_RET_REQUEST_DONE_PARTIAL` is answered
+    /// as `OutcomeUnknown` with a wording that the operation was executed; check the account
+    /// before repeating the request. A repeat with the same idempotency key answers that the
+    /// request is still in progress, so once the account has been checked a deliberate retry needs
+    /// a new key.
+    /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -1577,6 +1620,14 @@ public sealed partial class MT5Endpoints
     /// &lt;br&gt;
     /// On success the response carries the identifier of the created deal; a rejection is
     /// returned as the platform error that explains it.
+    /// 
+    /// &lt;br&gt;
+    /// `MT_RET_REQUEST_DONE` is success: this is the normal answer of a created balance deal
+    /// and it carries the identifier of that deal. `MT_RET_REQUEST_DONE_PARTIAL` is answered
+    /// as `OutcomeUnknown` with a wording that the operation was executed; check the account
+    /// before repeating the request. A repeat with the same idempotency key answers that the
+    /// request is still in progress, so once the account has been checked a deliberate retry needs
+    /// a new key.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -1659,6 +1710,13 @@ public sealed partial class MT5Endpoints
     /// before the server timeout, the platform error `MT_RET_ERR_TIMEOUT` is returned.
     /// The response carries the request as the server processed it, including the assigned
     /// request identifier and the resulting order and deal references.
+    /// 
+    /// &lt;br&gt;
+    /// An uncertain result code — network loss, timeout, accepted or still processed — is
+    /// answered as `OutcomeUnknown`: the request may have been executed or may still be,
+    /// so check the platform state instead of repeating it. `MT_RET_REQUEST_DONE` and
+    /// `MT_RET_REQUEST_DONE_PARTIAL` are reported the same way, with a wording that the
+    /// operation was executed.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -2056,15 +2114,15 @@ public sealed partial class MT5Endpoints
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="address">IPv4 or IPv6 address to describe.</param>
+    /// <param name="address">IPv4 or IPv6 address to describe. Required.</param>
     /// <param name="flags">Bit mask of the requested data: continent, country, city, region, province, autonomous system, ISP, organisation, coordinates, details.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5GeoRecord?> GeoResolveAsync(string? address = null, int? flags = null, CallOptions? options = null)
+    public async Task<MT5GeoRecord?> GeoResolveAsync(string address, int? flags = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/GeoResolve";
         var qs = new List<string>();
-        if (address is not null) qs.Add("address=" + Uri.EscapeDataString(address));
+        qs.Add("address=" + Uri.EscapeDataString(address));
         if (flags is not null) qs.Add("flags=" + flags.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5GeoRecordApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
@@ -2084,11 +2142,11 @@ public sealed partial class MT5Endpoints
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="addresses">Addresses to describe; repeat the parameter for each address.</param>
+    /// <param name="addresses">Addresses to describe; repeat the parameter for each address. Required:              at least one address, and no empty value.</param>
     /// <param name="flags">Bit mask of the requested data: continent, country, city, region, province, autonomous system, ISP, organisation, coordinates, details.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT5GeoResolveResult>> GeoResolveBatchAsync(IReadOnlyList<string>? addresses = null, int? flags = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT5GeoResolveResult>> GeoResolveBatchAsync(IReadOnlyList<string> addresses, int? flags = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/GeoResolveBatch";
         var qs = new List<string>();
@@ -2100,7 +2158,7 @@ public sealed partial class MT5Endpoints
         return (IReadOnlyList<MT5GeoResolveResult>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5GeoResolveResult>();
     }
 
-    /// <summary>Get a group from the pump cache</summary>
+    /// <summary>Get a group from the cached copy</summary>
     /// <remarks>
     /// The configuration of the group as the service already holds it, without a round trip
     /// to the trade server: cheap, and as fresh as the last update the connection applied.
@@ -2123,15 +2181,22 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Partially update a group</summary>
     /// <remarks>
-    /// Send only the fields you want to change (JSON Merge Patch, RFC 7386);
-    /// omitted fields keep their current values. Returns the updated record.
+    /// Send only the fields you want to change; omitted fields keep their current values and are
+    /// not written back. An object with no fields, a field that is not part of the update record,
+    /// an explicit `null` and a value of the wrong type are refused as validation errors —
+    /// a mistyped key never becomes a silent no-op. Returns the updated record.
+    /// &lt;br&gt;
+    /// If the change was written but the record cannot be read back, the answer is
+    /// `OutcomeUnknown` rather than an error: the update is in place and only the
+    /// echo is missing, so read the group before repeating the change.
+    /// 
     /// The SMTP credentials of the mail reports server (`ReportsSMTPLogin`,
     /// `ReportsSMTPPass`) are never returned: both fields are always empty.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="group">Group name.</param>
-    /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
+    /// <param name="body">Object with only the fields to change; unknown fields and nulls are refused.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT5ConGroup?> GroupRecordAsync(string group, object body, CallOptions? options = null)
@@ -2613,21 +2678,21 @@ public sealed partial class MT5Endpoints
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
+    /// <param name="from">Start of the window, seconds elapsed since 01.01.1970. Required and positive.</param>
+    /// <param name="to">End of the window, seconds elapsed since 01.01.1970. Required, positive, and not earlier than from.</param>
     /// <param name="mode">Platform request mode of the journal.</param>
     /// <param name="type">Platform event type to request.</param>
-    /// <param name="from">Start of the window, seconds elapsed since 01.01.1970.</param>
-    /// <param name="to">End of the window, seconds elapsed since 01.01.1970.</param>
     /// <param name="filter">Optional keyword of the journal search.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT5LogRecord>> LoggerServerRequestAsync(int? mode = null, int? type = null, long? @from = null, long? @to = null, string? filter = null, CallOptions? options = null)
+    public async Task<IReadOnlyList<MT5LogRecord>> LoggerServerRequestAsync(long @from, long @to, int? mode = null, int? type = null, string? filter = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/LoggerServerRequest";
         var qs = new List<string>();
         if (mode is not null) qs.Add("mode=" + mode.Value.ToString(CultureInfo.InvariantCulture));
         if (type is not null) qs.Add("type=" + type.Value.ToString(CultureInfo.InvariantCulture));
-        if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
-        if (@to is not null) qs.Add("to=" + @to.Value.ToString(CultureInfo.InvariantCulture));
+        qs.Add("from=" + @from.ToString(CultureInfo.InvariantCulture));
+        qs.Add("to=" + @to.ToString(CultureInfo.InvariantCulture));
         if (filter is not null) qs.Add("filter=" + Uri.EscapeDataString(filter));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5LogRecordListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
@@ -3141,7 +3206,8 @@ public sealed partial class MT5Endpoints
     /// when it is omitted the server assigns the next free one. The order is stored as passed:
     /// the server checks the fields, it does not trade them.
     /// The operation is not idempotent — a repeat after an unclear outcome may add a second order
-    /// with another ticket.
+    /// with another ticket. An uncertain result code is answered as `OutcomeUnknown`;
+    /// `MT_RET_REQUEST_DONE` and `MT_RET_REQUEST_DONE_PARTIAL` say the order was stored.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -3304,13 +3370,15 @@ public sealed partial class MT5Endpoints
     /// <summary>List orders by group</summary>
     /// <remarks>
     /// Returns active and pending orders for all logins in groups matching the mask,
-    /// ordered by Order ID ascending. Use the cursor for the next page.
+    /// ordered by Order ID ascending. Use the cursor for the next page; a cursor
+    /// that was not issued by this call is answered as a `Validation` error.
+    /// `limit` is optional and must be between 1 and 5000.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT5Order>> OrderGetByGroupAsync(string mask, int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -3331,7 +3399,7 @@ public sealed partial class MT5Endpoints
     /// set is returned at once. Use the ticket-based form for a longer list than fits in
     /// the query string.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3342,7 +3410,7 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Order>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Order>();
     }
@@ -3353,7 +3421,7 @@ public sealed partial class MT5Endpoints
     /// mask. The result is not paginated: the whole set is returned at once, in the order
     /// the trade server reports it.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — one group, several comma-separated groups, or a mask with `*` (any value) and `!` (exception), for example `demo*,!demoforex`.</param>
     /// <param name="symbol">Symbol name — one symbol or several comma-separated symbols.</param>
@@ -3362,7 +3430,7 @@ public sealed partial class MT5Endpoints
     public async Task<IReadOnlyList<MT5Order>> OrderGetBySymbolAsync(string mask, string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/OrderGetBySymbol/{Uri.EscapeDataString(mask)}/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Order>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Order>();
     }
@@ -3373,7 +3441,7 @@ public sealed partial class MT5Endpoints
     /// set is returned at once. For a list longer than fits in the query string, use the
     /// request-body form.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="tickets">Order tickets, repeated as `tickets=…&amp;tickets=…` query parameters.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3384,16 +3452,17 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (tickets is not null) foreach (var v in tickets) qs.Add("tickets=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5OrderListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Order>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Order>();
     }
 
-    /// <summary>Open orders of an account</summary>
+    /// <summary>Open orders of an account, read from the cached copy</summary>
     /// <remarks>
-    /// Returns the pending orders of the account that are still in the trade database, read from
-    /// the server rather than from the local cache. The result is not paginated: the whole set is
-    /// returned at once.
+    /// Returns the pending orders of the account that are still in the trade database, as held by
+    /// the local cached copy: cheap, and as fresh as the last update the connection applied. Use
+    /// `OrderRequestOpen` when the answer has to come from the trade server. The result is not
+    /// paginated: the whole set is returned at once.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3617,17 +3686,35 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Replaces the stored password of the account the API uses to connect to the trade server. The
     /// change is made by the account itself and applies to the password type given in the route:
-    /// `Main`, `Investor`, `API` or `Trader`. Any other value is refused.
+    /// `Main`, `Investor` or `API`. Any other value is refused.
     /// 
     /// &lt;br&gt;
-    /// The connection settings kept by this API are not updated by this call: the next connection
-    /// attempt still presents the old password and the platform refuses it until the settings are
-    /// brought in line. Change the password here only together with the stored settings.
+    /// The stored connection settings are updated by the same call only when the changed type is
+    /// `Main`, the password the connection is known to present: the new password is written
+    /// to the trade platform's connection record before the call answers, so the next reconnect
+    /// presents it. If that write fails, the call tries to change the password on the trade server
+    /// back and answers an error. When the change back is refused, or the previous stored value is
+    /// unknown so there is nothing to change back to, the answer says so: the trade server then
+    /// holds the new password while the stored settings hold the old one, and the stored settings
+    /// must be corrected before the next reconnect.
+    /// &lt;br&gt;
+    /// For `API`, and for `Investor`, only the password stored on the trade server is
+    /// changed: the stored connection settings are left alone. Whether the manager connection can
+    /// authenticate with an API-type password is not confirmed, so no claim is made about it and
+    /// the connection settings are not pointed at it.
     /// 
     /// 
-    /// The new password must contain at least two of the three character kinds — lower case, upper
-    /// case, digits — and meet the minimum length of the group of the account; a password the
-    /// policy refuses is answered with the platform error that explains it.
+    /// The call changes a credential of the platform and writes an audit line.
+    /// 
+    /// The new password must have at least 8 characters and all four character kinds — a lower case
+    /// letter, an upper case letter, a digit and a special character such as `#`, `@`
+    /// or `!` — for each of the three types, and meet the minimum length of the group of the
+    /// account. A value without them is answered as `Validation` with the missing part named.
+    /// Measured on build 5661 of the platform: the Manager API refuses such a value itself
+    /// (`MT_RET_ERR_PARAMS`) before the trade server is asked, although its documentation of
+    /// this call speaks of two of three kinds. A value equal to the current password, or to a recent
+    /// one, is also refused with `MT5Error``MT_RET_ERR_PARAMS`: the API cannot tell this
+    /// case from the others.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -3686,7 +3773,7 @@ public sealed partial class MT5Endpoints
     /// 
     /// &lt;br&gt;
     /// The trade server accepts the write only when the module is marked as editable through the
-    /// manager interface, when plugin settings are pumped on the connection, and when the account of
+    /// manager interface, when plugin settings are streamed on the connection, and when the account of
     /// the API has the right to change plugin configurations; otherwise the platform error saying so is
     /// returned.
     /// 
@@ -3707,9 +3794,9 @@ public sealed partial class MT5Endpoints
     /// <summary>Delete positions in bulk</summary>
     /// <remarks>
     /// Deletes the listed positions and returns one result code per ticket, in the same order.
-    /// `MT_RET_OK` means all were deleted, `MT_RET_ERR_PARTIAL` means only some —
-    /// inspect each entry. On partial success the array carries a result for every ticket and
-    /// the caller inspects them itself; on a complete failure no array is returned.
+    /// If the server processed the batch, the response carries no `error` in the
+    /// top-level envelope even when only part of it was applied; the result array is the
+    /// outcome to check, one code per ticket. On a complete failure no array is returned.
     /// Deleting positions does not touch the deal history, so the account may
     /// afterwards fail consistency checks.
     /// 
@@ -3786,7 +3873,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns all open positions of several accounts in one call.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Account logins to read.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3797,7 +3884,7 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Position>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Position>();
     }
@@ -3807,7 +3894,7 @@ public sealed partial class MT5Endpoints
     /// Returns the open positions of the accounts matching the group mask, limited to the given
     /// symbols. Several symbols may be listed comma-separated.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask, several groups or a negation list.</param>
     /// <param name="symbol">One or more comma-separated symbols.</param>
@@ -3816,7 +3903,7 @@ public sealed partial class MT5Endpoints
     public async Task<IReadOnlyList<MT5Position>> PositionGetBySymbolAsync(string mask, string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/PositionGetBySymbol/{Uri.EscapeDataString(mask)}/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Position>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Position>();
     }
@@ -3883,13 +3970,15 @@ public sealed partial class MT5Endpoints
     /// <summary>List positions by group</summary>
     /// <remarks>
     /// Returns open positions for all logins in groups matching the mask,
-    /// ordered by Position ID ascending. Use the cursor for the next page.
+    /// ordered by Position ID ascending. Use the cursor for the next page; a cursor
+    /// that was not issued by this call is answered as a `Validation` error.
+    /// `limit` is optional and must be between 1 and 5000.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
-    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page.</param>
+    /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT5Position>> PositionRequestByGroupAsync(string mask, int? limit = null, string? cursor = null, CallOptions? options = null)
@@ -3929,7 +4018,7 @@ public sealed partial class MT5Endpoints
     /// Returns the open positions of the given accounts as the trade server holds them now. The
     /// result is not paginated: the whole set is returned at once.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3940,7 +4029,7 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Position>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Position>();
     }
@@ -3950,7 +4039,7 @@ public sealed partial class MT5Endpoints
     /// Returns the open positions of the given symbol for the given accounts as the trade server
     /// holds them now. The result is not paginated: the whole set is returned at once.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol name.</param>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
@@ -3962,7 +4051,7 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5PositionListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Position>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Position>();
     }
@@ -4223,15 +4312,28 @@ public sealed partial class MT5Endpoints
     /// application receives orders or positions — such symbols stay in the list and the call
     /// fails with a platform error.
     /// 
+    /// &lt;br&gt;
+    /// The list belongs to the connection of the whole platform, not to the caller: every REST
+    /// caller and every streaming subscriber of the platform reads the prices of these symbols,
+    /// so a removal empties their feeds until the list is rebuilt. The call therefore requires
+    /// `confirm=true` and, immediately after the removal, restores the list with every symbol
+    /// the manager account may see — the same state a reconnect builds, so a successful call
+    /// leaves no permanent change to the list. When the list cannot be restored, the call fails
+    /// with an internal error instead of reporting success.
+    /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="body">Symbol name or list position to remove.</param>
+    /// <param name="confirm">Must be `true`: the call affects every consumer of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> SelectedDeleteAsync(MT5SelectedDeleteRequest body, CallOptions? options = null)
+    public async Task<bool> SelectedDeleteAsync(MT5SelectedDeleteRequest body, bool? confirm = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SelectedDelete";
+        var qs = new List<string>();
+        if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -4243,13 +4345,24 @@ public sealed partial class MT5Endpoints
     /// stay in it while the manager application receives orders or positions, and the call then
     /// fails with a platform error. Safe to repeat.
     /// 
+    /// The list is shared by every REST caller and every streaming subscriber of the platform:
+    /// without it those feeds receive no prices at all. The call therefore requires
+    /// `confirm=true` and restores the list with every symbol the manager account may see
+    /// immediately after the removal: a successful call leaves no permanent change to the list.
+    /// When the list cannot be restored, the call fails with an internal error instead of
+    /// reporting success.
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
+    /// <param name="confirm">Must be `true`: the call affects every consumer of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> SelectedDeleteAllAsync(CallOptions? options = null)
+    public async Task<bool> SelectedDeleteAllAsync(bool? confirm = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SelectedDeleteAll";
+        var qs = new List<string>();
+        if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -4261,14 +4374,24 @@ public sealed partial class MT5Endpoints
     /// stay in the list and make the platform reject the batch while the manager application
     /// receives orders or positions. Names that are not in the list are ignored.
     /// 
+    /// The list is shared by every REST caller and every streaming subscriber of the platform,
+    /// so the call requires `confirm=true` and restores the list with every symbol the
+    /// manager account may see immediately after the removal: a successful call leaves no
+    /// permanent change to the list. When the list cannot be restored, the call fails with an
+    /// internal error instead of reporting success.
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="body">Symbols to remove.</param>
+    /// <param name="confirm">Must be `true`: the call affects every consumer of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> SelectedDeleteBatchAsync(MT5SymbolsRequest body, CallOptions? options = null)
+    public async Task<bool> SelectedDeleteBatchAsync(MT5SymbolsRequest body, bool? confirm = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SelectedDeleteBatch";
+        var qs = new List<string>();
+        if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
@@ -4305,25 +4428,6 @@ public sealed partial class MT5Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>Move a symbol inside the selected-symbol list</summary>
-    /// <remarks>
-    /// Changes the order of the selected list without adding or removing anything. A negative
-    /// shift moves the symbol towards the top of the list, a positive one towards its end; a
-    /// position or shift outside the list fails with a platform error.
-    /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
-    /// </remarks>
-    /// <param name="body">Position of the symbol and its offset.</param>
-    /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
-    /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<bool> SelectedShiftAsync(MT5SelectedShiftRequest body, CallOptions? options = null)
-    {
-        var url = $"api/v2/MT5/{_tradePlatform:D}/SelectedShift";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
-        var env = result.Envelope;
-        return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
-    }
-
     /// <summary>Delete a settings file of the manager account</summary>
     /// <remarks>
     /// Removes the file with the given folder and name from the directory of the manager account on
@@ -4336,12 +4440,12 @@ public sealed partial class MT5Endpoints
     /// <param name="key">Name of the file.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5Result?> SettingDeleteAsync(string? section = null, string? key = null, CallOptions? options = null)
+    public async Task<MT5Result?> SettingDeleteAsync(string section, string key, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SettingDelete";
         var qs = new List<string>();
-        if (section is not null) qs.Add("section=" + Uri.EscapeDataString(section));
-        if (key is not null) qs.Add("key=" + Uri.EscapeDataString(key));
+        qs.Add("section=" + Uri.EscapeDataString(section));
+        qs.Add("key=" + Uri.EscapeDataString(key));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5ResultApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
         var env = result.Envelope;
@@ -4359,16 +4463,16 @@ public sealed partial class MT5Endpoints
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="section">Name of the subfolder of the manager directory.</param>
-    /// <param name="key">Name of the file.</param>
+    /// <param name="section">Name of the subfolder of the manager directory. Required.</param>
+    /// <param name="key">Name of the file. Required.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5SettingFile?> SettingGetAsync(string? section = null, string? key = null, CallOptions? options = null)
+    public async Task<MT5SettingFile?> SettingGetAsync(string section, string key, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SettingGet";
         var qs = new List<string>();
-        if (section is not null) qs.Add("section=" + Uri.EscapeDataString(section));
-        if (key is not null) qs.Add("key=" + Uri.EscapeDataString(key));
+        qs.Add("section=" + Uri.EscapeDataString(section));
+        qs.Add("key=" + Uri.EscapeDataString(key));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5SettingFileApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
@@ -4436,9 +4540,9 @@ public sealed partial class MT5Endpoints
     /// 
     /// &lt;br&gt;
     /// The response carries one result code per pair, in request order, together with the
-    /// cancelled subscription records and their action records. `Ok` in the top-level
-    /// envelope means every pair was cancelled, `ErrPartial` means only some were.
-    /// The operation is not idempotent.
+    /// cancelled subscription records and their action records. A batch the server processed
+    /// carries no `error` in the top-level envelope even when only part of it was
+    /// applied, so read the code of every pair. The operation is not idempotent.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -4578,9 +4682,9 @@ public sealed partial class MT5Endpoints
     /// mode of the configuration.
     /// 
     /// &lt;br&gt;
-    /// The response carries one result code per identifier, in request order. `Ok` in the
-    /// top-level envelope means every record was removed, `ErrPartial` means only some
-    /// were — inspect the array.
+    /// The response carries one result code per identifier, in request order. A batch the
+    /// server processed carries no `error` in the top-level envelope even when only part
+    /// of it was applied, so read the code of every record.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -4621,8 +4725,9 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Removes every action record with the given identifiers, with the same semantics as the
     /// single-record delete: the journal entries disappear, money and subscriptions stay as
-    /// they are. The response carries one result code per identifier, in request order, with
-    /// the same `Ok` / `ErrPartial` reading as the subscription batch delete.
+    /// they are. The response carries one result code per identifier, in request order. A
+    /// batch the server processed carries no `error` in the top-level envelope even when
+    /// only part of it was applied, so read the code of every record.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -4785,8 +4890,9 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Applies the same rules as the single-record update to every action of the batch. Each
     /// action must carry its `id`; only the fields present in an action are written.
-    /// The response carries one result code per action, in request order, with the same
-    /// `Ok` / `ErrPartial` reading as the subscription batch update.
+    /// The response carries one result code per action, in request order. A batch the server
+    /// processed carries no `error` in the top-level envelope even when only part of it
+    /// was applied, so read the code of every action.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
@@ -4857,9 +4963,9 @@ public sealed partial class MT5Endpoints
     /// 
     /// &lt;br&gt;
     /// The response carries one result code per pair, in request order, together with the
-    /// created subscription records and their action records. `Ok` in the top-level
-    /// envelope means every pair was subscribed, `ErrPartial` means only some were.
-    /// The operation is not idempotent.
+    /// created subscription records and their action records. A batch the server processed
+    /// carries no `error` in the top-level envelope even when only part of it was
+    /// applied, so read the code of every pair. The operation is not idempotent.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -5017,10 +5123,11 @@ public sealed partial class MT5Endpoints
     /// record must carry its `id`; only the fields present in a record are written.
     /// 
     /// &lt;br&gt;
-    /// The response carries one result code per record, in request order. `Ok` in the
-    /// top-level envelope means every record was updated, `ErrPartial` means only some
-    /// were — inspect the array. When a record cannot be loaded or written at all, the call
-    /// ends with that error and no array is returned.
+    /// The response carries one result code per record, in request order. A batch the server
+    /// processed carries no `error` in the top-level envelope even when only part of it
+    /// was applied, so the result array is the outcome to check: read the code of every
+    /// record. When the batch cannot be processed at all, the call ends with that error and
+    /// no array is returned.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -5045,8 +5152,9 @@ public sealed partial class MT5Endpoints
     /// take the same JSON array and return the same result codes.
     /// 
     /// &lt;br&gt;
-    /// The response carries one result code per record, in request order, with the same
-    /// `Ok` / `ErrPartial` reading as the batch form.
+    /// The response carries one result code per record, in request order. As in the batch
+    /// form, a processed batch carries no `error` in the top-level envelope even when
+    /// only part of it was applied, so read the code of every record.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -5155,14 +5263,14 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol name, e.g. `EURUSD`.</param>
-    /// <param name="group">Group name, including the path.</param>
+    /// <param name="group">Group name, including the path. Required: a check without a group is refused.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5SymbolExistResult?> SymbolExistAsync(string symbol, string? group = null, CallOptions? options = null)
+    public async Task<MT5SymbolExistResult?> SymbolExistAsync(string symbol, string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SymbolExist/{Uri.EscapeDataString(symbol)}";
         var qs = new List<string>();
-        if (group is not null) qs.Add("group=" + Uri.EscapeDataString(group));
+        qs.Add("group=" + Uri.EscapeDataString(group));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5SymbolExistResultApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
@@ -5186,13 +5294,15 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Partially update a symbol</summary>
     /// <remarks>
-    /// Send only the fields you want to change (JSON Merge Patch, RFC 7386);
-    /// omitted fields keep their current values. Returns the updated record.
+    /// Send only the fields you want to change; omitted fields keep their current values and are
+    /// not written back. An object with no fields, a field that is not part of the update record,
+    /// an explicit `null` and a value of the wrong type are refused as validation errors —
+    /// a mistyped key never becomes a silent no-op. Returns the updated record.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="symbol">Symbol name, e.g. "EURUSD".</param>
-    /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
+    /// <param name="body">Object with only the fields to change; unknown fields and nulls are refused.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT5Symbol?> SymbolRecordAsync(string symbol, object body, CallOptions? options = null)
@@ -5417,6 +5527,13 @@ public sealed partial class MT5Endpoints
     /// them against the stored window.
     /// 
     /// &lt;br&gt;
+    /// Every record must carry its quote time — `time` or `timeMsc`, after 1970 — and
+    /// finite bid and ask prices greater than zero, and a finite `last` price (zero means
+    /// there was no last trade). A record without a time would be stored in 1970 and a record
+    /// without a price would write zero over the stored one, so an incomplete record is refused
+    /// together with its position in the batch.
+    /// 
+    /// &lt;br&gt;
     /// The call changes the history of the trade server and is not reversible: an added tick can
     /// be removed only by replacing the whole window with `TickHistoryReplace`, so keep a
     /// backup of the trade server before writing. The response confirms the trade server accepted
@@ -5426,7 +5543,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="symbol">Symbol name whose history is written, e.g. "EURUSD".</param>
-    /// <param name="body">Ticks to add.</param>
+    /// <param name="body">Ticks to add; each must carry its quote time and positive bid and ask prices.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> TickHistoryAddAsync(string symbol, MT5MarketTickWriteRequest body, CallOptions? options = null)
@@ -5451,6 +5568,13 @@ public sealed partial class MT5Endpoints
     /// given, so an empty list would only erase the period.
     /// 
     /// &lt;br&gt;
+    /// Every record must carry its quote time — `time` or `timeMsc`, after 1970 — and
+    /// finite bid and ask prices greater than zero, and a finite `last` price (zero means
+    /// there was no last trade). A record without a time would be stored in 1970 and a record
+    /// without a price would write zero over the stored one, so an incomplete record is refused
+    /// together with its position in the batch and the window is left untouched.
+    /// 
+    /// &lt;br&gt;
     /// The call changes the history of the trade server and is not reversible: the removed ticks
     /// are not kept anywhere, so keep a backup of the trade server before writing. The response
     /// confirms the trade server accepted the call, not that terminals have already reloaded the
@@ -5460,7 +5584,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="symbol">Symbol name whose history is replaced, e.g. "EURUSD".</param>
-    /// <param name="body">Ticks to write into the window.</param>
+    /// <param name="body">Ticks to write into the window; each must carry its quote time and positive bid and ask prices.</param>
     /// <param name="from">Window start, as a trading time of the trade server. Required.</param>
     /// <param name="to">Window end, as a trading time of the trade server. Required.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -5872,12 +5996,12 @@ public sealed partial class MT5Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>Read the account state from the pump cache</summary>
+    /// <summary>Read the account state from the cached copy</summary>
     /// <remarks>
     /// Returns the trading state of the account — balance, credit, margin, equity and
-    /// stop-out values — as held by the local pump cache. The data is as fresh as the last
+    /// stop-out values — as held by the local cached copy. The data is as fresh as the last
     /// update delivered by the server, so it can lag behind a direct server request. The call
-    /// only reads and changes nothing. It requires the pumping connection of users, orders
+    /// only reads and changes nothing. It requires the live connection of users, orders
     /// and positions; without it the platform answers with an error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -5893,7 +6017,7 @@ public sealed partial class MT5Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>Read the trading state of a group of accounts from the pump cache</summary>
+    /// <summary>Read the trading state of a group of accounts from the cached copy</summary>
     /// <remarks>
     /// Returns the cached trading states — balance, credit, margin, equity and stop-out — of every
     /// account that matches the group mask, in one call. The data is as fresh as the last update
@@ -5901,7 +6025,7 @@ public sealed partial class MT5Endpoints
     /// &lt;br&gt;
     /// The mask accepts one group, several groups separated by commas, and the `*` (any value)
     /// and `!` (exception) characters, for example `demo*,!demoforex`. The call only
-    /// reads and changes nothing. It requires the pumping connection of users, orders and
+    /// reads and changes nothing. It requires the live connection of users, orders and
     /// positions.
     /// 
     /// 
@@ -5918,14 +6042,14 @@ public sealed partial class MT5Endpoints
         return (IReadOnlyList<MT5Account>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Account>();
     }
 
-    /// <summary>Read the trading state of several accounts from the pump cache</summary>
+    /// <summary>Read the trading state of several accounts from the cached copy</summary>
     /// <remarks>
     /// Returns the cached trading states of the submitted logins in one call, which is cheaper
     /// than reading them one by one. Logins the cache does not hold are absent from the result.
-    /// The call only reads and changes nothing. It requires the pumping connection of users,
+    /// The call only reads and changes nothing. It requires the live connection of users,
     /// orders and positions.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Logins to read.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -5936,7 +6060,7 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5AccountListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5AccountListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Account>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Account>();
     }
@@ -5945,7 +6069,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the trading state of the account — balance, credit, margin, equity and
     /// stop-out values — requested directly from the trade server instead of the local cache.
-    /// The call only reads and changes nothing. It requires the pumping connection of users,
+    /// The call only reads and changes nothing. It requires the live connection of users,
     /// orders and positions; without it the platform answers with an error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -5967,7 +6091,7 @@ public sealed partial class MT5Endpoints
     /// instead of the local cache, so the values are current. The group name is given in full,
     /// including the path; several groups are separated by commas.
     /// &lt;br&gt;
-    /// The call only reads and changes nothing. It requires the pumping connection of users,
+    /// The call only reads and changes nothing. It requires the live connection of users,
     /// orders and positions.
     /// 
     /// 
@@ -6032,6 +6156,9 @@ public sealed partial class MT5Endpoints
     /// times. A failure of any other kind ends the call at once — a retry after a timeout could
     /// create a second account, since the first attempt may have succeeded unseen.
     /// The response carries the record as stored by the server, including the allocated login.
+    /// The generated passwords are returned once, with `passwordsAvailable` set; passwords
+    /// you supplied yourself are not echoed back. A repeated call that is answered from the
+    /// idempotent cache never contains a password and reports `passwordsAvailable: false`.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -6086,10 +6213,11 @@ public sealed partial class MT5Endpoints
     /// were submitted.
     /// 
     /// &lt;br&gt;
-    /// The per-account outcome is available only when every account was checked: a partly
-    /// completed batch does not return the individual results to the caller, and the whole call
-    /// is answered with the platform error so that a partial correction is never mistaken for a
-    /// complete one. Without the correction flag no account is written to.
+    /// Every account is reported on its own, with its login and the measured figures. A partly
+    /// completed batch answers the same list: an account the server did not process carries the
+    /// code that explains it, and the accounts that were checked carry their figures, so a
+    /// partial correction is never mistaken for a complete one. Without the correction flag no
+    /// account is written to.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -6226,10 +6354,9 @@ public sealed partial class MT5Endpoints
     /// is not reversible: the records are gone.
     /// 
     /// &lt;br&gt;
-    /// The per-account outcome is available only when every account was removed; a partly
-    /// completed batch is answered with the platform error naming the partial failure, because the
-    /// platform does not hand the individual results back to the caller in that case. Accounts
-    /// that do not exist make the call fail as a whole.
+    /// Every account is reported on its own, at the same index as in the request, also when only
+    /// some of them were removed. Accounts that do not exist are reported with their own code;
+    /// they do not stop the removal of the others.
     /// 
     /// &lt;br&gt;
     /// The operation is not idempotent — a repeated delete reports the record as absent instead of
@@ -6249,16 +6376,16 @@ public sealed partial class MT5Endpoints
         return (IReadOnlyList<MT5UserBatchResult>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5UserBatchResult>();
     }
 
-    /// <summary>Read an account by its number in an external trading system, from the pump cache</summary>
+    /// <summary>Read an account by its number in an external trading system, from the cached copy</summary>
     /// <remarks>
     /// &lt;br&gt;
     /// Finds the account whose record carries the given number of an external trading system and
-    /// returns it as held by the local pump cache. When several accounts carry the same number, the
+    /// returns it as held by the local cached copy. When several accounts carry the same number, the
     /// nearest record is returned.
     /// 
     /// &lt;br&gt;
     /// The gateway identifier is optional: without it the number is matched against every gateway.
-    /// The call only reads and changes nothing. It requires the pumping connection of users.
+    /// The call only reads and changes nothing. It requires the live connection of users.
     /// 
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -6341,9 +6468,9 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Get a user by login</summary>
     /// <remarks>
-    /// Returns the user record as held by the local pump cache. The data is as fresh as the
+    /// Returns the user record as held by the local cached copy. The data is as fresh as the
     /// last update delivered by the server, so it can lag behind a direct server request.
-    /// The call only reads and changes nothing. It requires the pumping connection of users;
+    /// The call only reads and changes nothing. It requires the live connection of users;
     /// without it the platform answers with an error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -6359,14 +6486,14 @@ public sealed partial class MT5Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>Read users of a group mask from the pump cache</summary>
+    /// <summary>Read users of a group mask from the cached copy</summary>
     /// <remarks>
     /// Returns the cached records of all accounts that match the group mask. The mask accepts
     /// one group, several groups separated by commas, and the `*` (any value) and `!`
     /// (exception) characters, for example `demo*,!demoforex`. The call only reads and
-    /// changes nothing. It requires the pumping connection of users.
+    /// changes nothing. It requires the live connection of users.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group, comma-separated groups or a group mask.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -6374,18 +6501,18 @@ public sealed partial class MT5Endpoints
     public async Task<IReadOnlyList<MT5User>> UserGetByGroupAsync(string mask, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/UserGetByGroup/{Uri.EscapeDataString(mask)}";
-        var result = await _connection.SendAsync<MT5UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5User>();
     }
 
-    /// <summary>Read several users from the pump cache by logins</summary>
+    /// <summary>Read several users from the cached copy by logins</summary>
     /// <remarks>
     /// Returns the cached records of the requested logins in one call, which is cheaper than
     /// reading them one by one. Logins that the cache does not hold are absent from the result.
-    /// The call only reads and changes nothing. It requires the pumping connection of users.
+    /// The call only reads and changes nothing. It requires the live connection of users.
     /// 
-    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Logins to read.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -6396,15 +6523,15 @@ public sealed partial class MT5Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT5UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5User>();
     }
 
     /// <summary>Read the group of an account</summary>
     /// <remarks>
-    /// Returns the name of the group the account belongs to, as held by the local pump cache of
-    /// users. The call only reads and changes nothing, and requires the pumping connection of
+    /// Returns the name of the group the account belongs to, as held by the local cached copy of
+    /// users. The call only reads and changes nothing, and requires the live connection of
     /// users. An unknown login answers with the platform error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -6424,7 +6551,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the logins of every account that belongs to the group, without their records. The
     /// group name is given in full, including the path. The call only reads and changes nothing,
-    /// and requires the pumping connection of users.
+    /// and requires the live connection of users.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -6441,15 +6568,17 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Change a user password</summary>
     /// <remarks>
-    /// Replaces the stored password of the given type — `Main`, `Investor`,
-    /// `API` or `Trader` — with the submitted value. The new password must satisfy the
-    /// group policy, otherwise the platform rejects the change with an error. A successful
+    /// Replaces the stored password of the given slot — `Main`, `Investor` or
+    /// `API` — with the submitted value. The new password must have at least 8
+    /// characters and a lower case letter, an upper case letter, a digit and a special character
+    /// (build 5661 of the platform), and satisfy the group policy; otherwise the platform rejects the
+    /// change with `MT_RET_USR_INVALID_PASSWORD`. A successful
     /// change answers `true`; the other password types are left untouched.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="login">User login (account number).</param>
-    /// <param name="type">Password type to change: `Main`, `Investor`, `API` or `Trader`.</param>
+    /// <param name="type">Password slot to change: `Main`, `Investor` or `API`.</param>
     /// <param name="body">New password value.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -6463,15 +6592,23 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Check a user password</summary>
     /// <remarks>
-    /// Verifies the submitted value against the stored password of the given type —
-    /// `Main`, `Investor`, `API` or `Trader`. The call only compares values
-    /// and changes nothing. It answers `true` when the password matches and `false`
-    /// when it does not, so a wrong password is not an error.
+    /// Verifies the submitted value against the stored password of the given slot —
+    /// `Main`, `Investor` or `API`. `Trader` is not a slot of the platform
+    /// and is refused. The call only compares values and changes nothing. It answers `true`
+    /// when the password matches and `false` when it does not, so a wrong password is not an
+    /// error.
+    /// &lt;br&gt;
+    /// Because the answer tells whether a guessed password is right, the call is protected
+    /// against being used as a password oracle: it requires the right to change user records
+    /// (not a read-only key), and after five wrong values for the same platform and account
+    /// within fifteen minutes further checks are refused with the `Busy` error until the
+    /// window passes.
+    /// 
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="login">User login (account number).</param>
-    /// <param name="type">Password type to check: `Main`, `Investor`, `API` or `Trader`.</param>
+    /// <param name="type">Password slot to check: `Main`, `Investor` or `API`.</param>
     /// <param name="body">Password value to check.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -6485,13 +6622,15 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Partially update a user</summary>
     /// <remarks>
-    /// Send only the fields you want to change (JSON Merge Patch, RFC 7386);
-    /// omitted fields keep their current values. Returns the updated record.
+    /// Send only the fields you want to change; omitted fields keep their current values and are
+    /// not written back. An object with no fields, a field that is not part of the update record,
+    /// an explicit `null` and a value of the wrong type are refused as validation errors —
+    /// a mistyped key never becomes a silent no-op. Returns the updated record.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
     /// </remarks>
     /// <param name="login">User login (account number).</param>
-    /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
+    /// <param name="body">Object with only the fields to change; unknown fields and nulls are refused.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT5User?> UserRecordAsync(long login, object body, CallOptions? options = null)
@@ -6609,9 +6748,9 @@ public sealed partial class MT5Endpoints
     /// written back, so a field left out keeps the value the server holds.
     /// 
     /// &lt;br&gt;
-    /// An account that cannot be read or changed fails the whole call before anything is written;
-    /// a partly completed batch is answered with the platform error naming the partial failure,
-    /// because the platform does not hand the individual results back to the caller in that case.
+    /// An account that cannot be read or changed fails the whole call before anything is written.
+    /// Once the batch is handed to the server, every account is reported on its own at the same
+    /// index as in the request, also when only some of them were changed.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
@@ -6636,8 +6775,9 @@ public sealed partial class MT5Endpoints
     /// client normally needs one of them.
     /// 
     /// &lt;br&gt;
-    /// An account that cannot be read or changed fails the whole call before anything is written;
-    /// a partly completed batch is answered with the platform error naming the partial failure.
+    /// An account that cannot be read or changed fails the whole call before anything is written.
+    /// Once the batch is handed to the server, every account is reported on its own at the same
+    /// index as in the request, also when only some of them were changed.
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.

@@ -43,13 +43,13 @@ dotnet pack src/CPlugin.SaaSWebApi.Client/CPlugin.SaaSWebApi.Client.csproj -c Re
 ## Regenerating the client from a new spec
 
 ```sh
-./scripts/fetch-spec.sh          # WEBAPI_BASE_URL to pick the host (default: staging)
+./scripts/fetch-spec.sh          # copies the canonical merged x64 + x86 document (WEBAPI_SPEC to point at it)
 ./scripts/generate-models.sh     # NSwag → src/CPlugin.SaaSWebApi.Models/Generated/Dto.g.cs
 ./scripts/generate-endpoints.sh  # bespoke generator → src/.../Generated/MT4Endpoints.g.cs + MT5Endpoints.g.cs
 dotnet test tests/CPlugin.SaaSWebApi.Client.Tests/CPlugin.SaaSWebApi.Client.Tests.csproj
 ```
 
-The generated-surface test asserts the method count against the spec (456 operations today — the live x64 v2 document plus the 13 MT4 x86-sidecar operations it does not compile) — update it alongside spec changes.
+The generated-surface test reads `spec/v2.json` and compares the facade's public methods with the operations in that document, so it follows any spec change without a hard-coded count.
 
 ## Release gate
 

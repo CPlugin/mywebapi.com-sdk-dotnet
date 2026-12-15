@@ -2,6 +2,44 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.9.0
+
+The endpoint surface follows the merged v2 document of 15.12.2026 — 455 operations: the 442 of the x64 document plus the 13 MT4 companion (x86) operations. MT4 row operations address rows by identity; the MT5 surface loses one operation and changes four more.
+
+### Breaking
+
+- **MT4 `Cfg*` row operations take the row's identity, not `pos`.** Deleting, shifting and updating access rules, data servers, feeders, gateway accounts, markup and rules, groups, holidays, live updates, managers, plugins, symbols, symbol groups and sync entries is now addressed by the values the row carries — for example `ipFrom`/`ipTo`/`action`, `server`, `login`, `symbol`, `name`, `group`, or `year`/`month`/`day`/`from` — instead of a zero-based index into the server table. The `{pos}` route segment is gone; calls that passed `pos` must pass the identity fields.
+- **`MT5Endpoints.SelectedShiftAsync` is removed.** The v2 document no longer exposes the operation.
+- **`MT5TickV2` is replaced by `MT5MarketTickShort`.** The JSON fields and their types are unchanged; recompile code that names the old type.
+- **`MT5Order.ModificationFlags` is `TradeModifyFlags?`, serialized by name** (it was `int?`). The wire value is the set of flag names, as for every other enum of the surface.
+- **`UsersPasswords.Trader` is removed.** The trade server has three password slots — `Main`, `Investor` and `API` — and never accepted a fourth.
+- **`MT5Endpoints.SelectedDeleteAsync`, `SelectedDeleteBatchAsync` and `SelectedDeleteAllAsync` take `confirm`.** The server refuses the call unless it is `true`; the parameter is optional in the signature because the document declares a default, so a call without it answers a `Validation` error. It sits before `options`, so a caller that passed `options` positionally must recompile.
+- **`MT4Endpoints.SrvFeedersAsync` returns `Page<MT4ServerFeed>`** (it was `Page<MT4Feeder>`); `MT4Feeder` is still returned by `CfgRequestFeederAsync` and `CfgUpdateFeederAsync`.
+- **44 query parameters of 31 operations are required in the signature.** The report reads (`DailyReportsRequest`, `DailyReportsRequestEx`, `PerformanceRequest`, `ReportsRequest`) require `from`/`to`/`logins`; `SymbolInfoGet` and `TradesGetBySymbol` require `symbol`; the gateway, feeder, sync, plugin, group, live-update and data-server delete/shift/update calls require the identity they address; MT5 requires `groups` (`ClientRequestByGroup`), `address`/`addresses` (`GeoResolve*`), the log range (`LoggerServerRequest`), `section`/`key` (`SettingGet`, `SettingDelete`) and `group` (`SymbolExist`). Calls that omitted them no longer compile; the server always answered such a call with `Validation`, so nothing that worked at runtime is lost.
+- **The five MT5 colour fields are `long?`, not `int?`**: `MT5Symbol.Color`, `MT5Symbol.ColorBackground`, `MT5User.Color`, `MT5UserAddRequest.Color` and `MT5UserUpdate.Color`. The values are ARGB 32-bit — 4278190080 is opaque black and 4294967295 is the maximum — and did not fit the old type: an answer that carried one failed the whole call. Code that assigned or compared an `int` recompiles with a `long`.
+
+### Added
+
+- **`MT4MailBox.BodyState`** (`Mt4BodyState?`, wire name `bodyState`, serialized by name): what the trade server proved about the message body — `NotReported`, `NotIncluded`, `Available` or `Malformed`. It tells an empty `Body` apart from a body that exists but was not part of the record.
+- **`MT4MailBox.ReportedBodyByteLength`** (`int?`, wire name `reportedBodyByteLength`): the raw body length the record declared, kept as a diagnostic value even when the body is unavailable.
+- **`MT4ServerFeed`** and its list envelope: the feed description `SrvFeedersAsync` returns.
+- **New MT5 fields, additive:** `MT5Confirm.ActionGateway`, `MT5Deal.ActionGateway` and `MT5Deal.VolumeGatewayExt`, `MT5Position.ActionGateway`, `PriceGateway`, `VolumeGatewayExt` and `ObsoleteValue`, `MT5Request.Reason`, `SpreadDiff`, `SpreadDiffBalance` and `SymbolOriginal`, and `MT5UserAddResult.PasswordsAvailable`.
+- **New enum members:** `WebApiErrorCode.Conflict`, `ResultCode.OperationPending` and `ResultCode.UnsupportedOperation`.
+
+### Fixed
+
+- **A refused HTTP answer is no longer read as an empty envelope.** A `400`/`422` (model validation), `401`/`403` (authentication), `404` (unknown route) or `500`/`503` (a refused connection or an unhandled exception) carries ProblemDetails, an empty body or the legacy `HTTPError` object — none is a v2 envelope, so the transport deserialized it into a null envelope and a method returned `null`, `false` or an empty list as if the call had succeeded. Such answers now throw `ApiError`, classified by status — `Validation`, `Forbidden`, `NotFound`, `Internal` — with `Description` and `ActivityId` from ProblemDetails (`detail`/`title`, `traceId`) or the legacy object (`errorDescription`, `requestId`). A body that does carry the v2 envelope keeps the server's own code, message, manager code and activity id whatever the status.
+
+### Changed
+
+- Ten MT5 list reads wait 30 s by default on the client (they were 10 s): the `Order*`, `Position*` and `User*` reads by logins, group, symbol or tickets. The document's deadline sizes the wait only; the header is still sent only when the caller sets a deadline.
+- **`TickInfoLastAsync` and `TickInfoLastBySymbolAsync` read the platform's stored newest quote per symbol**, not a fresh snapshot of the trade server's latest batch. A live symbol answers the same last bid/ask on every call; the all-symbols call returns one entry per symbol, sorted by name and never repeated; a symbol with no observed quote answers `NotFound` (single) and is absent from the list; a list with no quotes is empty rather than an error, while an unusable platform still answers `NoConnect`. The stored value can lag the trade server by a moment — use the SignalR tick stream for sub-second prices. No signature changed; the generated documentation now states this.
+- `spec/v2.json` is refreshed from the merged x64 + x86 document and the DTOs and endpoint facades are regenerated from it. The generated-surface test now compares the facade with the operations of the committed document instead of a hard-coded count.
+
+### Compatibility
+
+The breaking change of the row operations does not fail to compile in every case. A call that passed the row index as the first argument still compiles when the identity is numeric — `ipFrom` of the access and sync calls, `id` of gateway accounts, `login` of managers and holidays' `year`/`month`/`day`/`from` — and now addresses the row by that value instead of by position. Review such call sites before upgrading. Calls whose identity is a string, and every `CfgUpdate*` call (the body moved ahead of the identity), fail to compile and must be rewritten.
+
 ## 0.8.0
 
 The MT4 real-time client now covers every feed of the MT4 v2 hub, and an MT5 event that the server never sent is removed. Released 2026-12-02.
