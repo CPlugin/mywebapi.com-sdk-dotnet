@@ -2,6 +2,42 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.10.0
+
+The endpoint surface and the realtime payloads both follow the current server. The REST models and facades are regenerated from the merged v2 document of the target server — 456 operations, the 443 of the x64 document plus the 13 of the MT4 companion host — and the hub payloads now carry the whole record the server sends instead of a subset: accounts with their credentials, records with their reserved blocks and per-application data, and 64-bit identifiers as decimal strings that survive a JavaScript client unchanged. One breaking change: the MT5 margin-call payload's login is unsigned.
+
+### Breaking
+
+- **`MT5MarginCallPayload.Login` is `ulong`** (it was `long`). The hub sends account logins as unsigned 64-bit numbers, and only `ulong` reads the whole range; a `long` field would reject any login above `9,223,372,036,854,775,807`. Recompile code that reads the property into a `long` variable or constructs the payload from a `long` login, and compare against `ulong` literals. There is no compatible spelling that keeps the range: a `long` carrying the same bits turns the largest logins negative, and a wrapper type would be a new public type for one field.
+
+### Added (REST surface)
+
+- **`MT4NewsTopic` carries the record's own body text**: `Body` (the text as the record holds it; empty when none was attached or published), `BodyState` (`Mt4BodyState`: `NotReported`, `NotIncluded`, `Available`, `Malformed`, serialized by name) and `ReportedBodyByteLength`. Together they tell a genuinely empty body from one that was never attached to the record, which is then fetched with `NewsBodyGet`; that call answers `NotFound` when the server holds no cached body.
+- **`MT5Endpoints.GroupSymbolsAsync`** returns the symbol settings of one group: `IReadOnlyList<MT5GroupSymbol>`, each entry carrying the value in effect for the group and the platform default the symbol has without that override.
+- **Records are returned whole.** Group records now carry the SMTP credentials of the mail reports server (`ReportsSMTPLogin`, `ReportsSMTPPass`) and the floating leverage tiers (`MarginFloatingLeverage`); mailbox listings report the login ranges a message is addressed to (`MT5MailRange`); manager records report their access windows and report permissions (`MT5ManagerAccess`, `MT5ManagerReport`).
+- **Platform reserved blocks are returned as stored**: for example `MT4DataServer.Reserved1` (the three reserved bytes, base64 on the wire) and `Reserved2` (the reserved word), reserved word lists on the server, group, manager and live-update records, and the live-info file layout (`MT4LiveInfoFile`).
+- **MT5 records carry their per-application ApiData store and external links**: `MT5Deal`, `MT5Order`, `MT5Position` and `MT5User` expose `ApiData` as `List<MT5ApiDataEntry>` (`AppId`, `Id`, `Bits` — the stored 64 bits as exactly 16 lowercase hex digits), and `MT5User` exposes `ExternalAccounts` as `List<MT5ExternalAccount>`, whose `GatewayId` is an unsigned 64-bit decimal string.
+- **The MT4 restore request is field-optional.** `MT4UserRestoreInput` and `MT4TradeRestoreInput` carry only what the caller sends: an omitted field keeps the stored value of an existing account or order, and `ApiData` is the platform's 16-byte block (base64 on the wire; sixteen zero bytes zero it explicitly).
+- New enumerations `CommissionType` and `EnMarketPermissions`, and the per-symbol margin-rate dictionaries of the group settings.
+
+### Added (realtime payloads)
+
+- **The v2 SignalR payloads carry the whole record the trade server sends.** `MT4V2SignalRClient` and `MT5V2SignalRClient` read every field of the current wire form, so nothing the server pushes is silently dropped:
+  - MT4 `TradeUpdatePayload` gains `State`, `Reason`, `ActivationType`, `Magic`, `MarginRate`, `Digits`, `Expiration`, `TimeStamp`, `CommissionAgent`, the five `Gateway*` fields, `ConvRates` (`double[]`), `ConvReserv` (`byte[]`, base64 on the wire) and `ApiData` (`int[]`). `RecordState`, `ReasonKind` and `Activation` expose the enum-valued fields as enums.
+  - MT4 `UserUpdatePayload` carries the full account record, credentials included (`Password`, `PasswordInvestor`, `PasswordPhone`, `OtpSecret`, `Mqid`), plus the enable bitfield, address fields, previous-period balances, reserved blocks and `TimeStamp`. `EnableChangePassword`, `EnableOtp` and `SendReports` stay the raw integers the trade server reports (`0` = off, any other value = on), and `Reserved2` is the platform's sixteen raw bytes (base64 on the wire), not a pair of numbers.
+  - MT4 `SymbolUpdatePayload` gains the full symbol record: the `Source`/`Type`/counters block, `ProfitCalculationMode`, `SymbolExecMode`, `SwapType`, `GtcMode` and `MarginCalculationMode` (number plus enum accessor `ProfitCalculation`, `SymbolExecution`, `Swap`, `Gtc`, `MarginCalculation`), swap and margin settings, quoting windows and the nested weekday session lists (`Sessions` with `MT4SymbolDaySessionsPayload` / `MT4SymbolSessionPayload`).
+  - MT5 `MT5UserUpdatePayload` gains `CertSerialNumber`, `Account`, `Id`, `Color`, the commission and previous-period balances, `LastIp`, `LeadCampaign`, `LeadSource`, `PhonePassword`, `OtpSecret` and `Mqid`.
+  - MT5 `MT5DealUpdatePayload` gains `ObsoleteValue`, `PriceGateway`, `ActionGateway`, `VolumeGatewayExt`, `MarketBid`/`MarketAsk`/`MarketLast` and `ModificationFlags`; `MT5OrderUpdatePayload` gains `ActivationMode`, `ActivationTime`, `ActivationPrice`, `ActivationFlags`, `PositionById`, `ModificationFlags`; `MT5PositionUpdatePayload` gains `Digits`, `DigitsCurrency`, `ContractSize`, `ObsoleteValue`, `ActivationFlags`, `ActionGateway`, `PriceGateway`, `VolumeGatewayExt`.
+  - MT5 `MT5SymbolUpdatePayload` gains the rest of the symbol record — margin-rate dictionaries keyed by margin type, the session calendars as weekday lists (`MT5SymbolSessionPayload`), every flag set, instant-execution, splice, swap-rate and option settings.
+  - **`apiData` on the MT5 user, deal, order and position payloads**: the platform's per-application store as `IReadOnlyList<MT5ApiDataEntry>` (`AppId`, `Id`, `Bits`). `Bits` is the stored 64-bit value as exactly 16 lowercase hexadecimal digits, and the list is null when the record holds none.
+  - **Reserved blocks are returned as stored**: `MT5TickPayload.Reserved` (`uint[26]`) and `MT4SymbolSessionPayload.Align` (`short[7]`). Both are null from a server that predates the field.
+  - **MT5 user links and per-account limits**: `ExternalAccounts` (`IReadOnlyList<MT5ExternalAccount>` of `GatewayId`/`Account`, the gateway identifier being an unsigned 64-bit decimal string; null when there are none), `VisitorID` (`string?`, an unsigned 64-bit decimal string, null from a server that predates it), `LimitOrders` (`uint`) and `LimitPositionsValue` (`double`).
+
+### Fixed (documentation)
+
+- **The timeout text of `TradesSyncReadAsync` and `UsersSyncReadAsync` no longer calls them safe to repeat.** Both drain a session on the trade server and change server-side state while doing it, so a timeout there is an unknown outcome (`X-Request-Outcome: unknown`): check the result before repeating. The generated documentation now says so; no signature or operation changed.
+- The 0.9.0 entry for `MT5Order.ModificationFlags` named a `TradeModifyFlags` type that the SDK does not have. The property is `string?`, and the wire value is the names of the set bits joined by `", "`. The release notes stored inside the 0.9.0 packages on NuGet keep the incorrect wording: a published package cannot be changed.
+
 ## 0.9.0
 
 The endpoint surface follows the merged v2 document of 15.12.2026 — 455 operations: the 442 of the x64 document plus the 13 MT4 companion (x86) operations. MT4 row operations address rows by identity; the MT5 surface loses one operation and changes four more.
@@ -11,7 +47,7 @@ The endpoint surface follows the merged v2 document of 15.12.2026 — 455 operat
 - **MT4 `Cfg*` row operations take the row's identity, not `pos`.** Deleting, shifting and updating access rules, data servers, feeders, gateway accounts, markup and rules, groups, holidays, live updates, managers, plugins, symbols, symbol groups and sync entries is now addressed by the values the row carries — for example `ipFrom`/`ipTo`/`action`, `server`, `login`, `symbol`, `name`, `group`, or `year`/`month`/`day`/`from` — instead of a zero-based index into the server table. The `{pos}` route segment is gone; calls that passed `pos` must pass the identity fields.
 - **`MT5Endpoints.SelectedShiftAsync` is removed.** The v2 document no longer exposes the operation.
 - **`MT5TickV2` is replaced by `MT5MarketTickShort`.** The JSON fields and their types are unchanged; recompile code that names the old type.
-- **`MT5Order.ModificationFlags` is `TradeModifyFlags?`, serialized by name** (it was `int?`). The wire value is the set of flag names, as for every other enum of the surface.
+- **`MT5Order.ModificationFlags` is `string?`** (it was `int?`). The wire value is the names of the set bits joined by `", "` — `"Admin, Manager"`, `"None"` when none is set, `Bit<n>` for a set bit without a name — the same form as every other flag set of the surface.
 - **`UsersPasswords.Trader` is removed.** The trade server has three password slots — `Main`, `Investor` and `API` — and never accepted a fourth.
 - **`MT5Endpoints.SelectedDeleteAsync`, `SelectedDeleteBatchAsync` and `SelectedDeleteAllAsync` take `confirm`.** The server refuses the call unless it is `true`; the parameter is optional in the signature because the document declares a default, so a call without it answers a `Validation` error. It sits before `options`, so a caller that passed `options` positionally must recompile.
 - **`MT4Endpoints.SrvFeedersAsync` returns `Page<MT4ServerFeed>`** (it was `Page<MT4Feeder>`); `MT4Feeder` is still returned by `CfgRequestFeederAsync` and `CfgUpdateFeederAsync`.

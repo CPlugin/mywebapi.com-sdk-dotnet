@@ -18,7 +18,10 @@ public sealed class CallOptions
     /// <summary>Optional idempotency key (Stripe/AWS convention). Any string ≤255 chars.</summary>
     /// <remarks>Set one on every change and trade: it is what makes repeating the call safe
     /// after <see cref="ApiError.IsOutcomeUnknown"/> or a lost connection — the server executes a
-    /// key once and answers repeats with the original result.</remarks>
+    /// key once and answers repeats with the original result. Reusing a key for a different request,
+    /// or for a caller the stored entry is not bound to, answers <c>422</c>
+    /// <see cref="ApiErrorCodes.Validation"/>: that request was not executed, but the original one may
+    /// have been, so check its result and the trade server state before repeating with a new key.</remarks>
     public string? IdempotencyKey { get; init; }
     /// <summary>Field selection (?fields=). Subset of response DTO property names.</summary>
     public IReadOnlyCollection<string>? Fields { get; init; }

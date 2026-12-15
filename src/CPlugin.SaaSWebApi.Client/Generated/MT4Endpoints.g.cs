@@ -94,7 +94,7 @@ public sealed partial class MT4Endpoints
     /// apply on an account whose original fix happened to land but whose
     /// response was lost on the wire.
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="logins">Account logins to fix (repeat query parameter)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -133,7 +133,7 @@ public sealed partial class MT4Endpoints
     /// land twice — usually harmless, but generates audit log noise.
     /// 
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="ticket">Order ticket (path)</param>
     /// <param name="body">The fields to change; an omitted one keeps its server value. `order` is ignored — the path is the source of truth.</param>
@@ -162,7 +162,7 @@ public sealed partial class MT4Endpoints
     /// Pair with `Idempotency-Key` so retries don't re-process partial
     /// failures.
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="orders">Order tickets to delete (repeat the query              parameter — must be non-empty)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -208,8 +208,9 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All user accounts in a given group (admin scope) — the safe variant that honors permission checks server-side.
     /// 
-    /// Asks the trade server directly. Returns the curated `MT4User` projection
-    /// for every account in the specified group. The platform checks the manager's `Admin`
+    /// Asks the trade server directly. Returns the complete `MT4User` record, credential
+    /// fields included, for every account in the specified group; treat the answer as sensitive.
+    /// The platform checks the manager's `Admin`
     /// right on this call: a manager without it receives an error instead of a dropped
     /// connection.
     /// 
@@ -361,7 +362,7 @@ public sealed partial class MT4Endpoints
     /// 10000 records per call.
     /// 
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Array of trades to restore (1..10000 records)</param>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
@@ -382,11 +383,24 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Restore user records into the live MT4 database. Destructive — requires `?confirm=true`.
     /// 
-    /// Server-side call to the platform's
-    /// `BackupRestoreUsers(UserRecordUnsafe[] users)`. Each input
-    /// `MT4UserRestoreInput` is mapped to a fresh `UserRecordUnsafe`
-    /// with the narrow restore field set — secrets, OTP, server-managed
-    /// timestamps, and reserved blobs are NOT carried (the §MT4User fields are listed on the users page).
+    /// The batch is built from the record the trade server actually holds for each login. For an
+    /// existing account that stored record is the base: the fields the body carries replace their
+    /// stored values, and every other field keeps the value the server has. For a login that does
+    /// not exist the platform's default record is used and the body fills it. The account record is
+    /// read once per batch; if the answer leaves any requested login out, the full account list is
+    /// read once to tell a new account from an existing one, and a login the list holds although the
+    /// read did not refuses the whole batch.
+    /// &lt;br&gt;
+    /// The reserved blocks are optional and follow the same rule: `enableReserved` is exactly
+    /// one integer, `reserved2` 16 bytes, `unused` 40 bytes and `apiData` 16 bytes
+    /// (bytes travel as Base64). Omitted or `null`, an existing account keeps the stored value;
+    /// a block of the exact size replaces it, including all zeros, which clears it explicitly. A
+    /// wrong size is refused as `Validation` before anything is written. A new account has no
+    /// stored value, so an omitted block stays zero.
+    /// &lt;br&gt;
+    /// The account's password fields are not part of the request. The trade server decides which
+    /// fields it keeps on restore; the request no longer sends a zeroed record over an existing
+    /// account, so it does not blank data by omission.
     /// &lt;br&gt;
     /// Idempotency-Key header is &lt;b&gt;strongly recommended&lt;/b&gt;: a network
     /// blip during a multi-user restore can leave the client uncertain
@@ -395,7 +409,7 @@ public sealed partial class MT4Endpoints
     /// Batch cap: 10000 records per call. Larger restores must be split.
     /// 
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Array of users to restore (1..10000 records)</param>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
@@ -431,7 +445,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="ipFrom">Lower bound of the rule to delete</param>
     /// <param name="ipTo">Upper bound of the rule to delete</param>
@@ -461,7 +475,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="server">Server name of the entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -487,7 +501,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="name">Name of the feeder to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -513,7 +527,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="id">Stable internal Id of the gateway-account entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -539,7 +553,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="source">Source of the markup rule to delete</param>
     /// <param name="symbol">Symbol of the markup rule to delete</param>
@@ -567,7 +581,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="name">Name of the gateway rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -593,7 +607,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="year">Year of the entry to delete</param>
     /// <param name="month">Month of the entry to delete</param>
@@ -627,7 +641,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="company">Company name of the LiveUpdate entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -653,7 +667,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="login">Login of the manager account to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -679,7 +693,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Name of the symbol to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -705,7 +719,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="server">Server name of the sync rule to delete</param>
     /// <param name="login">Login of the sync rule to delete</param>
@@ -757,12 +771,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// MT4 server backup configuration (full + archive + export schedules, watchdog HA pair settings).
     /// 
-    /// Returns the platform's ConBackup as
-    /// Backup schedule — full/archive/export schedule enums and paths, last
-    /// completion timestamps, and HA-watchdog fields. The platform's
-    /// `WatchPassword` (slave-server credential) is intentionally
-    /// dropped from the v2 contract for security and is NOT present in
-    /// the response payload.
+    /// Returns the complete platform backup configuration: full/archive/export schedule enums and
+    /// paths, last completion timestamps, the HA-watchdog fields and the watchdog credential
+    /// (`WatchPassword`) as the platform stores it. The answer can contain that credential, so
+    /// treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -833,11 +845,10 @@ public sealed partial class MT4Endpoints
     /// All quote/news feeder configurations on the MT4 server, paginated by name and its file/server/login identity.
     /// 
     /// Each entry: Name, File (loader
-    /// path), Server (upstream), Login, Keywords (news filter),
+    /// path), Server (upstream), Login, the datafeed credential (`Password`), Keywords (news filter),
     /// Enable flag, DataFeedMode (quotes/news/both), connection timeouts
     /// (Timeout, TimeoutReconnect, TimeoutSleep, AttempsSleep),
-    /// NewsLangId. The platform's `Password` (datafeed credentials)
-    /// is intentionally excluded from the v2 contract.
+    /// NewsLangId. The answer can contain that credential, so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -864,10 +875,9 @@ public sealed partial class MT4Endpoints
     /// Each entry describes an external
     /// MT4 server connection used for STP order routing: public Name, an
     /// internal Id (stable identifier — used as the cursor key), the
-    /// external server Login + Address, a NotifyLogins fixed-size array
-    /// of 8 broker-side recipients, and a Flags bitmap. The platform's
-    /// `Password` field (STP MT4 credential) is intentionally
-    /// excluded from the v2 contract.
+    /// external server Login + Address, the STP credential (`Password`),
+    /// a NotifyLogins fixed-size array of 8 broker-side recipients, and a Flags bitmap.
+    /// The answer can contain that credential, so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -950,10 +960,10 @@ public sealed partial class MT4Endpoints
     /// the MT4 server — the same data the platform persists for
     /// `CfgUpdateGroup`, unlike the cached `GroupsGet`.
     /// 
-    /// Curated record: SMTP credentials and template paths are dropped, and the
-    /// nested security/margin arrays are served by their own endpoints. Order
-    /// follows the server response. Typical group counts are small, so no
-    /// pagination is needed.
+    /// The complete group record is returned, including the SMTP credentials, the template path,
+    /// the reserved blocks and the nested security and margin arrays. The answer can therefore
+    /// contain the broker's SMTP credential: treat it as sensitive. Order follows the server
+    /// response. Typical group counts are small, so no pagination is needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1033,11 +1043,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All MT4 manager-account configurations on the connected server, paginated by Login.
     /// 
-    /// Each entry surfaces the manager's
-    /// Login/Name/Groups/MailBox, the 19 boolean permission rights (Manager,
-    /// Money, Broker, Admin, Reports, Trades, MarketWatch, etc.), IP-filter
-    /// range, and InfoDepth. Internal platform fields (SecGroups, Unused,
-    /// ExpTime, Reserved) are dropped from the v2 contract.
+    /// Each entry is the complete manager record: Login/Name/Groups/MailBox, the 19 boolean
+    /// permission rights (Manager, Money, Broker, Admin, Reports, Trades, MarketWatch, etc.),
+    /// IP-filter range, InfoDepth, the account expiry (`ExpTime`), the 32 per-security-group
+    /// rights, and the platform's unused and reserved blocks.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1149,10 +1158,10 @@ public sealed partial class MT4Endpoints
     /// Each rule pulls historical bars
     /// from an upstream source — Server + Login identify
     /// the source and together form the page key, so two rules for the same
-    /// server with different logins are both returned. Mode/From/To/Securities define the sync scope, and
-    /// TimeCorrection (minutes) adjusts incoming bar timestamps. The
-    /// the platform's `Password` (replication credentials) is
-    /// intentionally excluded from the v2 contract.
+    /// server with different logins are both returned. Mode/From/To/Securities define the sync scope,
+    /// TimeCorrection (minutes) adjusts incoming bar timestamps, and `Password` carries the
+    /// replication credential as the platform stores it. The answer can contain that credential,
+    /// so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1206,7 +1215,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="ipFrom">Lower bound of the rule to move</param>
     /// <param name="ipTo">Upper bound of the rule to move</param>
@@ -1238,7 +1247,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="server">Server name of the entry to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
@@ -1266,7 +1275,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="name">Name of the feeder to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
@@ -1294,7 +1303,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="id">Stable internal Id of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1322,7 +1331,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="source">Source of the rule to move</param>
     /// <param name="symbol">Symbol of the rule to move</param>
@@ -1352,7 +1361,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="name">Name of the rule to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1380,7 +1389,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="group">Name of the group to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1408,7 +1417,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="year">Year of the entry to move</param>
     /// <param name="month">Month of the entry to move</param>
@@ -1444,7 +1453,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="company">Company name of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1472,7 +1481,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="login">Login of the manager account to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1520,7 +1529,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="file">Plugin DLL file name of the entry to move (native `file`)</param>
     /// <param name="name">Plugin display name, when several entries share the file name</param>
@@ -1550,7 +1559,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Name of the symbol to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1578,7 +1587,7 @@ public sealed partial class MT4Endpoints
     /// remains a risk.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="server">Server name of the sync rule to move</param>
     /// <param name="login">Login of the sync rule to move</param>
@@ -1614,7 +1623,7 @@ public sealed partial class MT4Endpoints
     /// are rejected with `error.code` = `Validation` before
     /// anything is written.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="ipFrom">Current lower bound of the rule to update</param>
@@ -1643,13 +1652,14 @@ public sealed partial class MT4Endpoints
     /// the fields in `MT4Backup` onto it, and writes back via
     /// `CfgUpdateBackup`. Two classes of preserved fields:
     /// &lt;list type="bullet"&gt;&lt;item&gt;&lt;b&gt;Slave-server credential&lt;/b&gt; — `WatchPassword` stays
-    /// whatever the platform read live. It is unreachable from the
-    /// v2 request body (the request does not carry it).&lt;/item&gt;&lt;item&gt;&lt;b&gt;Last-completion timestamps&lt;/b&gt; — `FullBackupLastTime`,
+    /// whatever the platform read live. The body may carry the field, but this call
+    /// never writes it; send a new value by changing the configuration on the trade
+    /// server itself.&lt;/item&gt;&lt;item&gt;&lt;b&gt;Last-completion timestamps&lt;/b&gt; — `FullBackupLastTime`,
     /// `ArchiveLastTime`, `ExportLastTime`, `WatchTimestamp`.
     /// Server-derived runtime state that clients must not overwrite.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4Backup` in the response.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement backup configuration. Server-derived timestamps and the watch password are preserved.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1679,7 +1689,7 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended — overwriting common settings
     /// affects every connected client.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Fields to change. Omitted fields keep their server value.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1705,7 +1715,7 @@ public sealed partial class MT4Endpoints
     /// `Loading`/`IpInternal` in the body must fit in
     /// `[0, uint.MaxValue]`.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="server">Current server name of the entry to update</param>
@@ -1732,7 +1742,7 @@ public sealed partial class MT4Endpoints
     /// `CfgUpdateSync`; the datafeed credential (`Password`)
     /// is preserved server-side.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Name` identifies the feeder.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1758,7 +1768,7 @@ public sealed partial class MT4Endpoints
     /// preserved.&lt;/item&gt;&lt;item&gt;Write the merged struct back.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4GatewayAccount` in the response.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Id` identifies the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1782,7 +1792,7 @@ public sealed partial class MT4Endpoints
     /// `CfgUpdateGatewayAccount`; the platform's 16-int reserved
     /// padding is preserved.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Source`+`Symbol` identify the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1805,7 +1815,7 @@ public sealed partial class MT4Endpoints
     /// platform reserved padding blocks (`RequestRreserved` 32-int,
     /// `ExeReserved` 25-int) are preserved server-side.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Name` identifies the rule.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1834,7 +1844,7 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended: the change applies to every
     /// account in the group at once.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Group name plus the fields to change; omitted fields keep their server value</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1860,7 +1870,7 @@ public sealed partial class MT4Endpoints
     /// (0/1); here it is a `bool`. The 13-int `Reserved` padding
     /// and `Next` pointer are preserved.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="year">Current year of the entry to update</param>
@@ -1897,7 +1907,7 @@ public sealed partial class MT4Endpoints
     /// table and the runtime `Connections` counter are preserved
     /// server-side.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Company` identifies the entry.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1927,7 +1937,7 @@ public sealed partial class MT4Endpoints
     /// `error.code` = `Validation` before anything is written.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Login` identifies the manager.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1947,9 +1957,14 @@ public sealed partial class MT4Endpoints
     /// Server-side call to the platform's
     /// `CfgUpdatePlugin(ConPlugin cp, PluginCfg[] cfgs)`. Body is
     /// `MT4PluginParam` — the plugin metadata plus its parameter
-    /// array. Returns a bare-bool envelope.
+    /// array. `Plugin.Reserved` and `Plugin.InfoReserved` may be omitted or null only when
+    /// the manager account may read the plugin configuration; otherwise the update is refused with
+    /// the `Validation` error (HTTP 200, the normal v2 envelope, no manager code) before
+    /// anything is written, because it would overwrite the current blocks. That includes a manager that may configure plugins but not read them: the
+    /// request must then send both blocks. Any array must carry exactly 62 and 32 integers
+    /// respectively (an empty array is rejected). Returns a bare-bool envelope.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Plugin metadata + parameters to apply</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1977,7 +1992,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// Idempotency-Key strongly recommended.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (path parameter, max 12 chars, immutable identity)</param>
     /// <param name="body">Replacement fields. Omitted fields are preserved server-side.</param>
@@ -2001,7 +2016,7 @@ public sealed partial class MT4Endpoints
     /// the index the server reports for it. `ConSymbolGroup` has no
     /// reserved padding or internal pointers, so the overlay is trivial.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="name">Current name of the group to update</param>
@@ -2031,7 +2046,7 @@ public sealed partial class MT4Endpoints
     /// live struct is preserved.&lt;/item&gt;&lt;item&gt;Write the merged struct back.&lt;/item&gt;&lt;/list&gt;
     /// Echoes the merged `MT4Sync` in the response.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement fields; `Server`+`Login` identify the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2062,7 +2077,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// Echoes the merged `MT4ServerTime` in the response.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Replacement access matrix. `AccessHours.Length` must be 168.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2087,7 +2102,7 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended — duplicate writes can corrupt the
     /// historical data series.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">OHLC bars to append. `Rates` must be non-empty.</param>
@@ -2117,7 +2132,7 @@ public sealed partial class MT4Endpoints
     /// already-removed bars is harmless, but accidental double-submit could
     /// nudge audit logs with extra "operation requested" entries.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">Bars to delete; only `Time` is significant.</param>
@@ -2178,7 +2193,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// Idempotency-Key strongly recommended.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">OHLC bars to overwrite (matched by `Time`).</param>
@@ -2316,7 +2331,7 @@ public sealed partial class MT4Endpoints
     /// Returns a bare success envelope (no payload); the actual data comes
     /// from a subsequent `DailySyncRead` call.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2416,7 +2431,7 @@ public sealed partial class MT4Endpoints
     /// answers 404 for it.
     /// 
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Binary payload</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2452,7 +2467,7 @@ public sealed partial class MT4Endpoints
     /// effects, and the channel itself gives no read-modify-write
     /// semantics.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">The command as JSON, passed to the server plugin verbatim.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2469,7 +2484,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Partial update of a trading group: only the fields you send change. Same read-merge-write flow as the account patch: a patch must carry at least one known field, unknown keys and values of the wrong type are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="group">Group name (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -2487,8 +2502,10 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Single trading group configuration by name (cached).
     /// 
-    /// Cached lookup. Returns NotFound envelope if no group with the
-    /// given name exists. Group names are case-sensitive — the platform does
+    /// Cached lookup. Returns the complete platform group record, including the mail-server
+    /// settings with the SMTP password and the nested security and margin tables; the answer can
+    /// contain the broker's SMTP credential, so treat it as sensitive. Returns a NotFound envelope
+    /// if no group with the given name exists. Group names are case-sensitive — the platform does
     /// an exact dictionary lookup.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -2552,10 +2569,12 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// All trading groups configured on the MT4 server from the cached copy.
     /// 
-    /// Cached read. Curated record drops SMTP credentials, template paths,
-    /// and nested SecGroups/SecMargins arrays (those are read with
-    /// `GroupSecGroupsGet` and `GroupSecMarginsGet`). Typical group
-    /// counts are small (dozens), so no pagination is needed.
+    /// Cached read. Each record is the complete group the platform holds: the mail-server
+    /// settings including the SMTP password, the statement template path, the securities hash,
+    /// the reserved blocks and the nested `SecGroups`/`SecMargins` tables (also served
+    /// on their own by `GroupSecGroupsGet` and `GroupSecMarginsGet`). The answer can
+    /// therefore contain the broker's SMTP credential: treat it as sensitive. Typical group counts
+    /// are small (dozens), so no pagination is needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2571,7 +2590,7 @@ public sealed partial class MT4Endpoints
 
     /// <summary>List trading groups (live)</summary>
     /// <remarks>
-    /// Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64.
+    /// Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64. Each record is the complete group, mail-server credentials included, so treat the answer as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2606,7 +2625,7 @@ public sealed partial class MT4Endpoints
     /// `Idempotency-Key` for retry safety so a TCP retry doesn't
     /// kick off a second full sweep.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2760,7 +2779,7 @@ public sealed partial class MT4Endpoints
     /// The call is not available in the 64-bit build,
     /// so this endpoint exists only in the sidecar build.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Mail content + recipient logins</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2906,8 +2925,15 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Body text of a cached news item by its key.
     /// 
-    /// Cached read — pair with `NewsTotal` and `NewsGet` (later)
-    /// to enumerate cached news. The key is the news item id known to MT4.
+    /// Cached read — pair with `NewsTotal` and `NewsGet` to enumerate
+    /// cached news. The key is the news item id known to MT4. A news item whose
+    /// record did not carry the text (`bodyState``NotIncluded` on
+    /// `NewsGet`) is populated by asking the live connection with
+    /// `NewsBodyRequest(key)` first.
+    /// 
+    /// An empty string is a body that was read and is empty. When the trade
+    /// server reports no cached body for the key, the call answers `NotFound`
+    /// instead of an empty body.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2945,15 +2971,19 @@ public sealed partial class MT4Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
 
-    /// <summary>List news headers</summary>
+    /// <summary>List news topics</summary>
     /// <remarks>
-    /// All cached news topic headers (no body — fetch separately).
+    /// All cached news topics, each with the body text its record carries.
     /// 
     /// Cached read — returns the full news topic table held by the
-    /// live connection. Each entry is a header (Key, Time, Topic,
-    /// Category, Keywords, Priority, LangId). Body text is fetched via
-    /// `NewsBodyGet(key)` after asking the live connection to populate it via
-    /// `NewsBodyRequest(key)`.
+    /// live connection. Each entry carries the header (Key, Time, Topic,
+    /// Category, Keywords, Priority, LangId), the read flag, the reserved word,
+    /// and the record's own `Body`, `BodyState` and
+    /// `ReportedBodyByteLength`. A record commonly declares a body length
+    /// without the text: `BodyState` is then `NotIncluded` and
+    /// `Body` is empty — that is not an empty news item. Fetch such a body
+    /// via `NewsBodyGet(key)` after asking the live connection to
+    /// populate it via `NewsBodyRequest(key)`.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2974,7 +3004,7 @@ public sealed partial class MT4Endpoints
     /// Served only by the 32-bit companion host (its address is on the home page); the main API
     /// answers 404 for it.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">News topic + body + category + priority</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2987,9 +3017,11 @@ public sealed partial class MT4Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
 
-    /// <summary>Get news header by index</summary>
+    /// <summary>Get news topic by index</summary>
     /// <remarks>
-    /// Single cached news topic header by zero-based index.
+    /// Single cached news topic by zero-based index, including the record's own
+    /// `Body`, `BodyState` and `ReportedBodyByteLength` (see
+    /// `NewsGet` for how to read the body state).
     /// 
     /// Cached read — useful for paginating news without re-marshalling
     /// the whole array. Pair with `NewsTotal` to bound the index.
@@ -3043,7 +3075,7 @@ public sealed partial class MT4Endpoints
     /// reports the dispatch succeeded.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Recipient logins and the notification message</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3165,12 +3197,18 @@ public sealed partial class MT4Endpoints
 
     /// <summary>Update plugin parameter</summary>
     /// <remarks>
-    /// Apply a plugin parameter update via the live connection. Requires admin rights.
+    /// Apply a plugin parameter update via the live connection. The trade server applies its own
+    /// access check to the plugin table.
     /// 
     /// Asks the trade server directly: `PluginUpdate(ConPluginParam cpp)`.
     /// Body is `MT4PluginParam` (the same shape `PluginParamGet` returns).
+    /// `Plugin.Reserved` and `Plugin.InfoReserved` may be omitted or null only when the
+    /// manager account may read the plugin configuration: then the trade server's current values
+    /// are kept. Otherwise the update is refused with a validation error and the request must send
+    /// both blocks. Any array must carry exactly 62 and 32 integers respectively (an empty array is
+    /// rejected), and those values are written unchanged.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Plugin + parameter set to apply</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3275,7 +3313,7 @@ public sealed partial class MT4Endpoints
     /// the local cache in sync. Idempotent — running twice is a no-op
     /// against an already-synced state.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3324,8 +3362,9 @@ public sealed partial class MT4Endpoints
     /// 
     /// This is NOT the configuration catalogue of `CfgRequestFeeder`: it lists the feeds
     /// the server actually has loaded, several entries may share one DLL file, and the record
-    /// has no per-feeder enable flag, timeouts or configuration name. The datafeed password
-    /// (`Userpass`) and the reserved block are never returned.
+    /// has no per-feeder enable flag, timeouts or configuration name. The record also carries the
+    /// datafeed password the DLL reports (`Userpass`) and the reserved block; the answer can
+    /// therefore contain that credential, so treat it as sensitive.
     /// &lt;br&gt;
     /// Sorted by feed name, then file and module. Paged with the same cursor codec as the rest
     /// of the v2 paged endpoints; the page key is that same name/file/module identity.
@@ -3357,7 +3396,7 @@ public sealed partial class MT4Endpoints
     /// Cycles all running quote/news feeders. May cause a brief gap in
     /// the tick stream — typically a second or two. Idempotent.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3381,7 +3420,7 @@ public sealed partial class MT4Endpoints
     /// Starts (or restarts) the server's outbound LiveUpdate broadcast.
     /// Affects connected client terminals — they may receive an update prompt.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3412,7 +3451,7 @@ public sealed partial class MT4Endpoints
     /// mechanism — admin rights are still enforced separately.
     /// 
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3553,7 +3592,7 @@ public sealed partial class MT4Endpoints
     /// `SymbolHide`. The call changes server state, so it is a POST and
     /// is safe to retry only with an `Idempotency-Key`.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3586,7 +3625,7 @@ public sealed partial class MT4Endpoints
     /// (currency, calc mode, margin, swap) that requires admin privileges
     /// and broker-side coordination.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Symbol attribute payload</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3603,7 +3642,7 @@ public sealed partial class MT4Endpoints
     /// <remarks>
     /// Partial update of a symbol configuration: only the fields you send change. The current configuration is read from the trade server, the patch is applied, and the result is written back. A patch must carry at least one known field; unknown keys, values of the wrong type and undeclared enum values are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -3625,7 +3664,7 @@ public sealed partial class MT4Endpoints
     /// and orders are no longer accepted for that symbol. Reversible via
     /// `SymbolAdd`.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3662,13 +3701,23 @@ public sealed partial class MT4Endpoints
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
 
-    /// <summary>List updated symbols (cached)</summary>
+    /// <summary>List latest symbol records (cached)</summary>
     /// <remarks>
-    /// Snapshot of the symbols the pump dequeued since the previous call, keyed by symbol name (values-only on the wire).
+    /// Latest full record of every symbol the platform has quoted since this instance began
+    /// receiving its quotes, one entry per symbol, keyed by symbol name. This is the live state of each
+    /// symbol, not a log of every quote: a symbol quoted between two reads shows only its newest
+    /// record, and the answer is built from this instance's cache, so it can change between pages
+    /// and can differ between instances that serve the same trade platform.
     /// 
-    /// Cached read — instant local lookup, no MT4 round-trip. Useful for
-    /// bulk refresh of a quote panel or watchlist. Sort key is the symbol
-    /// name; cursors are opaque base64 strings.
+    /// Cached read — instant local lookup, no trade-server round-trip, and it does not consume the
+    /// native symbol-update queue: it is filled by the same quotes the SignalR tick streams
+    /// deliver, so polling it takes nothing away from the stream or from `TickInfoLast`.
+    /// For every tick use SignalR; this call is for a one-shot refresh of a quote panel or
+    /// watchlist. Sort key is the symbol name; cursors are opaque base64 strings. A cursor selects
+    /// the position in the order, so a record updated between pages keeps its place and is not
+    /// returned twice; a symbol first quoted between pages appears in its sorted position, which
+    /// can be before the cursor and therefore not on a later page. An empty list means no quote
+    /// has been received yet; it is not an error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3704,7 +3753,7 @@ public sealed partial class MT4Endpoints
     /// the symbol's last-known bid/ask if you only need to refresh the
     /// timestamp; pass adjusted prices to actually move the quote.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 11 chars)</param>
     /// <param name="bid">Bid price</param>
@@ -3799,7 +3848,7 @@ public sealed partial class MT4Endpoints
     /// trade server itself. The call changes the platform's local state, so it
     /// is a POST.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3926,7 +3975,7 @@ public sealed partial class MT4Endpoints
     /// `TradeTransaction` — saves a server round-trip for invalid
     /// orders.
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Trade transaction shape — same shape as `TradeTransaction`.</param>
     /// <param name="price">Reference price for the validation (typically current bid/ask).</param>
@@ -3955,7 +4004,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// Idempotent on already-committed/already-rolled-back tickets.
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="order">Order ticket (positive int) to roll back.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4086,7 +4135,7 @@ public sealed partial class MT4Endpoints
     /// repeated with the same idempotency key.
     /// 
     /// 
-    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Transaction request body</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4278,8 +4327,17 @@ public sealed partial class MT4Endpoints
     /// session: every buffered record is returned, and a second read returns only what a later
     /// sync collected. Without `limit` the whole session is returned. Served only by the
     /// 32-bit companion host.
+    /// &lt;br&gt;
+    /// With an idempotency key, a repeat after an unknown outcome is not executed again:
+    /// it answers `InProgress` while the original is still considered running, or
+    /// `OutcomeUnknown` when its result is unknown. A timeout while this read is running is
+    /// also reported as `OutcomeUnknown` with `X-Request-Outcome: unknown` — not as a
+    /// safe-to-repeat `Timeout` — and warns you to check the result before repeating. The key
+    /// and its answer are kept for at least five minutes. A new key can consume what is left of the
+    /// session, so check the platform state first.
     /// 
-    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4307,7 +4365,7 @@ public sealed partial class MT4Endpoints
     /// that platform: a second start replaces the first, and a read by one
     /// caller drains what another started. Serialize imports per trade platform.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4330,7 +4388,7 @@ public sealed partial class MT4Endpoints
     /// Round-trips to the trade server. Default time range
     /// is "everything" (epoch → MaxValue) when query params are omitted.
     /// Returns an empty list if the account has no closed trades in the
-    /// window. Trades are mapped to the curated `MT4Trade` record; same
+    /// window. Trades are mapped to the complete `MT4Trade` record; same
     /// shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -4414,7 +4472,7 @@ public sealed partial class MT4Endpoints
     /// response.
     /// 
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="body">New password (JSON-encoded string body)</param>
@@ -4448,7 +4506,7 @@ public sealed partial class MT4Endpoints
     /// Passwords, secrets and fields the server derives are never taken from
     /// the body — they keep their stored values.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="login">Account login (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -4467,10 +4525,12 @@ public sealed partial class MT4Endpoints
     /// Account record for a single login from the connected trade platform's pumping view.
     /// 
     /// Read of the platform's `UserRecord` from the pumping connection, mapped to the v2
-    /// `MT4User` record. Secrets (passwords, OTP secret, API blob) are
-    /// never returned, whatever the client's permissions — they cannot be exposed via this endpoint
-    /// regardless of caller permissions. Returns NotFound envelope when the
-    /// cached copy does not contain the requested login.
+    /// `MT4User` record. Every field the platform holds for the account is returned as the
+    /// platform stores it, including the password fields, the one-time-password secret and the API
+    /// data blob; a zero or empty native value is returned as it is, never replaced by a default.
+    /// The answer can therefore contain account credentials: treat it as sensitive, and do not log
+    /// it or forward it to an untrusted party. Returns a NotFound envelope when the cached copy does
+    /// not contain the requested login.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4509,7 +4569,7 @@ public sealed partial class MT4Endpoints
     /// can land twice when the original response was lost on the wire,
     /// burning a second login id from the broker's sequence.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">New account fields. Login=0 for server-assigned id.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4528,8 +4588,9 @@ public sealed partial class MT4Endpoints
     /// 
     /// Asks the trade server directly instead of answering from the live connection's cache,
     /// with a single-login array. Slower than `UserRecordGet` but always fresh (just
-    /// changed group, balance fix, etc). Same curated record, same security
-    /// guarantees — passwords/OTP/API blob never cross the boundary.
+    /// changed group, balance fix, etc). Same complete record as `UserRecordGet`, including the
+    /// stored credential fields, so the same caution applies: the answer can contain account
+    /// credentials and must be handled as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4561,7 +4622,7 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended: a change to the account affects
     /// trading immediately, and a blind retry can overwrite concurrent edits.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Account login plus the fields to change; omitted fields keep their server value</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4608,9 +4669,11 @@ public sealed partial class MT4Endpoints
     /// Every account stored in the connected trade platform's pumping view.
     /// 
     /// Served from the pumping connection, without opening a separate manager request. Accounts are
-    /// keyed by login; the response is the values-only list of that view. Same
-    /// curated record as the single-account endpoints: passwords, OTP secret and
-    /// the API blob never cross the boundary.
+    /// keyed by login; the response is the values-only list of that view. Each record is the complete
+    /// platform account, the same shape as the single-account endpoints, including its stored
+    /// password fields, one-time-password secret and API data blob. The answer can therefore contain
+    /// account credentials: treat it as sensitive, and do not log it or forward it to an untrusted
+    /// party.
     /// 
     /// When the pumping connection cannot deliver the list (not yet in sync, or no
     /// answer), the call is answered as `OutcomeUnknown` — an empty list always
@@ -4645,7 +4708,7 @@ public sealed partial class MT4Endpoints
     /// strongly recommended — bulk Delete / SetGroup operations are
     /// destructive on customer-visible state.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Operation envelope (Command, NewGroup/Leverage, Logins).</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4716,8 +4779,17 @@ public sealed partial class MT4Endpoints
     /// snapshot. The read drains the session: every buffered record is returned, and a second
     /// read returns only what a later sync collected. Without `limit` the whole session is
     /// returned. Served only by the 32-bit companion host.
+    /// &lt;br&gt;
+    /// With an idempotency key, a repeat after an unknown outcome is not executed again:
+    /// it answers `InProgress` while the original is still considered running, or
+    /// `OutcomeUnknown` when its result is unknown. A timeout while this read is running is
+    /// also reported as `OutcomeUnknown` with `X-Request-Outcome: unknown` — not as a
+    /// safe-to-repeat `Timeout` — and warns you to check the result before repeating. The key
+    /// and its answer are kept for at least five minutes. A new key can consume what is left of the
+    /// session, so check the platform state first.
     /// 
-    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4747,7 +4819,7 @@ public sealed partial class MT4Endpoints
     /// that platform: a second start replaces the first, and a read by one
     /// caller drains what another started. Serialize imports per trade platform.
     /// 
-    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+    /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
