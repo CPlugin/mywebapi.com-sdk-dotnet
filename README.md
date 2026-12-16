@@ -238,6 +238,8 @@ A request that did not finish in time throws `ApiError` with one of these codes;
 
 Recovery after `OutcomeUnknown`: send every change and trade with an `Idempotency-Key`, and repeat it with **the same key**. The server executes a key once: while the first request still runs, a repeat gets `OutcomeUnknown` with `Outcome = in-progress` and is not executed; once it has finished, a repeat gets the original result.
 
+A `422` `Validation` answer (`ApiError.Code = Validation`, `Status = 422`) refuses **that** request without executing it — the key was reused for a different body or query, the stored entry belongs to another caller (a binding mismatch, or a record whose owner the service no longer knows), or the deployment cannot resolve the stored key state. It does not prove that the call the key was first used for did not run: that call may have executed, including a trade. Read `Description`, check the result of the original request and the state on the trade server before doing anything else; only when that check shows the earlier operation is neither pending nor applied should the operation be repeated — and a genuinely different call gets a new key only after that check. The SDK never repeats a `422` by itself: a write is not retried at all, and `ApiError.IsSafeToRetry` is false for `Validation`.
+
 ```csharp
 var key = Guid.NewGuid().ToString();
 for (var attempt = 1; ; attempt++)
@@ -357,7 +359,9 @@ await hub.SubscribeToPositionsAsync();   // also SubscribeToUsers/Deals/Orders/S
 | `SubscribeToSymbolsAsync` / `UnsubscribeFromSymbolsAsync` | `OnSymbol`, `OnSymbolSync` |
 | `SubscribeToAllTicksAsync` / `UnsubscribeFromAllTicksAsync` | `OnTick` for every symbol |
 
-`...Clean` means all cached records of that kind for one account were dropped; `...Sync` means the trade server finished pushing the full snapshot. User payloads carry no passwords, one-time-password secrets or MQID.
+`...Clean` means all cached records of that kind for one account were dropped; `...Sync` means the trade server finished pushing the full snapshot.
+
+Every record payload carries the whole record the trade server holds. A user payload therefore includes the account's password fields (byte arrays, base64 on the wire), the phone password, the one-time-password secret and the MetaQuotes ID; a symbol payload includes the session calendars, both margin-rate tables and every flag set. Flag sets arrive as the names of the set bits joined by `", "`, and byte fields are read as bytes, so no caller decodes base64 itself.
 
 ## Examples
 

@@ -357,6 +357,21 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum CommissionType
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Money")]
+        Money = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Pips")]
+        Pips = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Percent")]
+        Percent = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum DataFeedMode
     {
 
@@ -1942,6 +1957,21 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Market permissions of the symbol.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum EnMarketPermissions
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"None")]
+        None = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Book")]
+        Book = 1,
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum EnNewsMode
     {
@@ -2405,8 +2435,8 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 firewall (access) rule. Curated subset of
-    /// <br/>the platform's ConAccess struct — drops the 17-int Reserved padding.
+    /// v2 record for a single MT4 firewall (access) rule: the action, the address
+    /// <br/>range and the comment, plus the platform's reserved block.
     /// <br/>IpFrom/IpTo are widened from uint to long so the JSON-serialized
     /// <br/>numeric value fits inside JS Number safely (no precision loss).
     /// </summary>
@@ -2440,6 +2470,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("ipTo")]
         public long? IpTo { get; set; } = default!;
 
+        /// <summary>
+        /// Platform reserved block (17 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -2453,8 +2489,8 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 firewall (access) rule. Curated subset of
-        /// <br/>the platform's ConAccess struct — drops the 17-int Reserved padding.
+        /// v2 record for a single MT4 firewall (access) rule: the action, the address
+        /// <br/>range and the comment, plus the platform's reserved block.
         /// <br/>IpFrom/IpTo are widened from uint to long so the JSON-serialized
         /// <br/>numeric value fits inside JS Number safely (no precision loss).
         /// </summary>
@@ -2511,8 +2547,9 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Backup configuration of the MT4 server. All fields except the slave-server password, which is never
-    /// <br/>returned. Enumerations are returned as their names.
+    /// Backup configuration of the MT4 server: every member of the platform's
+    /// <br/>`ConBackup`, including the slave-server password. Enumerations are
+    /// <br/>returned as their names.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Backup
@@ -2633,6 +2670,12 @@ namespace CPlugin.SaaSWebApi.Models
         public string? WatchOpposite { get; set; } = default!;
 
         /// <summary>
+        /// Slave-server (watchdog peer) password
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("watchPassword")]
+        public string? WatchPassword { get; set; } = default!;
+
+        /// <summary>
         /// Server role in HA pair (stand-alone / master / slave)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("watchRole")]
@@ -2671,8 +2714,9 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Backup configuration of the MT4 server. All fields except the slave-server password, which is never
-        /// <br/>returned. Enumerations are returned as their names.
+        /// Backup configuration of the MT4 server: every member of the platform's
+        /// <br/>`ConBackup`, including the slave-server password. Enumerations are
+        /// <br/>returned as their names.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4Backup? Data { get; set; } = default!;
@@ -2696,9 +2740,8 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 backup file descriptor. Curated subset of
-    /// <br/>the platform's `BackupInfo` — drops the 6-int reserved blob and
-    /// <br/>keeps only the three consumer-facing fields.
+    /// v2 record for a single MT4 backup file descriptor: the file name, size and
+    /// <br/>modification time, plus the platform's reserved block.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4BackupInfo
@@ -2709,6 +2752,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("file")]
         public string? File { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (6 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// File size in bytes. Source field is a 32-bit signed int —
@@ -3676,8 +3725,9 @@ namespace CPlugin.SaaSWebApi.Models
     /// v2 record mirroring the platform's `DailyReport`: one end-of-day
     /// <br/>balance/equity/PnL snapshot for a single account. Used by the broker
     /// <br/>daily-report family (per-login query, bulk pull, incremental sync).
-    /// <br/>Internal underscore-prefixed unix-time field, the `Next` pointer
-    /// <br/>chain, and the 3-int `Reserved` padding are intentionally excluded.
+    /// <br/>The native reserved block is included; the raw unix-time backing field is
+    /// <br/>not repeated (it holds the same instant as `Ctm`), and the `Next`
+    /// <br/>member is a linked-list pointer to the following report, not caller data.
     /// <br/>Note: `Ctm` is reported by the MT4 server in its local time zone,
     /// <br/>not UTC — clients should treat it as "broker day boundary" and convert
     /// <br/>as appropriate.
@@ -3764,6 +3814,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("profitClosed")]
         public double? ProfitClosed { get; set; } = default!;
 
+        /// <summary>
+        /// Platform reserved block (3 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -3798,11 +3854,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 access-server (DataServer) configuration entry.
-    /// <br/>Curated subset of the platform's ConDataServer — drops the internal
-    /// <br/>Reserved1/Reserved2 padding and the Next pointer chain. Loading and
-    /// <br/>IpInternal are widened from uint to long for JSON-safe numeric
-    /// <br/>serialization.
+    /// v2 record for a single MT4 access-server (DataServer) configuration entry:
+    /// <br/>every stored member of the platform's `ConDataServer`, including both
+    /// <br/>reserved blocks. Loading and IpInternal are widened from uint to long for
+    /// <br/>JSON-safe numeric serialization.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4DataServer
@@ -3851,6 +3906,18 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Priority { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block (3 bytes)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved1")]
+        public byte[]? Reserved1 { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved2")]
+        public int? Reserved2 { get; set; } = default!;
+
+        /// <summary>
         /// Server address as "host:port" or "host"
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
@@ -3869,11 +3936,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 access-server (DataServer) configuration entry.
-        /// <br/>Curated subset of the platform's ConDataServer — drops the internal
-        /// <br/>Reserved1/Reserved2 padding and the Next pointer chain. Loading and
-        /// <br/>IpInternal are widened from uint to long for JSON-safe numeric
-        /// <br/>serialization.
+        /// v2 record for a single MT4 access-server (DataServer) configuration entry:
+        /// <br/>every stored member of the platform's `ConDataServer`, including both
+        /// <br/>reserved blocks. Loading and IpInternal are widened from uint to long for
+        /// <br/>JSON-safe numeric serialization.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4DataServer? Data { get; set; } = default!;
@@ -4091,9 +4157,9 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 quote/news feeder configuration. Curated
-    /// <br/>subset of the platform's ConFeeder — drops the platform's Unused
-    /// <br/>reserved blob AND the `Password` field (datafeed credentials).
+    /// v2 record for a single MT4 quote/news feeder configuration: every member of
+    /// <br/>the platform's `ConFeeder`, including the datafeed password and the
+    /// <br/>reserved blob.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Feeder
@@ -4149,6 +4215,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? NewsLangId { get; set; } = default!;
 
         /// <summary>
+        /// Datafeed password (upstream credential)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string? Password { get; set; } = default!;
+
+        /// <summary>
         /// Upstream feeder server address
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
@@ -4172,6 +4244,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("timeoutSleep")]
         public int? TimeoutSleep { get; set; } = default!;
 
+        /// <summary>
+        /// Platform reserved blob (132 characters)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public string? Unused { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -4185,9 +4263,9 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 quote/news feeder configuration. Curated
-        /// <br/>subset of the platform's ConFeeder — drops the platform's Unused
-        /// <br/>reserved blob AND the `Password` field (datafeed credentials).
+        /// v2 record for a single MT4 quote/news feeder configuration: every member of
+        /// <br/>the platform's `ConFeeder`, including the datafeed password and the
+        /// <br/>reserved blob.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4Feeder? Data { get; set; } = default!;
@@ -4242,11 +4320,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 STP gateway-account configuration entry.
-    /// <br/>Curated subset of the platform's ConGatewayAccount — drops the
-    /// <br/>23-int Reserved block AND the `Password` field (STP MT4
-    /// <br/>credential to the external server). NotifyLogins is preserved
-    /// <br/>as int[8] because the platform exposes a fixed-size 8-slot array.
+    /// v2 record for a single MT4 STP gateway-account configuration entry: every
+    /// <br/>member of the platform's `ConGatewayAccount`, including the STP password
+    /// <br/>and the reserved block. NotifyLogins is preserved as int[8] because the
+    /// <br/>platform exposes a fixed-size 8-slot array.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GatewayAccount
@@ -4296,6 +4373,18 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<int>? NotifyLogins { get; set; } = default!;
 
         /// <summary>
+        /// STP password on the external server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string? Password { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (23 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Gateway type (obsolete in modern MT4 builds — preserved for API completeness)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -4314,11 +4403,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 STP gateway-account configuration entry.
-        /// <br/>Curated subset of the platform's ConGatewayAccount — drops the
-        /// <br/>23-int Reserved block AND the `Password` field (STP MT4
-        /// <br/>credential to the external server). NotifyLogins is preserved
-        /// <br/>as int[8] because the platform exposes a fixed-size 8-slot array.
+        /// v2 record for a single MT4 STP gateway-account configuration entry: every
+        /// <br/>member of the platform's `ConGatewayAccount`, including the STP password
+        /// <br/>and the reserved block. NotifyLogins is preserved as int[8] because the
+        /// <br/>platform exposes a fixed-size 8-slot array.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4GatewayAccount? Data { get; set; } = default!;
@@ -4373,8 +4461,8 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 gateway markup rule. Curated subset of the
-    /// <br/>the platform's ConGatewayMarkup — drops the 16-int Reserved padding.
+    /// v2 record for a single MT4 gateway markup rule: every member of the
+    /// <br/>platform's `ConGatewayMarkup`, including the reserved block.
     /// <br/>Source describes the external symbol (or a wildcard/group mask)
     /// <br/>being mapped onto Symbol on this server, with per-side spread
     /// <br/>adjustments BidMarkup and AskMarkup expressed in pips.
@@ -4414,6 +4502,12 @@ namespace CPlugin.SaaSWebApi.Models
         public bool? Enable { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block (16 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// External symbol name, mask, or symbol-group identifier
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("source")]
@@ -4438,8 +4532,8 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 gateway markup rule. Curated subset of the
-        /// <br/>the platform's ConGatewayMarkup — drops the 16-int Reserved padding.
+        /// v2 record for a single MT4 gateway markup rule: every member of the
+        /// <br/>platform's `ConGatewayMarkup`, including the reserved block.
         /// <br/>Source describes the external symbol (or a wildcard/group mask)
         /// <br/>being mapped onto Symbol on this server, with per-side spread
         /// <br/>adjustments BidMarkup and AskMarkup expressed in pips.
@@ -4498,8 +4592,8 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for a single MT4 gateway-rule entry (STP execution routing
-    /// <br/>policy). Curated subset of the platform's ConGatewayRule — drops the
-    /// <br/>internal RequestRreserved/ExeReserved padding blocks.
+    /// <br/>policy): every member of the platform's `ConGatewayRule`, including
+    /// <br/>the request and execution reserved blocks.
     /// <br/>&lt;br&gt;
     /// <br/>Each rule selects orders by RequestSymbol and RequestGroup (each can
     /// <br/>be an exact name, a wildcard mask, or a group identifier), then
@@ -4572,6 +4666,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? ExeMaxProfitSlippageLots { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block of the execution side (25 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exeReserved")]
+        public System.Collections.Generic.List<int>? ExeReserved { get; set; } = default!;
+
+        /// <summary>
         /// Coverage percentage (volume routed externally vs. internal book)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("exeVolumePercent")]
@@ -4588,6 +4688,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("requestGroup")]
         public string? RequestGroup { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block of the request side (32 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("requestReserved")]
+        public System.Collections.Generic.List<int>? RequestReserved { get; set; } = default!;
 
         /// <summary>
         /// Order-matching symbol name, mask, or symbol-group identifier
@@ -4609,8 +4715,8 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// v2 record for a single MT4 gateway-rule entry (STP execution routing
-        /// <br/>policy). Curated subset of the platform's ConGatewayRule — drops the
-        /// <br/>internal RequestRreserved/ExeReserved padding blocks.
+        /// <br/>policy): every member of the platform's `ConGatewayRule`, including
+        /// <br/>the request and execution reserved blocks.
         /// <br/>&lt;br&gt;
         /// <br/>Each rule selects orders by RequestSymbol and RequestGroup (each can
         /// <br/>be an exact name, a wildcard mask, or a group identifier), then
@@ -4671,11 +4777,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Trading group configuration: margin, leverage, rights and news settings.
-    /// <br/>Server file paths, mail-server credentials and platform-internal arrays are not returned;
-    /// <br/>the security entries of a group are read with `GroupSecGroupsGet` and
-    /// <br/>`GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
-    /// <br/>flags string holding the names of the set bits.
+    /// Trading group configuration: margin, leverage, rights, news settings and the full
+    /// <br/>platform record, including the mail-server settings, the path template, the securities
+    /// <br/>hash, the reserved blocks and the nested MT4Group.SecGroups/MT4Group.SecMargins
+    /// <br/>tables. Enums are returned as their names, and `GroupRights` is a flags string
+    /// <br/>holding the names of the set bits.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Group
@@ -4828,6 +4934,18 @@ namespace CPlugin.SaaSWebApi.Models
         public int? MaxSecurities { get; set; } = default!;
 
         /// <summary>
+        /// News language ids delivered to the group (fixed 8-slot platform array)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsLanguages")]
+        public System.Collections.Generic.List<int>? NewsLanguages { get; set; } = default!;
+
+        /// <summary>
+        /// Number of news languages in use
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("newsLanguagesTotal")]
+        public int? NewsLanguagesTotal { get; set; } = default!;
+
+        /// <summary>
         /// News delivery mode
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("newsMode")]
@@ -4848,16 +4966,58 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Reports { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
+        /// 32 per-security-group overrides (index = symbol security group)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("secGroups")]
+        public System.Collections.Generic.List<MT4GroupSec>? SecGroups { get; set; } = default!;
+
+        /// <summary>
+        /// 128 per-symbol margin and swap overrides (unused slots are all-zero rows)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("secMargins")]
+        public System.Collections.Generic.List<MT4GroupMargin>? SecMargins { get; set; } = default!;
+
+        /// <summary>
         /// Count of special securities settings (SecMargins) in use
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("secMarginsTotal")]
         public int? SecMarginsTotal { get; set; } = default!;
 
         /// <summary>
+        /// Platform hash of the group's security settings (bookkeeping value)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("securitiesHash")]
+        public byte[]? SecuritiesHash { get; set; } = default!;
+
+        /// <summary>
         /// Statement signature line
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("signature")]
         public string? Signature { get; set; } = default!;
+
+        /// <summary>
+        /// SMTP account login used for statement mail
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("smtpLogin")]
+        public string? SmtpLogin { get; set; } = default!;
+
+        /// <summary>
+        /// SMTP account password used for statement mail
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("smtpPassword")]
+        public string? SmtpPassword { get; set; } = default!;
+
+        /// <summary>
+        /// SMTP server used for statement mail (host name or address)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("smtpServer")]
+        public string? SmtpServer { get; set; } = default!;
 
         /// <summary>
         /// 0 = include hedged accounts in stop-out checks, non-zero = skip them
@@ -4878,10 +5038,22 @@ namespace CPlugin.SaaSWebApi.Models
         public string? SupportPage { get; set; } = default!;
 
         /// <summary>
+        /// Statement template path on the trade server
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("templates")]
+        public string? Templates { get; set; } = default!;
+
+        /// <summary>
         /// Trade confirmation timeout, seconds
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("timeout")]
         public int? Timeout { get; set; } = default!;
+
+        /// <summary>
+        /// Unused rights block kept for wire compatibility
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unusedRights")]
+        public System.Collections.Generic.List<int>? UnusedRights { get; set; } = default!;
 
         /// <summary>
         /// 0 = no rollovers, non-zero = use rollovers and interest rate
@@ -4902,11 +5074,11 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trading group configuration: margin, leverage, rights and news settings.
-        /// <br/>Server file paths, mail-server credentials and platform-internal arrays are not returned;
-        /// <br/>the security entries of a group are read with `GroupSecGroupsGet` and
-        /// <br/>`GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
-        /// <br/>flags string holding the names of the set bits.
+        /// Trading group configuration: margin, leverage, rights, news settings and the full
+        /// <br/>platform record, including the mail-server settings, the path template, the securities
+        /// <br/>hash, the reserved blocks and the nested MT4Group.SecGroups/MT4Group.SecMargins
+        /// <br/>tables. Enums are returned as their names, and `GroupRights` is a flags string
+        /// <br/>holding the names of the set bits.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4Group? Data { get; set; } = default!;
@@ -4964,7 +5136,7 @@ namespace CPlugin.SaaSWebApi.Models
     /// v2 record for one of a group's "special securities" margin overrides. Curated
     /// <br/>from `ConGroupMargin` — the platform's per-symbol swap/margin overrides
     /// <br/>stored as a 128-element array on `ConGroup.SecMargins`. The
-    /// <br/>`Reserved` int[7] padding is dropped.
+    /// <br/>`Reserved` int[7] block is included.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupMargin
@@ -4975,6 +5147,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginDivider")]
         public double? MarginDivider { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (7 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Swap charge for long positions
@@ -5029,8 +5207,8 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for one entry in a group's `SecGroups` array (32 elements
-    /// <br/>indexed by symbol-group). Curated from `ConGroupSec`; drops the
-    /// <br/>`Reserved` int[3] padding. Enum fields are returned as their names.
+    /// <br/>indexed by symbol-group). From `ConGroupSec`, the `Reserved`
+    /// <br/>int[3] block included. Enum fields are returned as their names.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4GroupSec
@@ -5125,6 +5303,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lotStep")]
         public int? LotStep { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (3 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// 0 = security group hidden from clients, non-zero = visible
@@ -5442,6 +5626,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Month { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block (13 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Symbol name, symbol group name, or "All" for global holiday
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
@@ -5531,14 +5721,46 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 LiveUpdate configuration entry. Curated
-    /// <br/>subset of the platform's ConLiveUpdate — exposes the metadata
-    /// <br/>(Company, Path, Version/Build, connection limits and counters,
-    /// <br/>Type, Enable, TotalFiles). The platform's `Files` array
-    /// <br/>(128-element LiveInfoFile descriptor table) is intentionally
-    /// <br/>deferred to a future endpoint to keep this payload tractable; v2
-    /// <br/>callers needing per-file detail will get a separate
-    /// <br/>`CfgRequestLiveUpdateFiles` in a later slice.
+    /// One entry of the LiveUpdate file descriptor table (the platform's
+    /// <br/>`LiveInfoFile`): the served file name, its size, the published hash and
+    /// <br/>the platform's reserved block. The 128 slots of the table are positional,
+    /// <br/>exactly as the trade server keeps them; unused slots are all-zero rows.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4LiveInfoFile
+    {
+
+        /// <summary>
+        /// File name served to terminals
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("file")]
+        public string? File { get; set; } = default!;
+
+        /// <summary>
+        /// Published file hash
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("hash")]
+        public string? Hash { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (10 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
+        /// File size in bytes
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("size")]
+        public int? Size { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// v2 record for a single MT4 LiveUpdate configuration entry: the metadata
+    /// <br/>(Company, Path, Version/Build, connection limits and counters, Type, Enable,
+    /// <br/>TotalFiles), the full 128-slot MT4LiveUpdate.Files descriptor table and the
+    /// <br/>reserved block.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4LiveUpdate
@@ -5569,6 +5791,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Enable { get; set; } = default!;
 
         /// <summary>
+        /// 128 positional file descriptors (unused slots are all-zero rows)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("files")]
+        public System.Collections.Generic.List<MT4LiveInfoFile>? Files { get; set; } = default!;
+
+        /// <summary>
         /// Maximum simultaneous client connections allowed
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("maxConnect")]
@@ -5579,6 +5807,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("path")]
         public string? Path { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (16 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Total files served
@@ -5611,14 +5845,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 LiveUpdate configuration entry. Curated
-        /// <br/>subset of the platform's ConLiveUpdate — exposes the metadata
-        /// <br/>(Company, Path, Version/Build, connection limits and counters,
-        /// <br/>Type, Enable, TotalFiles). The platform's `Files` array
-        /// <br/>(128-element LiveInfoFile descriptor table) is intentionally
-        /// <br/>deferred to a future endpoint to keep this payload tractable; v2
-        /// <br/>callers needing per-file detail will get a separate
-        /// <br/>`CfgRequestLiveUpdateFiles` in a later slice.
+        /// v2 record for a single MT4 LiveUpdate configuration entry: the metadata
+        /// <br/>(Company, Path, Version/Build, connection limits and counters, Type, Enable,
+        /// <br/>TotalFiles), the full 128-slot MT4LiveUpdate.Files descriptor table and the
+        /// <br/>reserved block.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4LiveUpdate? Data { get; set; } = default!;
@@ -5720,9 +5950,9 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for a single mailbox entry returned by `GET MailsRequest`
-    /// <br/>(sidecar-only). Curated subset of the platform's `MailBox` —
-    /// <br/>keeps the consumer-facing fields, drops the internal
-    /// <br/>`ReceiversCount` bookkeeping.
+    /// <br/>(sidecar-only): the full platform `MailBox` record — header, recipient,
+    /// <br/>read flag, the build range it was addressed to, the body and its state, and
+    /// <br/>the native reserved word.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4MailBox
@@ -5751,6 +5981,24 @@ namespace CPlugin.SaaSWebApi.Models
         public Mt4BodyState? BodyState { get; set; } = default!;
 
         /// <summary>
+        /// Maximum terminal build the mail is addressed to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("buildMax")]
+        public int? BuildMax { get; set; } = default!;
+
+        /// <summary>
+        /// Minimum terminal build the mail is addressed to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("buildMin")]
+        public int? BuildMin { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the recipient has read the mail
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("readed")]
+        public bool? Readed { get; set; } = default!;
+
+        /// <summary>
         /// Raw body length (`bodylen`) the record declared, as a diagnostic value;
         /// <br/>`null` when no native record supplied one (a mailbox record built in
         /// <br/>managed code). It is kept even when MT4MailBox.BodyState is
@@ -5760,6 +6008,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportedBodyByteLength")]
         public int? ReportedBodyByteLength { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved word carried with the record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public int? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Sender login (0 when sent by anonymous source)
@@ -5784,6 +6038,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("time")]
         public System.DateTimeOffset? Time { get; set; } = default!;
+
+        /// <summary>
+        /// Recipient login the mail was addressed to (0 when not addressed)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        public int? To { get; set; } = default!;
 
     }
 
@@ -5860,10 +6120,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for an MT4 manager-account configuration entry. Curated subset
-    /// <br/>of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
-    /// <br/>the 19 boolean permission rights, IP-filter fields, and InfoDepth.
-    /// <br/>Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
+    /// v2 record for an MT4 manager-account configuration entry: the full platform
+    /// <br/>`ConManager` struct — identity, mailbox, the 19 boolean permission
+    /// <br/>rights, the 32-entry per-security-group permission table, the account
+    /// <br/>expiry time, IP-filter fields, InfoDepth and the reserved blocks.
     /// <br/>IPFrom/IPTo are widened from uint to long so the JSON-serialized value
     /// <br/>fits inside JS Number safely (no precision loss).
     /// </summary>
@@ -5879,6 +6139,12 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Text.Json.Serialization.JsonPropertyName("email")]
         public bool? Email { get; set; } = default!;
+
+        /// <summary>
+        /// Manager account expiry time (Unix seconds; 0 = no expiry)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expTime")]
+        public int? ExpTime { get; set; } = default!;
 
         /// <summary>
         /// Comma-separated list of managed group names (wildcard '*' allowed)
@@ -5958,8 +6224,20 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("reports")]
         public bool? Reports { get; set; } = default!;
 
+        /// <summary>
+        /// Platform reserved block (22 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("riskMan")]
         public bool? RiskMan { get; set; } = default!;
+
+        /// <summary>
+        /// 32 per-security-group permission entries
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("secGroups")]
+        public System.Collections.Generic.List<MT4ManagerSec>? SecGroups { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("seeTrades")]
         public bool? SeeTrades { get; set; } = default!;
@@ -5972,6 +6250,12 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Text.Json.Serialization.JsonPropertyName("trades")]
         public bool? Trades { get; set; } = default!;
+
+        /// <summary>
+        /// Platform unused block (9 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public System.Collections.Generic.List<int>? Unused { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("userDetails")]
         public bool? UserDetails { get; set; } = default!;
@@ -5989,10 +6273,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for an MT4 manager-account configuration entry. Curated subset
-        /// <br/>of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
-        /// <br/>the 19 boolean permission rights, IP-filter fields, and InfoDepth.
-        /// <br/>Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
+        /// v2 record for an MT4 manager-account configuration entry: the full platform
+        /// <br/>`ConManager` struct — identity, mailbox, the 19 boolean permission
+        /// <br/>rights, the 32-entry per-security-group permission table, the account
+        /// <br/>expiry time, IP-filter fields, InfoDepth and the reserved blocks.
         /// <br/>IPFrom/IPTo are widened from uint to long so the JSON-serialized value
         /// <br/>fits inside JS Number safely (no precision loss).
         /// </summary>
@@ -6045,6 +6329,48 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("meta")]
         public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One entry of a manager account's per-security-group permission table
+    /// <br/>(the platform's `ConManagerSec`): the security group index, whether the
+    /// <br/>manager may operate on it, the lot range it may trade and the platform's
+    /// <br/>unused block.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT4ManagerSec
+    {
+
+        /// <summary>
+        /// 0 = no access, non-zero = the manager may operate on the group
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Security group index this entry applies to
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("internal")]
+        public int? Internal { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum lot size the manager may use in the group
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maximumLots")]
+        public int? MaximumLots { get; set; } = default!;
+
+        /// <summary>
+        /// Minimum lot size the manager may use in the group
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minimumLots")]
+        public int? MinimumLots { get; set; } = default!;
+
+        /// <summary>
+        /// Platform unused block (16 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public System.Collections.Generic.List<int>? Unused { get; set; } = default!;
 
     }
 
@@ -6239,15 +6565,38 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record describing a single news topic header as held in the platform's
-    /// <br/>cached copy. Curated subset of the platform's NewsTopic: enough to render
-    /// <br/>a list / browse view of broker-distributed news (Key for follow-up
-    /// <br/>NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
-    /// <br/>LangId). The news body is not part of the topic; fetch it with
-    /// <br/>`NewsBodyGet(key)`.
+    /// <br/>cached copy: Key (for follow-up NewsBodyGet / NewsBodyRequest), Time, Topic,
+    /// <br/>Category, Keywords, Priority, LangId, the read flag, the reserved word, and
+    /// <br/>the record's own body text with what the trade server proved about it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4NewsTopic
     {
+
+        /// <summary>
+        /// Body text as carried by the record itself. Empty when the record reported
+        /// <br/>no body, when a body exists but is not part of the record, or when no text
+        /// <br/>was published; read MT4NewsTopic.BodyState to tell those cases apart from
+        /// <br/>a genuinely empty body. A record that does not carry the text is fetched
+        /// <br/>with `NewsBodyGet(key)`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("body")]
+        public string? Body { get; set; } = default!;
+
+        /// <summary>
+        /// What the trade server proved about MT4NewsTopic.Body, serialized by name.
+        /// <br/>Mt4BodyState.Available with an empty MT4NewsTopic.Body is a
+        /// <br/>genuinely empty body; Mt4BodyState.NotReported means the record
+        /// <br/>attached nothing and Mt4BodyState.NotIncluded means a body
+        /// <br/>exists but was not part of the record (request it with
+        /// <br/>`NewsBodyGet(key)`), so neither confirms an empty body.
+        /// <br/>Mt4BodyState.Malformed means the declared length was unusable;
+        /// <br/>the news request refuses the whole answer instead of publishing such a
+        /// <br/>record, so it does not occur in a successful answer.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bodyState")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Mt4BodyState>))]
+        public Mt4BodyState? BodyState { get; set; } = default!;
 
         /// <summary>
         /// News category. Slash-separated path on the platform side (e.g.
@@ -6286,6 +6635,28 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Priority { get; set; } = default!;
 
         /// <summary>
+        /// Whether the topic has been read
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("readed")]
+        public bool? Readed { get; set; } = default!;
+
+        /// <summary>
+        /// Raw body length (`bodylen`) the record declared, as a diagnostic value.
+        /// <br/>It is kept even when MT4NewsTopic.BodyState is
+        /// <br/>Mt4BodyState.Malformed, where MT4NewsTopic.Body holds no text,
+        /// <br/>and it is `0` for Mt4BodyState.NotReported. Do not use it
+        /// <br/>to infer MT4NewsTopic.BodyState.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reportedBodyByteLength")]
+        public int? ReportedBodyByteLength { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved word carried with the topic
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Published time of the news topic (UTC).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("time")]
@@ -6311,11 +6682,9 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// v2 record describing a single news topic header as held in the platform's
-        /// <br/>cached copy. Curated subset of the platform's NewsTopic: enough to render
-        /// <br/>a list / browse view of broker-distributed news (Key for follow-up
-        /// <br/>NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
-        /// <br/>LangId). The news body is not part of the topic; fetch it with
-        /// <br/>`NewsBodyGet(key)`.
+        /// <br/>cached copy: Key (for follow-up NewsBodyGet / NewsBodyRequest), Time, Topic,
+        /// <br/>Category, Keywords, Priority, LangId, the read flag, the reserved word, and
+        /// <br/>the record's own body text with what the trade server proved about it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4NewsTopic? Data { get; set; } = default!;
@@ -6398,16 +6767,21 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record describing an online user session entry. Curated subset of the
-    /// <br/>the platform's OnlineRecord — exposes the login id and group name, which is
-    /// <br/>what callers actually need to know who is connected. IP, Counter and
-    /// <br/>internal Reserved fields are intentionally omitted: IP is potentially
-    /// <br/>PII and not always meaningful (NAT, proxies), Counter/Reserved are
-    /// <br/>platform bookkeeping.
+    /// v2 record describing an online user session: the full platform
+    /// <br/>`OnlineRecord`. MT4Online.IP is the client address as the server
+    /// <br/>recorded it — personal data, and not always meaningful behind NAT or a
+    /// <br/>proxy; it is published because the record carries it, and the caller is
+    /// <br/>responsible for handling it as personal data.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Online
     {
+
+        /// <summary>
+        /// Platform counter of the session record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("counter")]
+        public int? Counter { get; set; } = default!;
 
         /// <summary>
         /// Group name the account belongs to
@@ -6416,10 +6790,22 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Group { get; set; } = default!;
 
         /// <summary>
+        /// Client IP address (platform int; may read as negative for high-bit addresses)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ip")]
+        public int? Ip { get; set; } = default!;
+
+        /// <summary>
         /// Trading account number (login)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public int? Login { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved value of the session record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public int? Reserved { get; set; } = default!;
 
     }
 
@@ -6538,7 +6924,8 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for MT4 plugin metadata (sidecar-only). Mirrors the platform's
-    /// <br/>`ConPlugin` with its embedded `PluginInfo` flattened.
+    /// <br/>`ConPlugin` with its embedded `PluginInfo` flattened, including
+    /// <br/>both reserved blocks.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Plugin
@@ -6569,6 +6956,14 @@ namespace CPlugin.SaaSWebApi.Models
         public string? File { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block of the embedded plugin-info record (32 ints). In an update
+        /// <br/>request `null` keeps the value the trade server holds; an array must carry
+        /// <br/>exactly 32 integers, and an empty array is rejected rather than read as "keep".
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("infoReserved")]
+        public System.Collections.Generic.List<int>? InfoReserved { get; set; } = default!;
+
+        /// <summary>
         /// Manager-terminal-accessible flag
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("managerAccess")]
@@ -6581,6 +6976,14 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Name { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block of the plugin record (62 ints). In an update request
+        /// <br/>`null` keeps the value the trade server holds; an array must carry exactly
+        /// <br/>62 integers, and an empty array is rejected rather than read as "keep".
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Plugin version (from `PluginInfo.Version`)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("version")]
@@ -6590,7 +6993,7 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for a single plugin parameter pair (sidecar-only).
-    /// <br/>Mirrors the platform's `PluginCfg`.
+    /// <br/>Mirrors the platform's `PluginCfg`, the reserved block included.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4PluginConfig
@@ -6601,6 +7004,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (16 ints); the fixed slot count is part of the record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Parameter value (free-form string)
@@ -6732,9 +7141,10 @@ namespace CPlugin.SaaSWebApi.Models
     /// <summary>
     /// v2 record for a single MT4 server datafeed description, projected from the
     /// <br/>SDK's `ServerFeed` (`char file[256]` plus the embedded
-    /// <br/>`FeedDescription`). This is a different source than
-    /// <br/>MT4Feeder, which is a `ConFeeder` configuration
-    /// <br/>projection and does not carry the DLL description block.
+    /// <br/>`FeedDescription`), including the datafeed user password and the
+    /// <br/>reserved block. This is a different source than MT4Feeder,
+    /// <br/>which is a `ConFeeder` configuration projection and does not carry the
+    /// <br/>DLL description block.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4ServerFeed
@@ -6784,6 +7194,12 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Name { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block (54 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Feed server address
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
@@ -6794,6 +7210,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("username")]
         public string? Username { get; set; } = default!;
+
+        /// <summary>
+        /// Datafeed user password reported by the DLL
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("userpass")]
+        public string? Userpass { get; set; } = default!;
 
         /// <summary>
         /// Feed protocol version
@@ -6909,14 +7331,13 @@ namespace CPlugin.SaaSWebApi.Models
 
     /// <summary>
     /// v2 record for the MT4 server's per-hour access matrix (the platform's
-    /// <br/>`ConTime.Days` field). 168-element flat array; each element
-    /// <br/>is `0` (denied) or `1` (allowed) for one hour of the
-    /// <br/>week. Layout: `index = day * 24 + hour`, day-of-week 0..6
-    /// <br/>matches MT4's native convention where day 0 = Sunday.
+    /// <br/>`ConTime.Days` field) together with the schedule control mask and the
+    /// <br/>reserved block. 168-element flat array; each element is `0` (denied)
+    /// <br/>or `1` (allowed) for one hour of the week. Layout:
+    /// <br/>`index = day * 24 + hour`, day-of-week 0..6 matches MT4's native
+    /// <br/>convention where day 0 = Sunday.
     /// <br/>&lt;br&gt;
     /// <br/>Example: `AccessHours[24..47]` covers Monday's 24 hours.
-    /// <br/>Internal `DaysControl` and `Reserved` platform fields
-    /// <br/>are not part of the v2 contract.
     /// <br/>
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -6929,6 +7350,18 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("accessHours")]
         public System.Collections.Generic.List<int>? AccessHours { get; set; } = default!;
+
+        /// <summary>
+        /// Platform access-schedule control mask
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("daysControl")]
+        public int? DaysControl { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (3 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
     }
 
@@ -6944,14 +7377,13 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// v2 record for the MT4 server's per-hour access matrix (the platform's
-        /// <br/>`ConTime.Days` field). 168-element flat array; each element
-        /// <br/>is `0` (denied) or `1` (allowed) for one hour of the
-        /// <br/>week. Layout: `index = day * 24 + hour`, day-of-week 0..6
-        /// <br/>matches MT4's native convention where day 0 = Sunday.
+        /// <br/>`ConTime.Days` field) together with the schedule control mask and the
+        /// <br/>reserved block. 168-element flat array; each element is `0` (denied)
+        /// <br/>or `1` (allowed) for one hour of the week. Layout:
+        /// <br/>`index = day * 24 + hour`, day-of-week 0..6 matches MT4's native
+        /// <br/>convention where day 0 = Sunday.
         /// <br/>&lt;br&gt;
         /// <br/>Example: `AccessHours[24..47]` covers Monday's 24 hours.
-        /// <br/>Internal `DaysControl` and `Reserved` platform fields
-        /// <br/>are not part of the v2 contract.
         /// <br/>
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
@@ -7040,9 +7472,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a symbol's full server-side configuration. Curated from
-    /// <br/>`ConSymbol`; drops reserved / unused arrays and the nested
-    /// <br/>`Sessions` table (planned as its own endpoint).
+    /// v2 record for a symbol's full server-side configuration, from `ConSymbol`.
+    /// <br/>Every platform member is represented, including the reserved and unused arrays
+    /// <br/>and the nested MT4SymbolConfig.Sessions trading-schedule table (also served by
+    /// <br/>`SymbolSessionsGet`).
     /// <br/>            
     /// <br/>Seven platform enum fields (`TradeMode`, `ProfitCalculationMode`,
     /// <br/>`SymbolExecMode`, `SwapType`, `GTCMode`,
@@ -7113,6 +7546,12 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? Expiration { get; set; } = default!;
 
         /// <summary>
+        /// Platform external unused block (7 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("externalUnused")]
+        public System.Collections.Generic.List<int>? ExternalUnused { get; set; } = default!;
+
+        /// <summary>
         /// Tick filter type
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("filter")]
@@ -7129,6 +7568,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("filterLimit")]
         public double? FilterLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Platform filter-reserved value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("filterReserved")]
+        public float? FilterReserved { get; set; } = default!;
 
         /// <summary>
         /// Tick filter smoothing factor
@@ -7233,6 +7678,12 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ProfitCalculationMode { get; set; } = default!;
 
         /// <summary>
+        /// Platform profit-reserved value
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("profitReserved")]
+        public int? ProfitReserved { get; set; } = default!;
+
+        /// <summary>
         /// Quotes delay in seconds (0 = real time)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("quotesDelay")]
@@ -7243,6 +7694,12 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("realtime")]
         public int? Realtime { get; set; } = default!;
+
+        /// <summary>
+        /// Seven-weekday trading schedule (index = day, 0 = Sunday)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sessions")]
+        public System.Collections.Generic.List<MT4SymbolDaySessions>? Sessions { get; set; } = default!;
 
         /// <summary>
         /// Data feed source identifier
@@ -7353,6 +7810,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Type { get; set; } = default!;
 
         /// <summary>
+        /// Platform unused block (21 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public System.Collections.Generic.List<int>? Unused { get; set; } = default!;
+
+        /// <summary>
         /// Value date (UTC)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("valueDate")]
@@ -7371,9 +7834,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a symbol's full server-side configuration. Curated from
-        /// <br/>`ConSymbol`; drops reserved / unused arrays and the nested
-        /// <br/>`Sessions` table (planned as its own endpoint).
+        /// v2 record for a symbol's full server-side configuration, from `ConSymbol`.
+        /// <br/>Every platform member is represented, including the reserved and unused arrays
+        /// <br/>and the nested MT4SymbolConfig.Sessions trading-schedule table (also served by
+        /// <br/>`SymbolSessionsGet`).
         /// <br/>            
         /// <br/>Seven platform enum fields (`TradeMode`, `ProfitCalculationMode`,
         /// <br/>`SymbolExecMode`, `SwapType`, `GTCMode`,
@@ -7626,6 +8090,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? QuoteOvernight { get; set; } = default!;
 
         /// <summary>
+        /// Platform reserved block for the day row (2 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Up to three trade (order acceptance) session windows for the day
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("trade")]
@@ -7765,15 +8235,11 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record describing a single symbol's market data and metadata as held in
-    /// <br/>the platform's cached copy. Curated subset of the platform's SymbolInfo:
-    /// <br/>covers what clients monitoring tick feeds / building a quote panel
-    /// <br/>actually need — current Bid/Ask, session High/Low, tick precision
-    /// <br/>(Digits, Point), current Spread (in points), last-tick direction, and
-    /// <br/>the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
-    /// <br/>Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
-    /// <br/>those are cache mechanics or broker-side commission config
-    /// <br/>that don't belong on a real-time market-data wire.
+    /// v2 record describing a single symbol as held in the platform's cached
+    /// <br/>copy: the full platform `SymbolInfo`. Besides the live quote fields
+    /// <br/>(Bid/Ask, session High/Low, tick precision, spread, last-tick direction and
+    /// <br/>timestamp) it carries the record's cache counters, the client visibility
+    /// <br/>flag and the broker's commission configuration.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolInfo
@@ -7790,6 +8256,25 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("bid")]
         public double? Bid { get; set; } = default!;
+
+        /// <summary>
+        /// Commission unit (Money / Pips / Percent)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<CommissionType>))]
+        public CommissionType? CommType { get; set; } = default!;
+
+        /// <summary>
+        /// Broker commission charged for the symbol
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("commission")]
+        public double? Commission { get; set; } = default!;
+
+        /// <summary>
+        /// Tick counter of the cached record (platform bookkeeping)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("count")]
+        public int? Count { get; set; } = default!;
 
         /// <summary>
         /// Number of digits after decimal point for prices on this symbol
@@ -7836,6 +8321,12 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Spread { get; set; } = default!;
 
         /// <summary>
+        /// Spread balance correction of the cached record
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadBalance")]
+        public int? SpreadBalance { get; set; } = default!;
+
+        /// <summary>
         /// Symbol name (e.g. "EURUSD")
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
@@ -7846,6 +8337,18 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         public int? Type { get; set; } = default!;
+
+        /// <summary>
+        /// Update flag of the cached record (platform bookkeeping)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("updateFlag")]
+        public int? UpdateFlag { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the symbol is visible to client terminals
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("visible")]
+        public bool? Visible { get; set; } = default!;
 
     }
 
@@ -7860,15 +8363,11 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record describing a single symbol's market data and metadata as held in
-        /// <br/>the platform's cached copy. Curated subset of the platform's SymbolInfo:
-        /// <br/>covers what clients monitoring tick feeds / building a quote panel
-        /// <br/>actually need — current Bid/Ask, session High/Low, tick precision
-        /// <br/>(Digits, Point), current Spread (in points), last-tick direction, and
-        /// <br/>the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
-        /// <br/>Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
-        /// <br/>those are cache mechanics or broker-side commission config
-        /// <br/>that don't belong on a real-time market-data wire.
+        /// v2 record describing a single symbol as held in the platform's cached
+        /// <br/>copy: the full platform `SymbolInfo`. Besides the live quote fields
+        /// <br/>(Bid/Ask, session High/Low, tick precision, spread, last-tick direction and
+        /// <br/>timestamp) it carries the record's cache counters, the client visibility
+        /// <br/>flag and the broker's commission configuration.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4SymbolInfo? Data { get; set; } = default!;
@@ -7931,6 +8430,12 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4SymbolSession
     {
+
+        /// <summary>
+        /// Platform alignment block (7 shorts) carried with the session slot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("align")]
+        public System.Collections.Generic.List<int>? Align { get; set; } = default!;
 
         /// <summary>
         /// Session closes at this hour (0–23)
@@ -8141,10 +8646,10 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record for a single MT4 chart-history synchronization rule. Curated
-    /// <br/>subset of the platform's ConSync — drops the Reserved padding, the
-    /// <br/>Next pointer chain, the unused port slot, AND the `Password`
-    /// <br/>field (replication credentials to the upstream sync source).
+    /// v2 record for a single MT4 chart-history synchronization rule: every member
+    /// <br/>of the platform's `ConSync` except the native next-record pointer,
+    /// <br/>including the replication password, the unused port slot and the reserved
+    /// <br/>block.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4Sync
@@ -8176,6 +8681,18 @@ namespace CPlugin.SaaSWebApi.Models
         public SynchronizationMode? Mode { get; set; } = default!;
 
         /// <summary>
+        /// Replication password (upstream credential)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public string? Password { get; set; } = default!;
+
+        /// <summary>
+        /// Platform reserved block (13 ints)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Comma-separated list of symbols to synchronize
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("securities")]
@@ -8199,6 +8716,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("to")]
         public int? To { get; set; } = default!;
 
+        /// <summary>
+        /// Platform unused port slot
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unusedPort")]
+        public int? UnusedPort { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -8212,10 +8735,10 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record for a single MT4 chart-history synchronization rule. Curated
-        /// <br/>subset of the platform's ConSync — drops the Reserved padding, the
-        /// <br/>Next pointer chain, the unused port slot, AND the `Password`
-        /// <br/>field (replication credentials to the upstream sync source).
+        /// v2 record for a single MT4 chart-history synchronization rule: every member
+        /// <br/>of the platform's `ConSync` except the native next-record pointer,
+        /// <br/>including the replication password, the unused port slot and the reserved
+        /// <br/>block.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4Sync? Data { get; set; } = default!;
@@ -8451,11 +8974,9 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// v2 record mirroring the platform's TradeRecord. The set of fields is curated
-    /// <br/>for typical client use-cases — order monitoring, P&amp;L reporting, trade
-    /// <br/>history reconciliation. Internal padding/reserved/gateway-internal/raw
-    /// <br/>underscore-prefixed fields are intentionally excluded, as are the raw
-    /// <br/>conversion-rate and API data blocks (ConvRates, ConvReserv, APIData).
+    /// v2 record mirroring the platform's `TradeRecord`: the order itself, its
+    /// <br/>accounting, the gateway execution details and the native conversion-rate,
+    /// <br/>conversion-reserve and API-data blocks.
     /// <br/>Enum members (TradeCommand, TradeRecordState, TradeRecordReason,
     /// <br/>ActivationType) are returned as their names — e.g. "Buy" rather than 0.
     /// </summary>
@@ -8469,6 +8990,12 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("activationType")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ActivationType>))]
         public ActivationType? ActivationType { get; set; } = default!;
+
+        /// <summary>
+        /// Native API data block (4 values)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public System.Collections.Generic.List<int>? ApiData { get; set; } = default!;
 
         /// <summary>
         /// Price at which the order was closed
@@ -8501,6 +9028,18 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CommissionAgent { get; set; } = default!;
 
         /// <summary>
+        /// Native conversion rates block (2 values)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("convRates")]
+        public System.Collections.Generic.List<double>? ConvRates { get; set; } = default!;
+
+        /// <summary>
+        /// Native conversion reserve block (3 bytes)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("convReserv")]
+        public byte[]? ConvReserv { get; set; } = default!;
+
+        /// <summary>
         /// Symbol precision (number of digits after the decimal point)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("digits")]
@@ -8511,6 +9050,36 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expiration")]
         public System.DateTimeOffset? Expiration { get; set; } = default!;
+
+        /// <summary>
+        /// Gateway execution close price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayClosePrice")]
+        public int? GatewayClosePrice { get; set; } = default!;
+
+        /// <summary>
+        /// Gateway execution open price
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayOpenPrice")]
+        public int? GatewayOpenPrice { get; set; } = default!;
+
+        /// <summary>
+        /// Gateway order ticket on the execution venue (0 when not routed)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayOrder")]
+        public int? GatewayOrder { get; set; } = default!;
+
+        /// <summary>
+        /// Volume routed to the gateway, stored ×100 (see GatewayVolumeLots)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayVolume")]
+        public int? GatewayVolume { get; set; } = default!;
+
+        /// <summary>
+        /// Volume routed to the gateway, in lots (GatewayVolume / 100)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayVolumeLots")]
+        public double? GatewayVolumeLots { get; set; } = default!;
 
         /// <summary>
         /// Owner account login
@@ -8636,11 +9205,9 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// v2 record mirroring the platform's TradeRecord. The set of fields is curated
-        /// <br/>for typical client use-cases — order monitoring, P&amp;L reporting, trade
-        /// <br/>history reconciliation. Internal padding/reserved/gateway-internal/raw
-        /// <br/>underscore-prefixed fields are intentionally excluded, as are the raw
-        /// <br/>conversion-rate and API data blocks (ConvRates, ConvReserv, APIData).
+        /// v2 record mirroring the platform's `TradeRecord`: the order itself, its
+        /// <br/>accounting, the gateway execution details and the native conversion-rate,
+        /// <br/>conversion-reserve and API-data blocks.
         /// <br/>Enum members (TradeCommand, TradeRecordState, TradeRecordReason,
         /// <br/>ActivationType) are returned as their names — e.g. "Buy" rather than 0.
         /// </summary>
@@ -9145,9 +9712,9 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
-    /// Trading account: identity, contact, financial and flag fields. Credentials and secrets are
-    /// <br/>never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
-    /// <br/>documented on that property.
+    /// Trading account: the complete record the trade platform holds for the login — identity,
+    /// <br/>contact, financial, credential, access and bookkeeping fields. Every field of the platform's
+    /// <br/>account record is returned as the platform stores it; none is withheld or derived.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT4User
@@ -9164,6 +9731,13 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agentAccount")]
         public int? AgentAccount { get; set; } = default!;
+
+        /// <summary>
+        /// The platform's API data block for this account: a fixed 16 bytes, returned as stored.
+        /// <br/>Sent as a Base64 string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public byte[]? ApiData { get; set; } = default!;
 
         /// <summary>
         /// Current balance
@@ -9202,16 +9776,49 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Email { get; set; } = default!;
 
         /// <summary>
-        /// Account flag bitfield (the platform's `EnableFlags`). Documented bits:
-        /// <br/>  * 0x01 = account enabled (login allowed)
-        /// <br/>  * 0x02 = client may change password
-        /// <br/>  * 0x04 = account is read-only (no trading)
-        /// <br/>  * 0x08 = OTP enrolment required at login
-        /// <br/>Bit positions reflect MT4 build 1455. Verify against the current MT4
-        /// <br/>Manager docs if pinning behaviour to a specific bit.
+        /// Raw "account enabled" switch: zero = disabled, non-zero = enabled. An independent
+        /// <br/>trade-platform value — never derivable from MT4User.EnableFlags.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enable")]
+        public int? Enable { get; set; } = default!;
+
+        /// <summary>
+        /// Raw "client may change the password" switch: zero = not allowed, non-zero = allowed.
+        /// <br/>An independent trade-platform value — never derivable from MT4User.EnableFlags.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enableChangePassword")]
+        public int? EnableChangePassword { get; set; } = default!;
+
+        /// <summary>
+        /// The platform's additional access-flags bitfield, returned as the trade platform stores it.
+        /// <br/>Its bit positions are a trade-platform build detail and are not interpreted here; the
+        /// <br/>account's per-purpose access switches are the separate MT4User.Enable,
+        /// <br/>MT4User.EnableReadOnly, MT4User.EnableChangePassword and
+        /// <br/>MT4User.EnableOTP fields, which are independent values — not bits of this one.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("enableFlags")]
         public int? EnableFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Raw "one-time password allowed" switch: zero = not allowed, non-zero = allowed.
+        /// <br/>An independent trade-platform value — never derivable from MT4User.EnableFlags.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enableOTP")]
+        public int? EnableOTP { get; set; } = default!;
+
+        /// <summary>
+        /// Raw read-only switch: zero = normal trading account, non-zero = read-only.
+        /// <br/>An independent trade-platform value — never derivable from MT4User.EnableFlags.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enableReadOnly")]
+        public int? EnableReadOnly { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — one integer, returned as stored
+        /// <br/>(not an access switch, despite the name).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enableReserved")]
+        public System.Collections.Generic.List<int>? EnableReserved { get; set; } = default!;
 
         /// <summary>
         /// External customer identifier (e.g. CRM/KYC link). The platform's `Id` field.
@@ -9232,13 +9839,14 @@ namespace CPlugin.SaaSWebApi.Models
         public double? InterestRate { get; set; } = default!;
 
         /// <summary>
-        /// UTC timestamp of the last MT4 server interaction
+        /// Timestamp of the last trade-server interaction, in the same server clock and with the
+        /// <br/>same no-time-zone caveat as MT4User.RegistrationDate.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lastDate")]
         public System.DateTimeOffset? LastDate { get; set; } = default!;
 
         /// <summary>
-        /// Last connection IP as raw int (use platform helpers to format)
+        /// Last connection address as the raw packed 32-bit value; the caller formats it
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lastIP")]
         public int? LastIP { get; set; } = default!;
@@ -9263,10 +9871,8 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// MetaQuotes ID for mobile push notifications (0 if not linked).
-        /// <br/>Typed as `long` in v2 even though current builds store it in
-        /// <br/>32 bits — the platform exposes a wider underlying type and a checked
-        /// <br/>narrowing cast would crash for accounts whose mqid sits above
-        /// <br/>Int32.MaxValue. Future-proofs the contract against MQ widening.
+        /// <br/>The trade platform stores it as an unsigned 32-bit value, so v2 publishes it as
+        /// <br/>`long`: the full 0..4294967295 range is representable without a narrowing cast.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mqid")]
         public long? Mqid { get; set; } = default!;
@@ -9276,6 +9882,35 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// One-time-password secret: the platform's fixed 32-byte OTP key.
+        /// <br/>Sent as a Base64 string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("otpSecret")]
+        public byte[]? OtpSecret { get; set; } = default!;
+
+        /// <summary>
+        /// Trading password, exactly the bytes the trade platform stores for the login (the platform
+        /// <br/>keeps a fixed 16-byte value; a password that was never set is 16 zero bytes, not an absent
+        /// <br/>property). Sent as a Base64 string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("password")]
+        public byte[]? Password { get; set; } = default!;
+
+        /// <summary>
+        /// Investor (read-only) password: the same fixed 16 bytes as MT4User.Password.
+        /// <br/>Sent as a Base64 string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("passwordInvestor")]
+        public byte[]? PasswordInvestor { get; set; } = default!;
+
+        /// <summary>
+        /// The account's telephone password, as text in the code page of the trade platform's
+        /// <br/>connection. Returned as stored.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("passwordPhone")]
+        public string? PasswordPhone { get; set; } = default!;
 
         /// <summary>
         /// Contact phone
@@ -9308,10 +9943,28 @@ namespace CPlugin.SaaSWebApi.Models
         public double? PrevMonthEquity { get; set; } = default!;
 
         /// <summary>
-        /// UTC timestamp when the account was created
+        /// Creation timestamp in the trade platform's server clock. It carries no time zone and the
+        /// <br/>value's `DateTimeKind` is not meaningful.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("registrationDate")]
         public System.DateTimeOffset? RegistrationDate { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — its two 64-bit values as sixteen raw bytes
+        /// <br/>(Base64 on the wire), returned exactly as the platform stores them.
+        /// <br/>The bits are not numbers: the block may hold a signaling NaN payload, a negative zero or any
+        /// <br/>other pattern, and a floating-point load is allowed to quiet a signaling NaN. It therefore
+        /// <br/>travels as bytes and is never converted to or from a System.Double.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved2")]
+        public byte[]? Reserved2 { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — fixed-width text in the code page of the
+        /// <br/>connection, returned as stored.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("secureReserved")]
+        public string? SecureReserved { get; set; } = default!;
 
         /// <summary>
         /// 0 = no reports, non-zero = nightly email reports enabled
@@ -9338,6 +9991,21 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Taxes { get; set; } = default!;
 
         /// <summary>
+        /// Record timestamp in the trade platform's server clock. It carries no time zone and the
+        /// <br/>value's `DateTimeKind` is not meaningful; fractions of a second are rounded to the
+        /// <br/>nearest second. Distinct from MT4User.RegistrationDate and MT4User.LastDate.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeStamp")]
+        public System.DateTimeOffset? TimeStamp { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — a fixed 40 bytes, returned as stored.
+        /// <br/>Sent as a Base64 string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public byte[]? Unused { get; set; } = default!;
+
+        /// <summary>
         /// UI tint color in terminal client lists
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("userColor")]
@@ -9362,9 +10030,9 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Trading account: identity, contact, financial and flag fields. Credentials and secrets are
-        /// <br/>never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
-        /// <br/>documented on that property.
+        /// Trading account: the complete record the trade platform holds for the login — identity,
+        /// <br/>contact, financial, credential, access and bookkeeping fields. Every field of the platform's
+        /// <br/>account record is returned as the platform stores it; none is withheld or derived.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT4User? Data { get; set; } = default!;
@@ -9519,6 +10187,14 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
+        /// The trade platform's API data block for this account — exactly 16 bytes (Base64 on the
+        /// <br/>wire), the same value the account read returns. Omit to keep the stored value of an
+        /// <br/>existing account; send sixteen zero bytes to zero it explicitly.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public byte[]? ApiData { get; set; } = default!;
+
+        /// <summary>
         /// Account balance (broker base currency)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("balance")]
@@ -9555,6 +10231,14 @@ namespace CPlugin.SaaSWebApi.Models
         public int? EnableReadOnly { get; set; } = default!;
 
         /// <summary>
+        /// Reserved by the trade platform for future use — exactly one integer, the same value the
+        /// <br/>account read returns. Omit to keep the stored value of an existing account; send
+        /// <br/>`[0]` to zero it explicitly.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enableReserved")]
+        public System.Collections.Generic.List<int>? EnableReserved { get; set; } = default!;
+
+        /// <summary>
         /// Group name
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("group")]
@@ -9577,6 +10261,23 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — exactly 16 bytes (Base64 on the wire): the
+        /// <br/>two 64-bit values as the platform stores them, in its own byte order. The bits are opaque,
+        /// <br/>so they travel as bytes and never as numbers. Omit to keep the stored value of an existing
+        /// <br/>account; send sixteen zero bytes to zero it explicitly.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved2")]
+        public byte[]? Reserved2 { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved by the trade platform for future use — exactly 40 bytes (Base64 on the wire),
+        /// <br/>the same value the account read returns. Omit to keep the stored value of an existing
+        /// <br/>account; send forty zero bytes to zero it explicitly.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("unused")]
+        public byte[]? Unused { get; set; } = default!;
 
     }
 
@@ -9636,7 +10337,8 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Email { get; set; } = default!;
 
         /// <summary>
-        /// Account flag bitfield — see MT4User.EnableFlags for bit semantics
+        /// Account flag bitfield, written to the platform as supplied. The per-purpose access
+        /// <br/>switches are separate platform fields, not bits of this value.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("enableFlags")]
         public int? EnableFlags { get; set; } = default!;
@@ -9971,6 +10673,35 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("meta")]
         public ApiMeta? Meta { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// One parameter of the platform's per-application ApiData store.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5ApiDataEntry
+    {
+
+        /// <summary>
+        /// Identifier of the application that owns the parameter (1–4095).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("appId")]
+        public int? AppId { get; set; } = default!;
+
+        /// <summary>
+        /// The stored 64 bits as exactly 16 lowercase hexadecimal digits, for example
+        /// <br/>`"40934a456d5cfaad"`. The value is a character string rather than a number because
+        /// <br/>JSON numbers cannot carry every 64-bit pattern through JavaScript clients unchanged.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bits")]
+        public string? Bits { get; set; } = default!;
+
+        /// <summary>
+        /// Identifier of the parameter inside the application (1–15).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public int? Id { get; set; } = default!;
 
     }
 
@@ -10392,6 +11123,20 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5BookItem>? Items { get; set; } = default!;
 
         /// <summary>
+        /// Number of entries the trade server holds in the book; when it exceeds
+        /// <br/>            MT5Book.Items the rest were not transferred.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemsTotal")]
+        public int? ItemsTotal { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the book record, returned exactly as the trade server holds them.
+        /// <br/>Always 58 elements; empty when the record was not read from the platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Symbol the Depth of Market belongs to.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
@@ -10457,6 +11202,13 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the book entry, returned exactly as the trade server holds them.
+        /// <br/>Always 6 elements; empty when the record was not read from the platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Kind of the request: `Sell`, `Buy`, `SellMarket` or `BuyMarket`.
@@ -11540,6 +12292,10 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Group configuration, v2 read record: the whole v1 group record plus the fields the frozen v1
+    /// <br/>answer does not read.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConGroup
     {
@@ -11701,6 +12457,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? MarginFlags { get; set; } = default!;
 
         /// <summary>
+        /// Floating leverage tiers of the group, as the platform keeps them (a textual
+        /// <br/>configuration, returned verbatim).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFloatingLeverage")]
+        public string? MarginFloatingLeverage { get; set; } = default!;
+
+        /// <summary>
         /// EnFreeMarginMode
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginFreeMode")]
@@ -11787,13 +12550,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ReportsSMTP { get; set; } = default!;
 
         /// <summary>
-        /// reports SMTP server login
+        /// reports SMTP server login (a credential of the broker's mail server; masked in logs)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportsSMTPLogin")]
         public string? ReportsSMTPLogin { get; set; } = default!;
 
         /// <summary>
-        /// reports SMTP server password
+        /// reports SMTP server password (a credential of the broker's mail server; masked in logs)
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("reportsSMTPPass")]
         public string? ReportsSMTPPass { get; set; } = default!;
@@ -11841,6 +12604,10 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5ConGroupApiResponse
     {
 
+        /// <summary>
+        /// Group configuration, v2 read record: the whole v1 group record plus the fields the frozen v1
+        /// <br/>answer does not read.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5ConGroup? Data { get; set; } = default!;
 
@@ -11893,46 +12660,68 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// The account the service uses to connect to the trade server, v2 read record: the manager's
+    /// <br/>own fields together with the lists the platform keeps beside them.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5ConManager
     {
 
         /// <summary>
-        /// Get and set the time period of system logs available to a manager.
+        /// Ranges of IP addresses the manager is allowed to connect from.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("access")]
+        public System.Collections.Generic.List<MT5ManagerAccess>? Access { get; set; } = default!;
+
+        /// <summary>
+        /// Groups of accounts the manager is allowed to process, as the platform keeps them
+        /// <br/>(full group paths). Empty when the manager processes none.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("groups")]
+        public System.Collections.Generic.List<string>? Groups { get; set; } = default!;
+
+        /// <summary>
+        /// Period of the system logs available to the manager.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("limitLogs")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnManagerLimit>))]
         public EnManagerLimit? LimitLogs { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the time period of reports available to a manager.
+        /// Period of the reports available to the manager.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("limitReports")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnManagerLimit>))]
         public EnManagerLimit? LimitReports { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the login of a manager
+        /// Login of the manager.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the name of a manager's mailbox in the internal mail system.
+        /// Name of the manager's mailbox in the internal mail system.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mailbox")]
         public string? Mailbox { get; set; } = default!;
 
         /// <summary>
-        /// What is granted to manager.&lt;br /&gt;
-        /// <br/>Features not enlisted here means that such features is not permitted.&lt;br /&gt;
+        /// Reports the manager is allowed to see, with the permissions and the period of each.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reports")]
+        public System.Collections.Generic.List<MT5ManagerReport>? Reports { get; set; } = default!;
+
+        /// <summary>
+        /// Rights granted to the manager; a right that is not listed is not permitted.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("right")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.List<EnManagerRights>? Right { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the ID of the trade server, to which the manager belongs.
+        /// Identifier of the trade server the manager belongs to.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
         public long? Server { get; set; } = default!;
@@ -11949,6 +12738,10 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5ConManagerApiResponse
     {
 
+        /// <summary>
+        /// The account the service uses to connect to the trade server, v2 read record: the manager's
+        /// <br/>own fields together with the lists the platform keeps beside them.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5ConManager? Data { get; set; } = default!;
 
@@ -12596,13 +13389,15 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Name { get; set; } = default!;
 
         /// <summary>
-        /// Pending orders of the account; `null` in a lightweight report.
+        /// Pending orders of the account as the report stores them, each with its
+        /// <br/>            per-application ApiData; `null` in a lightweight report.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("orders")]
         public System.Collections.Generic.List<MT5Order>? Orders { get; set; } = default!;
 
         /// <summary>
-        /// Open positions of the account; `null` in a lightweight report.
+        /// Open positions of the account as the report stores them, each with its
+        /// <br/>            per-application ApiData; `null` in a lightweight report.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positions")]
         public System.Collections.Generic.List<MT5Position>? Positions { get; set; } = default!;
@@ -12670,6 +13465,9 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Deal, v2 read record: the whole v1 deal record plus the per-application ApiData store.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Deal
     {
@@ -12686,6 +13484,13 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("actionGateway")]
         public int? ActionGateway { get; set; } = default!;
+
+        /// <summary>
+        /// Parameters the applications stored on the deal, in table order; `null` when the
+        /// <br/>store is empty. The platform provides at most eight slots for a deal.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public System.Collections.Generic.List<MT5ApiDataEntry>? ApiData { get; set; } = default!;
 
         /// <summary>
         /// deal comment
@@ -12968,6 +13773,9 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5DealApiResponse
     {
 
+        /// <summary>
+        /// Deal, v2 read record: the whole v1 deal record plus the per-application ApiData store.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Deal? Data { get; set; } = default!;
 
@@ -13317,6 +14125,30 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
+    /// One trading account the user holds in an external system, and the gateway that links it to the platform.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5ExternalAccount
+    {
+
+        /// <summary>
+        /// The user's account number in that external system, exactly as the trade server stores it.
+        /// <br/>The platform limits one account to 32 characters; it is an opaque identifier, not a login
+        /// <br/>on this platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("account")]
+        public string? Account { get; set; } = default!;
+
+        /// <summary>
+        /// Identifier of the gateway through which the platform interacts with the external system, as
+        /// <br/>an unsigned 64-bit decimal string, for example `"18446744073709551615"`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayId")]
+        public string? GatewayId { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Request to synchronize an account with an external trading system through a gateway.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -13548,6 +14380,698 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("update")]
         public MT5GroupUpdateRequest? Update { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Symbol settings as they are redefined for one group: the whole platform record the group
+    /// <br/>holds for a symbol.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5GroupSymbol
+    {
+
+        /// <summary>
+        /// Depth of the market book available to the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("bookDepthLimit")]
+        public int? BookDepthLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Execution mode of the symbol in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("execMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
+        public EnExecutionMode? ExecMode { get; set; } = default!;
+
+        /// <summary>
+        /// Execution mode the symbol has without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("execModeDefault")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnExecutionMode>))]
+        public EnExecutionMode? ExecModeDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed order expiration modes in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expirFlags")]
+        public string? ExpirFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed order expiration modes without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("expirFlagsDefault")]
+        public string? ExpirFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed order filling modes in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fillFlags")]
+        public string? FillFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed order filling modes without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fillFlagsDefault")]
+        public string? FillFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Distance to the current price at which a pending order cannot be modified, in points.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("freezeLevel")]
+        public int? FreezeLevel { get; set; } = default!;
+
+        /// <summary>
+        /// Freeze level of the symbol without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("freezeLevelDefault")]
+        public int? FreezeLevelDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution check mode of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieCheckMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnInstantMode>))]
+        public EnInstantMode? IeCheckMode { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution check mode without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieCheckModeDefault")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnInstantMode>))]
+        public EnInstantMode? IeCheckModeDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution flags of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieFlags")]
+        public int? IeFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution flags without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieFlagsDefault")]
+        public int? IeFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed loss slippage in the group, in points.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipLosing")]
+        public int? IeSlipLosing { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed loss slippage without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipLosingDefault")]
+        public int? IeSlipLosingDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed profit slippage in the group, in points.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipProfit")]
+        public int? IeSlipProfit { get; set; } = default!;
+
+        /// <summary>
+        /// Allowed profit slippage without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieSlipProfitDefault")]
+        public int? IeSlipProfitDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution timeout in the group, in milliseconds.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieTimeout")]
+        public int? IeTimeout { get; set; } = default!;
+
+        /// <summary>
+        /// Instant execution timeout without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieTimeoutDefault")]
+        public int? IeTimeoutDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume of an instant execution order in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMax")]
+        public long? IeVolumeMax { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal instant execution volume without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxDefault")]
+        public long? IeVolumeMaxDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume of an instant execution order with extended accuracy in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExt")]
+        public long? IeVolumeMaxExt { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal instant execution volume with extended accuracy without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExtDefault")]
+        public long? IeVolumeMaxExtDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Margin calculation mode of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFlags")]
+        public string? MarginFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Margin calculation mode without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginFlagsDefault")]
+        public string? MarginFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Hedged margin in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedged")]
+        public double? MarginHedged { get; set; } = default!;
+
+        /// <summary>
+        /// Hedged margin without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginHedgedDefault")]
+        public double? MarginHedgedDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Initial margin in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginInitial")]
+        public double? MarginInitial { get; set; } = default!;
+
+        /// <summary>
+        /// Initial margin without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginInitialDefault")]
+        public double? MarginInitialDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a limit order in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLimit")]
+        public double? MarginLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a limit order without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLimitDefault")]
+        public double? MarginLimitDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Long-position margin in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLong")]
+        public double? MarginLong { get; set; } = default!;
+
+        /// <summary>
+        /// Long-position margin without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginLongDefault")]
+        public double? MarginLongDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maintenance margin in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginMaintenance")]
+        public double? MarginMaintenance { get; set; } = default!;
+
+        /// <summary>
+        /// Maintenance margin without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginMaintenanceDefault")]
+        public double? MarginMaintenanceDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Conversion rate of the symbol margin currency to the deposit currency in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateCurrency")]
+        public double? MarginRateCurrency { get; set; } = default!;
+
+        /// <summary>
+        /// Conversion rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateCurrencyDefault")]
+        public double? MarginRateCurrencyDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Initial margin rates by instrument type in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateInitial")]
+        public MarginRateInitial? MarginRateInitial { get; set; } = default!;
+
+        /// <summary>
+        /// Initial margin rate of the symbol without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateInitialDefault")]
+        public double? MarginRateInitialDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Liquidity margin rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateLiquidity")]
+        public double? MarginRateLiquidity { get; set; } = default!;
+
+        /// <summary>
+        /// Liquidity margin rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateLiquidityDefault")]
+        public double? MarginRateLiquidityDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maintenance margin rates by instrument type in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenance")]
+        public MarginRateMaintenance? MarginRateMaintenance { get; set; } = default!;
+
+        /// <summary>
+        /// Maintenance margin rate of the symbol without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenanceDefault")]
+        public double? MarginRateMaintenanceDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Short-position margin in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginShort")]
+        public double? MarginShort { get; set; } = default!;
+
+        /// <summary>
+        /// Short-position margin without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginShortDefault")]
+        public double? MarginShortDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a stop order in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStop")]
+        public double? MarginStop { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a stop order without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopDefault")]
+        public double? MarginStopDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a stop-limit order in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopLimit")]
+        public double? MarginStopLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Margin of a stop-limit order without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("marginStopLimitDefault")]
+        public double? MarginStopLimitDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Order types the group allows for the symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orderFlags")]
+        public string? OrderFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Order types allowed without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("orderFlagsDefault")]
+        public string? OrderFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Path of the symbol, including its subgroup (e.g. `Forex\EURUSD`).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string? Path { get; set; } = default!;
+
+        /// <summary>
+        /// Market permissions of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("permissionsFlags")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnMarketPermissions>))]
+        public EnMarketPermissions? PermissionsFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Request execution flags of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reFlags")]
+        public string? ReFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Request execution flags without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reFlagsDefault")]
+        public string? ReFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Timeout of the request execution in the group, in milliseconds.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reTimeout")]
+        public int? ReTimeout { get; set; } = default!;
+
+        /// <summary>
+        /// Request execution timeout without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reTimeoutDefault")]
+        public int? ReTimeoutDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Difference between the group's spread and the symbol's base spread.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiff")]
+        public int? SpreadDiff { get; set; } = default!;
+
+        /// <summary>
+        /// Balance spread difference of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiffBalance")]
+        public int? SpreadDiffBalance { get; set; } = default!;
+
+        /// <summary>
+        /// Balance spread difference of the symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiffBalanceDefault")]
+        public int? SpreadDiffBalanceDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Base spread difference of the symbol.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("spreadDiffDefault")]
+        public int? SpreadDiffDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal distance to the current price for stop orders, in points.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("stopsLevel")]
+        public int? StopsLevel { get; set; } = default!;
+
+        /// <summary>
+        /// Stop level of the symbol without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("stopsLevelDefault")]
+        public int? StopsLevelDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Day of the week charged at triple swap rate in the group (0 = Sunday).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swap3Day")]
+        public int? Swap3Day { get; set; } = default!;
+
+        /// <summary>
+        /// Triple-swap day without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swap3DayDefault")]
+        public int? Swap3DayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Swap calculation flags of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapFlags")]
+        public int? SwapFlags { get; set; } = default!;
+
+        /// <summary>
+        /// Swap calculation flags without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapFlagsDefault")]
+        public int? SwapFlagsDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Long-position swap in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapLong")]
+        public double? SwapLong { get; set; } = default!;
+
+        /// <summary>
+        /// Long-position swap without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapLongDefault")]
+        public double? SwapLongDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Swap calculation mode of the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSwapMode>))]
+        public EnSwapMode? SwapMode { get; set; } = default!;
+
+        /// <summary>
+        /// Swap calculation mode without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapModeDefault")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnSwapMode>))]
+        public EnSwapMode? SwapModeDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Friday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateFriday")]
+        public double? SwapRateFriday { get; set; } = default!;
+
+        /// <summary>
+        /// Friday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateFridayDefault")]
+        public double? SwapRateFridayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Monday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateMonday")]
+        public double? SwapRateMonday { get; set; } = default!;
+
+        /// <summary>
+        /// Monday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateMondayDefault")]
+        public double? SwapRateMondayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Saturday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateSaturday")]
+        public double? SwapRateSaturday { get; set; } = default!;
+
+        /// <summary>
+        /// Saturday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateSaturdayDefault")]
+        public double? SwapRateSaturdayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Sunday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateSunday")]
+        public double? SwapRateSunday { get; set; } = default!;
+
+        /// <summary>
+        /// Sunday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateSundayDefault")]
+        public double? SwapRateSundayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Thursday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateThursday")]
+        public double? SwapRateThursday { get; set; } = default!;
+
+        /// <summary>
+        /// Thursday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateThursdayDefault")]
+        public double? SwapRateThursdayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Tuesday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateTuesday")]
+        public double? SwapRateTuesday { get; set; } = default!;
+
+        /// <summary>
+        /// Tuesday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateTuesdayDefault")]
+        public double? SwapRateTuesdayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Wednesday swap rate in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateWednesday")]
+        public double? SwapRateWednesday { get; set; } = default!;
+
+        /// <summary>
+        /// Wednesday swap rate without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapRateWednesdayDefault")]
+        public double? SwapRateWednesdayDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Short-position swap in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapShort")]
+        public double? SwapShort { get; set; } = default!;
+
+        /// <summary>
+        /// Short-position swap without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapShortDefault")]
+        public double? SwapShortDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Number of days in a swap year in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapYearDays")]
+        public int? SwapYearDays { get; set; } = default!;
+
+        /// <summary>
+        /// Number of days in a swap year without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("swapYearDaysDefault")]
+        public int? SwapYearDaysDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Mode in which the symbol is traded in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeMode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
+        public EnTradeMode? TradeMode { get; set; } = default!;
+
+        /// <summary>
+        /// Trade mode the symbol has without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeModeDefault")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EnTradeMode>))]
+        public EnTradeMode? TradeModeDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal total volume of open orders and positions in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimit")]
+        public long? VolumeLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Volume limit without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimitDefault")]
+        public long? VolumeLimitDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Volume limit with extended accuracy in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExt")]
+        public long? VolumeLimitExt { get; set; } = default!;
+
+        /// <summary>
+        /// Volume limit with extended accuracy without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExtDefault")]
+        public long? VolumeLimitExtDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume of a deal in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
+        public long? VolumeMax { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMaxDefault")]
+        public long? VolumeMaxDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume with extended accuracy in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExt")]
+        public long? VolumeMaxExt { get; set; } = default!;
+
+        /// <summary>
+        /// Maximal volume with extended accuracy without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExtDefault")]
+        public long? VolumeMaxExtDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal volume of a deal in the group, in the platform's integer units.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
+        public long? VolumeMin { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal volume without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMinDefault")]
+        public long? VolumeMinDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal volume with extended accuracy in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMinExt")]
+        public long? VolumeMinExt { get; set; } = default!;
+
+        /// <summary>
+        /// Minimal volume with extended accuracy without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeMinExtDefault")]
+        public long? VolumeMinExtDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Volume change step in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStep")]
+        public long? VolumeStep { get; set; } = default!;
+
+        /// <summary>
+        /// Volume change step without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStepDefault")]
+        public long? VolumeStepDefault { get; set; } = default!;
+
+        /// <summary>
+        /// Volume change step with extended accuracy in the group.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStepExt")]
+        public long? VolumeStepExt { get; set; } = default!;
+
+        /// <summary>
+        /// Volume change step with extended accuracy without the group's override.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("volumeStepExtDefault")]
+        public long? VolumeStepExtDefault { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Unified v2 response envelope: data is the payload (null on error); error is the
+    /// <br/>error object (null on success, always serialised); meta contains response metadata
+    /// <br/>(activityId and optional paging). A call that reaches an operation answers HTTP 200 —
+    /// <br/>only transport failures (401, 403, 404, 400, 5xx) use other status codes.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5GroupSymbolListApiResponse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public System.Collections.Generic.List<MT5GroupSymbol>? Data { get; set; } = default!;
+
+        /// <summary>
+        /// v2 error body, present when a call failed even though it answered HTTP 200. Code is the
+        /// <br/>stable error category. ManagerCode is the raw result code of the trade server on MT4
+        /// <br/>(null otherwise: on MT5 the result name is in Message). Message is a human-readable
+        /// <br/>description.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("error")]
+        public ApiError? Error { get; set; } = default!;
+
+        /// <summary>
+        /// Response metadata. ActivityId identifies the request — quote it when you contact support.
+        /// <br/>Paging is present only on paginated list responses; otherwise it is omitted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("meta")]
+        public ApiMeta? Meta { get; set; } = default!;
 
     }
 
@@ -13879,6 +15403,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Message { get; set; } = default!;
 
         /// <summary>
+        /// Reserved words of the journal record, returned exactly as the trade server holds them.
+        /// <br/>Always 2 elements; empty when the record was not read from the platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Source of the entry: the component of the trade server that recorded it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("source")]
@@ -14038,6 +15569,13 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("toName")]
         public string? ToName { get; set; } = default!;
 
+        /// <summary>
+        /// Ranges of logins the message is addressed to, when it was sent to a range instead of a
+        /// <br/>single account. Empty when the message names its recipient in `To`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("toRanges")]
+        public System.Collections.Generic.List<MT5MailRange>? ToRanges { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -14133,6 +15671,34 @@ namespace CPlugin.SaaSWebApi.Models
     }
 
     /// <summary>
+    /// Range of logins a message of the internal mail system is addressed to.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5MailRange
+    {
+
+        /// <summary>
+        /// First login of the range.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("firstLogin")]
+        public long? FirstLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Last login of the range.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
+        public long? LastLogin { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the range record, returned exactly as the trade server holds them.
+        /// <br/>Always 4 elements; empty when the record was not read from the platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// Message to send through the internal mail system of the trade server.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -14168,6 +15734,54 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("toName")]
         public string? ToName { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Range of IP addresses a manager is allowed to connect from, as the platform keeps it.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5ManagerAccess
+    {
+
+        /// <summary>
+        /// First address of the range, or the only address when the range is one address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public string? From { get; set; } = default!;
+
+        /// <summary>
+        /// Last address of the range, or the only address when the range is one address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        public string? To { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Report a manager is allowed to see, as the platform keeps it.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MT5ManagerReport
+    {
+
+        /// <summary>
+        /// Period of the report the manager may see, in days; zero means the whole period.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitDays")]
+        public int? LimitDays { get; set; } = default!;
+
+        /// <summary>
+        /// Permissions the manager holds on the report, as the platform's bit mask.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("permissions")]
+        public long? Permissions { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the report.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("report")]
+        public string? Report { get; set; } = default!;
 
     }
 
@@ -14296,6 +15910,13 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Last { get; set; } = default!;
 
         /// <summary>
+        /// Reserved words of the tick record, passed to the trade server as given. Omit or send 26
+        /// <br/>elements; the platform starts the record with a zeroed block when none are given.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
+
+        /// <summary>
         /// Name of the trading instrument the quote belongs to. Mandatory.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("symbol")]
@@ -14399,6 +16020,15 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("last")]
         public double? Last { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the tick record, returned exactly as the trade server holds them: the
+        /// <br/>platform sets the block aside for future use, and a broker build may put its own data in it.
+        /// <br/>Always 26 elements when read from the platform; null when the record is built by the caller
+        /// <br/>and the block is left out.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reserved")]
+        public System.Collections.Generic.List<int>? Reserved { get; set; } = default!;
 
         /// <summary>
         /// Quote time — seconds since 01.01.1970 in the trading time of the trade server.
@@ -14558,10 +16188,25 @@ namespace CPlugin.SaaSWebApi.Models
         public double? PriceGreeksVega { get; set; } = default!;
 
         /// <summary>
+        /// Deprecated session price, returned as stored. The trade server no longer accepts a value
+        /// <br/>            for this field, so a value sent with statistics is ignored by the platform.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceObsolete")]
+        public double? PriceObsolete { get; set; } = default!;
+
+        /// <summary>
         /// Opening price of the session.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("priceOpen")]
         public double? PriceOpen { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the price part of the record, returned exactly as the trade server holds
+        /// <br/>them. Always 14 elements when read from the platform; null when the record is built by the
+        /// <br/>caller and the block is left out.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceReserved")]
+        public System.Collections.Generic.List<int>? PriceReserved { get; set; } = default!;
 
         /// <summary>
         /// Sensitivity of the theoretical price used by the pricing model of the server.
@@ -14628,6 +16273,14 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeInterest")]
         public long? TradeInterest { get; set; } = default!;
+
+        /// <summary>
+        /// Reserved words of the trade part of the record, returned exactly as the trade server holds
+        /// <br/>them. Always 20 elements when read from the platform; null when the record is built by the
+        /// <br/>caller and the block is left out.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("tradeReserved")]
+        public System.Collections.Generic.List<int>? TradeReserved { get; set; } = default!;
 
         /// <summary>
         /// Number of sell orders received during the session.
@@ -15183,6 +16836,9 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Order, v2 read record: the whole v1 order record plus the per-application ApiData store.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Order
     {
@@ -15204,6 +16860,13 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
         public System.DateTimeOffset? ActivationTime { get; set; } = default!;
+
+        /// <summary>
+        /// Parameters the applications stored on the order, in table order; `null` when the
+        /// <br/>store is empty. The platform provides at most eight slots for an order.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public System.Collections.Generic.List<MT5ApiDataEntry>? ApiData { get; set; } = default!;
 
         /// <summary>
         /// order comment
@@ -15428,6 +17091,9 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5OrderApiResponse
     {
 
+        /// <summary>
+        /// Order, v2 read record: the whole v1 order record plus the per-application ApiData store.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Order? Data { get; set; } = default!;
 
@@ -15659,6 +17325,9 @@ namespace CPlugin.SaaSWebApi.Models
 
     }
 
+    /// <summary>
+    /// Position, v2 read record: the whole v1 position record plus the per-application ApiData store.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Position
     {
@@ -15691,6 +17360,13 @@ namespace CPlugin.SaaSWebApi.Models
 
         [System.Text.Json.Serialization.JsonPropertyName("activationTime")]
         public System.DateTimeOffset? ActivationTime { get; set; } = default!;
+
+        /// <summary>
+        /// Parameters the applications stored on the position, in table order; `null` when the
+        /// <br/>store is empty. The platform provides at most eight slots for a position.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public System.Collections.Generic.List<MT5ApiDataEntry>? ApiData { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("comment")]
         public string? Comment { get; set; } = default!;
@@ -15884,6 +17560,9 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class MT5PositionApiResponse
     {
 
+        /// <summary>
+        /// Position, v2 read record: the whole v1 position record plus the per-application ApiData store.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public MT5Position? Data { get; set; } = default!;
 
@@ -18373,7 +20052,7 @@ namespace CPlugin.SaaSWebApi.Models
         /// orders and positions margin rates
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginRateInitial")]
-        public MarginRateInitial? MarginRateInitial { get; set; } = default!;
+        public MarginRateInitial2? MarginRateInitial { get; set; } = default!;
 
         /// <summary>
         /// liquidity rate
@@ -18385,7 +20064,7 @@ namespace CPlugin.SaaSWebApi.Models
         /// orders and positions margin rates
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("marginRateMaintenance")]
-        public MarginRateMaintenance? MarginRateMaintenance { get; set; } = default!;
+        public MarginRateMaintenance2? MarginRateMaintenance { get; set; } = default!;
 
         /// <summary>
         /// short orders and positions margin rate
@@ -19163,6 +20842,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? TimeServer { get; set; } = default!;
 
         /// <summary>
+        /// The server's weekly time table: seven days, Monday first, each with twenty-four hours
+        /// <br/>counted from midnight. A mode is `0` — the hour is disabled, or `1` — enabled.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("timeTable")]
+        public System.Collections.Generic.List<System.Collections.Generic.List<int>>? TimeTable { get; set; } = default!;
+
+        /// <summary>
         /// Server time zone, minutes from GMT (0 = GMT, 60 = GMT+1).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("timeZone")]
@@ -19230,6 +20916,13 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public long? Agent { get; set; } = default!;
+
+        /// <summary>
+        /// Parameters the applications stored on the account, in table order; `null` when the
+        /// <br/>store is empty. The platform provides at most sixteen slots for a user.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("apiData")]
+        public System.Collections.Generic.List<MT5ApiDataEntry>? ApiData { get; set; } = default!;
 
         /// <summary>
         /// Current account balance.
@@ -19340,6 +21033,16 @@ namespace CPlugin.SaaSWebApi.Models
         public double? EquityPrevMonth { get; set; } = default!;
 
         /// <summary>
+        /// Accounts the user holds in external trading systems, each with the identifier of the gateway
+        /// <br/>that links it to the platform; `null` when the record has none. The gateway identifier
+        /// <br/>is a 64-bit unsigned integer carried as a decimal string, so every value survives a
+        /// <br/>JavaScript client unchanged; the account number is returned exactly as the trade server
+        /// <br/>stores it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("externalAccounts")]
+        public System.Collections.Generic.List<MT5ExternalAccount>? ExternalAccounts { get; set; } = default!;
+
+        /// <summary>
         /// Given name (first name).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("firstName")]
@@ -19412,6 +21115,18 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Leverage { get; set; } = default!;
 
         /// <summary>
+        /// Maximum number of open orders for the account; zero means no per-account limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitOrders")]
+        public int? LimitOrders { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum total value of open positions for the account; zero means no per-account limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limitPositionsValue")]
+        public double? LimitPositionsValue { get; set; } = default!;
+
+        /// <summary>
         /// User login (identity, read-only).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
@@ -19424,16 +21139,35 @@ namespace CPlugin.SaaSWebApi.Models
         public string? MiddleName { get; set; } = default!;
 
         /// <summary>
+        /// MetaQuotes ID of the client's mobile terminal, used for push notifications. Usually empty —
+        /// <br/>            the platform records it when the client signs in from a mobile application.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mqid")]
+        public string? Mqid { get; set; } = default!;
+
+        /// <summary>
         /// Full display name of the account holder.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("name")]
         public string? Name { get; set; } = default!;
 
         /// <summary>
+        /// Shared secret that links the account to a one-time-password (2FA) generator. A credential.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("otpSecret")]
+        public string? OtpSecret { get; set; } = default!;
+
+        /// <summary>
         /// Client phone number.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("phone")]
         public string? Phone { get; set; } = default!;
+
+        /// <summary>
+        /// Password a client uses for telephone trading. A credential: handle it like any other account password.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("phonePassword")]
+        public string? PhonePassword { get; set; } = default!;
 
         /// <summary>
         /// Account registration timestamp (UTC). Null when not set (unix 0).
@@ -19458,6 +21192,14 @@ namespace CPlugin.SaaSWebApi.Models
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Platform-assigned visitor identifier of the account, as a decimal string: the platform
+        /// <br/>            value is an unsigned 64-bit integer, and a JSON number cannot carry every value through
+        /// <br/>            JavaScript clients unchanged.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("visitorID")]
+        public string? VisitorID { get; set; } = default!;
 
         /// <summary>
         /// Client postal code.
@@ -19684,8 +21426,10 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// Whether MT5UserAddResult.Password and MT5UserAddResult.PasswordInvestor are in this answer. They
-        /// <br/>are present only when the service generated them in this call; a repeated call answered from
-        /// <br/>the idempotent cache always reports `false` and carries no password.
+        /// <br/>are present only when the service generated them in this call. A repeated call answered from
+        /// <br/>the stored answer returns the original answer, so the flag and the passwords match the first
+        /// <br/>response; while encrypted answer storage is disabled, a keyed v2 call without a stored answer
+        /// <br/>is refused before execution.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("passwordsAvailable")]
         public bool? PasswordsAvailable { get; set; } = default!;
@@ -21570,6 +23314,66 @@ namespace CPlugin.SaaSWebApi.Models
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MarginRateMaintenance
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Buy")]
+        public double? Buy { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyLimit")]
+        public double? BuyLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyStop")]
+        public double? BuyStop { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyStopLimit")]
+        public double? BuyStopLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
+        public double? Sell { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
+        public double? SellLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
+        public double? SellStop { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStopLimit")]
+        public double? SellStopLimit { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MarginRateInitial2
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Buy")]
+        public double? Buy { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyLimit")]
+        public double? BuyLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyStop")]
+        public double? BuyStop { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BuyStopLimit")]
+        public double? BuyStopLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sell")]
+        public double? Sell { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellLimit")]
+        public double? SellLimit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStop")]
+        public double? SellStop { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SellStopLimit")]
+        public double? SellStopLimit { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MarginRateMaintenance2
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("Buy")]
