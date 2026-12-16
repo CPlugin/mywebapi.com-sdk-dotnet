@@ -36,6 +36,7 @@ The endpoint surface and the realtime payloads both follow the current server. T
 ### Fixed (documentation)
 
 - **The timeout text of `TradesSyncReadAsync` and `UsersSyncReadAsync` no longer calls them safe to repeat.** Both drain a session on the trade server and change server-side state while doing it, so a timeout there is an unknown outcome (`X-Request-Outcome: unknown`): check the result before repeating. The generated documentation now says so; no signature or operation changed.
+- **The `422` `Validation` guidance no longer reads as "nothing happened".** The answer refuses the request that carries the key and the transport never repeats it, but the call the key was first used for may already have run, a trade included; the README now says to check the original result and the trade server before repeating, and `IdempotencyRetrySafetyTests` pins that a `422` is sent once.
 - The 0.9.0 entry for `MT5Order.ModificationFlags` named a `TradeModifyFlags` type that the SDK does not have. The property is `string?`, and the wire value is the names of the set bits joined by `", "`. The release notes stored inside the 0.9.0 packages on NuGet keep the incorrect wording: a published package cannot be changed.
 
 ## 0.9.0
