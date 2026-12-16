@@ -106,7 +106,7 @@ public class RealtimePayloadFieldsTests
           "prevMonthBalance":9000,"prevBalance":9500,"interestRate":2.5,"taxes":3.5,
           "prevMonthEquity":9100,"prevEquity":9600,"reserved2":"AAECAwQFBgcICQoLDA0ODw==",
           "sendReports":2,"userColor":16711680,"unused":"AQID",
-          "password":"cGFzc3dvcmQ=","passwordInvestor":"aW52ZXN0b3I=","passwordPhone":"7777",
+          "password":"cGFzc3dvcmQ=","passwordInvestor":"YWFhYQ==","passwordPhone":"7777",
           "otpSecret":"b3Rw", "apiData":"BAA=", "secureReserved":"secure","mqid":123456
         }
         """);
@@ -130,7 +130,7 @@ public class RealtimePayloadFieldsTests
         Assert.Equal(new byte[] { 1, 2, 3 }, p.Unused);
         Assert.Equal("password", System.Text.Encoding.UTF8.GetString(p.Password!));
         Assert.Equal(8, p.Password!.Length);
-        Assert.Equal("investor", System.Text.Encoding.UTF8.GetString(p.PasswordInvestor!));
+        Assert.Equal("aaaa", System.Text.Encoding.UTF8.GetString(p.PasswordInvestor!));
         Assert.Equal("7777", p.PasswordPhone);
         Assert.Equal("otp", System.Text.Encoding.UTF8.GetString(p.OtpSecret!));
         Assert.Equal(new byte[] { 4, 0 }, p.ApiData);
