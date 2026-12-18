@@ -35,11 +35,13 @@ public sealed partial class MT4Endpoints
     /// non-zero diff — clean accounts are silently omitted. Clients should
     /// treat "missing from response" as "diff = 0".
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="logins">Account logins (repeat query parameter)</param>
+    /// <param name="logins">Account logins (repeat query parameter; at most 1000 per request)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4BalanceDiff>> AdmBalanceCheckAsync(IReadOnlyList<int>? logins = null, CallOptions? options = null)
@@ -98,11 +100,13 @@ public sealed partial class MT4Endpoints
     /// apply on an account whose original fix happened to land but whose
     /// response was lost on the wire.
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="logins">Account logins to fix (repeat query parameter)</param>
+    /// <param name="logins">Account logins to fix (repeat query parameter; at most 1000 per request)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> AdmBalanceFixAsync(IReadOnlyList<int>? logins = null, CallOptions? options = null)
@@ -162,8 +166,8 @@ public sealed partial class MT4Endpoints
     /// The platform accepts a flat `int[]` of order
     /// tickets and a count; we mirror the existing batched-int pattern
     /// (repeat `?orders=` per ticket — same convention as
-    /// `UserRecordsRequest`'s `?logins=`). Empty arrays are
-    /// rejected with Validation.
+    /// `UserRecordsRequest`'s `?logins=`). Empty arrays and
+    /// lists of more than 1000 tickets are rejected with Validation.
     /// 
     /// **Destructive.** Each ticket in the array is removed from the
     /// server's trade table; this is not reversible from the API side.
@@ -174,7 +178,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="orders">Order tickets to delete (repeat the query              parameter — must be non-empty)</param>
+    /// <param name="orders">Order tickets to delete (repeat the query              parameter — non-empty, at most 1000 per request)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> AdmTradesDeleteAsync(IReadOnlyList<int>? orders = null, CallOptions? options = null)
@@ -801,7 +805,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -880,7 +884,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -910,7 +914,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -941,7 +945,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -972,7 +976,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -1002,7 +1006,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -1063,7 +1067,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -1093,7 +1097,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -1122,7 +1126,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -1247,7 +1251,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -2308,6 +2312,8 @@ public sealed partial class MT4Endpoints
     /// `RangeInExcludeOutOfRage` — bars whose time falls strictly
     /// inside the window.
     /// 
+    /// `end` must be later than `start`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -2384,13 +2390,15 @@ public sealed partial class MT4Endpoints
     /// mis-configured the underlying manager rights can still observe
     /// transient connection bounces.
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
-    /// <param name="logins">Account logins to include (repeat the query              parameter — must be non-empty)</param>
+    /// <param name="logins">Account logins to include (repeat the query              parameter — non-empty, at most 1000 per request)</param>
     /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -2422,13 +2430,15 @@ public sealed partial class MT4Endpoints
     /// object keys are strings, so int logins are stringified. Clients
     /// should parse keys back to int if needed.
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
-    /// <param name="logins">Account logins to include (repeat the query              parameter — must be non-empty)</param>
+    /// <param name="logins">Account logins to include (repeat the query              parameter — non-empty, at most 1000 per request)</param>
     /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_dailyreport"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -2776,7 +2786,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -2834,6 +2844,8 @@ public sealed partial class MT4Endpoints
     /// Heavier endpoint — large date windows return large arrays. Pair with
     /// reasonable `from`/`to` bounds; consider `Idempotency-Key`
     /// for retry safety on slow links.
+    /// 
+    /// `to` must be later than `from`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
@@ -2972,6 +2984,8 @@ public sealed partial class MT4Endpoints
     /// `MailSend(MailBox mail, ICollection&lt;int&gt; logins)`.
     /// The call is not available in the 64-bit build,
     /// so this endpoint exists only in the sidecar build.
+    /// 
+    /// The message is stamped with the trade server's own time (the server's time zone), not UTC.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// 
@@ -3220,6 +3234,8 @@ public sealed partial class MT4Endpoints
     /// Served only by the 32-bit companion host (its address is on the home page); the main API
     /// answers 404 for it.
     /// 
+    /// The news item is stamped with the trade server's own time (the server's time zone), not UTC.
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -3292,7 +3308,7 @@ public sealed partial class MT4Endpoints
     /// device via the MetaQuotes push channel.
     /// &lt;br&gt;
     /// Validation rules:
-    /// &lt;list type="bullet"&gt;&lt;item&gt;`Logins` must contain at least one positive value.&lt;/item&gt;&lt;item&gt;`Message` must be non-empty and at most 1024 characters.&lt;/item&gt;&lt;/list&gt;
+    /// &lt;list type="bullet"&gt;&lt;item&gt;`Logins` must contain at least one positive value and at most 1000.&lt;/item&gt;&lt;item&gt;`Message` must be non-empty and at most 1024 characters.&lt;/item&gt;&lt;/list&gt;
     /// Returns a bare `bool` envelope: `true` when the platform
     /// reports the dispatch succeeded.
     /// 
@@ -3326,7 +3342,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3356,7 +3372,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3499,13 +3515,17 @@ public sealed partial class MT4Endpoints
     /// that mis-configured the underlying manager rights can still observe
     /// transient connection bounces.
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
+    /// `to` must be later than `from`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required)</param>
-    /// <param name="logins">Account logins to include (repeat the query              parameter for batch — must be non-empty)</param>
+    /// <param name="logins">Account logins to include (repeat the query              parameter for batch — non-empty, at most 1000 per request)</param>
     /// <param name="name">Report template name (max 31 bytes in the connection code page). Defaults to              `"RTL_report"` when null or empty.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3618,7 +3638,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3995,7 +4015,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -4203,6 +4223,8 @@ public sealed partial class MT4Endpoints
     /// included (defaults to `All`). Heavy endpoint — pair with
     /// `Idempotency-Key` for retry safety.
     /// 
+    /// `end` must be later than `start`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -4346,13 +4368,14 @@ public sealed partial class MT4Endpoints
     /// Useful for reconciliation, post-close ticket lookups (the cached copy may have
     /// flushed), or any flow where the caller can tolerate the latency cost
     /// in exchange for guaranteed freshness. Returns NotFound envelope when
-    /// the ticket does not exist on the server.
+    /// the ticket does not exist on the server; a ticket that is not a positive number is
+    /// refused with `Validation` without asking the server.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="order">Order ticket number</param>
+    /// <param name="order">Order ticket number (greater than 0)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4Trade?> TradeRecordRequestAsync(int order, CallOptions? options = null)
@@ -4377,11 +4400,13 @@ public sealed partial class MT4Endpoints
     /// missing tickets are silently omitted (the envelope is not an error
     /// envelope in that case — match by `order` field on the client).
     /// 
+    /// At most 1000 `orders` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="orders">Order tickets to request (repeat the query parameter)</param>
+    /// <param name="orders">Order tickets to request (repeat the query parameter; at most 1000 per request)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Trade>> TradeRecordsRequestAsync(IReadOnlyList<int>? orders = null, CallOptions? options = null)
@@ -4413,6 +4438,17 @@ public sealed partial class MT4Endpoints
     /// `tradeRequestFlags` value is refused with error code `Validation`
     /// and the list of valid values; nothing is sent to the trading platform.
     /// Names are case-insensitive; the numeric value of a member is accepted too.
+    /// &lt;br&gt;
+    /// The numbers are checked before anything is sent, and a value outside its range is refused with
+    /// `Validation` naming the field: `price`, `sl` and `tp` must be finite numbers;
+    /// `volume` must be greater than 0 when a position is opened, placed as a pending order or closed,
+    /// and is never negative; `ieDeviation` is 0 or greater; `expiration` must be the default value
+    /// (no expiration) or a date up to 2038-01-19, because the platform stores the time in 32 bits.
+    /// &lt;br&gt;&lt;b&gt;Balance and credit operations.&lt;/b&gt; With `tradeTransactionType``BrBalance` and trade
+    /// command `Balance` or `Credit`, `orderBy` is the account login and `price` is the
+    /// amount, in the currency of the account's group: a positive amount deposits, a negative one
+    /// withdraws, 0 is refused. `comment` is the payment reference shown in the account history; it
+    /// is limited to 31 ASCII characters and a longer one is refused instead of being cut.
     /// &lt;br&gt;
     /// On success the response echoes the platform's mutated structure — most
     /// importantly the `Order` field, which the server assigns on Open
@@ -4460,7 +4496,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -4594,7 +4630,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="group">Optional case-sensitive exact-match filter on account group.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4719,6 +4755,8 @@ public sealed partial class MT4Endpoints
     /// window. Trades are mapped to the complete `MT4Trade` record; same
     /// shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
     /// 
+    /// `toTime` must be later than `fromTime`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -4839,6 +4877,11 @@ public sealed partial class MT4Endpoints
     /// does not fit would be cut, so it is refused with the field name.
     /// Passwords, secrets and fields the server derives are never taken from
     /// the body — they keep their stored values.
+    /// 
+    /// The account is read again right before the write. If its balance, its credit or the account
+    /// record itself changed on the trade server since the patch was prepared (a deposit, a closed
+    /// trade, an edit by another administrator), nothing is written and the answer is the `Conflict`
+    /// error: read the account again and repeat the patch.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// 
@@ -4964,6 +5007,11 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended: a change to the account affects
     /// trading immediately, and a blind retry can overwrite concurrent edits.
     /// 
+    /// The account is read again right before the write. If its balance, its credit or the account
+    /// record itself changed on the trade server in the meantime (a deposit, a closed trade, an edit by
+    /// another administrator), nothing is written and the answer is the `Conflict` error: read the
+    /// account again and repeat the change.
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -4992,11 +5040,13 @@ public sealed partial class MT4Endpoints
     /// platform returns a dictionary. Missing logins are silently omitted; the
     /// envelope is not an error envelope in that case.
     /// 
+    /// At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+    /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="logins">Account logins to request (repeat the query param)</param>
+    /// <param name="logins">Account logins to request (repeat the query param; at most 1000 per request)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4User>> UserRecordsRequestAsync(IReadOnlyList<int>? logins = null, CallOptions? options = null)
@@ -5051,6 +5101,10 @@ public sealed partial class MT4Endpoints
     /// the internal `Len` field from the logins array — clients do
     /// not set it.
     /// 
+    /// A request names at most 1000 logins (split a longer list into several
+    /// requests), and the `Leverage` command needs a leverage greater than 0;
+    /// a request outside these limits is refused with `Validation` before anything is changed.
+    /// 
     /// Requires Manager or Administrator access rights on the manager
     /// account; the platform enforces this server-side. Idempotency-Key
     /// strongly recommended — bulk Delete / SetGroup operations are
@@ -5060,7 +5114,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="body">Operation envelope (Command, NewGroup/Leverage, Logins).</param>
+    /// <param name="body">Operation envelope (Command, NewGroup/Leverage, Logins). At most 1000 logins per request; for the `Leverage` command the leverage must be greater than 0.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> UsersGroupOpAsync(MT4UsersGroupOp body, CallOptions? options = null)
@@ -5084,7 +5138,7 @@ public sealed partial class MT4Endpoints
     /// 
     /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>

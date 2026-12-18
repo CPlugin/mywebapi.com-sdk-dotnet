@@ -468,7 +468,8 @@ internal sealed class Operation
             ("string", "uuid") => "Guid",
             ("string", _) => "string",
             ("boolean", _) => "bool",
-            ("integer", "int64") => "long",
+            // * uint64 ids stay `long`, as in the DTOs (a `ulong` would break every caller): see generate-models.sh.
+            ("integer", "int64" or "uint64") => "long",
             ("integer", _) => "int",
             ("number", _) => "double",
             _ => throw new InvalidOperationException($"unmapped primitive {type}/{format}"),

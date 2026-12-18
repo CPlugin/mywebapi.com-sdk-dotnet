@@ -61,6 +61,7 @@ public sealed partial class MT5Endpoints
     /// target, and the file content in the body. One entry per file is returned with the identifier the
     /// server assigned; a failure of the link is reported in the entry of that file.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `attachments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -80,6 +81,7 @@ public sealed partial class MT5Endpoints
     /// Same operation as `AttachmentAddBatch` with the same rules: each file carries its own owner
     /// and link target, and one entry per file is returned with the identifier the server assigned.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `attachments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -98,6 +100,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the listed files together with their content. An identifier that does not exist is
     /// answered with a platform error. Reading changes nothing.
+    /// At most 1,000 items in `ids` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -294,11 +297,11 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="symbol">Symbol name whose history is split, e.g. "EURUSD".</param>
-    /// <param name="newShares">Number of shares after the split; must be positive.</param>
+    /// <param name="newShares">Number of shares after the split; must be positive. The ratio of `newShares` to `oldShares` may not exceed 10,000 to 1 in either direction.</param>
     /// <param name="oldShares">Number of shares before the split; must be positive.</param>
     /// <param name="roundingRule">How converted prices are rounded to the digits of the symbol.</param>
-    /// <param name="from">Window start, as a trading time of the trade server. Optional — the whole history when omitted.</param>
-    /// <param name="to">Window end, as a trading time of the trade server. Optional — the whole history when omitted.</param>
+    /// <param name="from">Window start, as a trading time of the trade server. Optional, but only together with `to`: omit both to convert the whole history. Must not be later than `to`.</param>
+    /// <param name="to">Window end, as a trading time of the trade server. Optional, but only together with `from`.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> ChartSplitAsync(string symbol, int? newShares = null, int? oldShares = null, MT5ChartRoundingRule? roundingRule = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -377,6 +380,7 @@ public sealed partial class MT5Endpoints
     /// which is returned per entry together with its result code. A partial failure answers one entry
     /// per client, so inspect each result instead of trusting the batch as a whole.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `clients` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -396,6 +400,7 @@ public sealed partial class MT5Endpoints
     /// Same operation as `ClientAddBatch` with the same rules: the batch is validated per record and
     /// one entry per client is returned, together with the identifier the server assigned.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `clients` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -435,6 +440,7 @@ public sealed partial class MT5Endpoints
     /// Removes several client records from the server database in one call. The operation is not
     /// reversible. Accounts and documents attached to the clients are not deleted by this call.
     /// One entry per identifier is returned, so a partial failure names the records that survived.
+    /// At most 1,000 items in `clientIds` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -497,6 +503,7 @@ public sealed partial class MT5Endpoints
     /// after every change. Both bounds are optional: without them the whole history is read. When an
     /// author is given, only the changes made by that manager account are returned. Reading changes
     /// nothing.
+    /// `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -545,6 +552,7 @@ public sealed partial class MT5Endpoints
     /// Writes several changed client records back in one call. As with the single update, every record
     /// must be complete, not only the changed fields. One entry per client is returned, so a partial
     /// failure names the clients that were refused.
+    /// At most 1,000 items in `clients` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -563,6 +571,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Same operation as `ClientUpdateBatch` with the same rules: every record must be complete and
     /// one entry per client is returned.
+    /// At most 1,000 items in `clients` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -603,6 +612,7 @@ public sealed partial class MT5Endpoints
     /// Binds the listed accounts to the client record in one call. The accounts must already exist —
     /// the call does not create them — and the account data is not copied into the client. One entry
     /// per login is returned, so a partial failure names the accounts that stayed unbound.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -642,6 +652,7 @@ public sealed partial class MT5Endpoints
     /// Removes the links between the listed accounts and the client record in one call. The accounts
     /// themselves are not deleted. One entry per login is returned, so a partial failure names the
     /// accounts that stayed bound.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -701,6 +712,7 @@ public sealed partial class MT5Endpoints
     /// Stores the listed comments in one call with the same rules as the single add. One entry per
     /// comment is returned with the identifier the server assigned.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `comments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -720,6 +732,7 @@ public sealed partial class MT5Endpoints
     /// Same operation as `CommentAddBatch` with the same rules: one entry per comment is returned
     /// together with the identifier the server assigned.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `comments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -757,6 +770,7 @@ public sealed partial class MT5Endpoints
     /// Removes several comments in one call. The operation is not reversible and does not delete the
     /// attached files. One entry per identifier is returned, so a partial failure names the comments
     /// that survived.
+    /// At most 1,000 items in `commentIds` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -795,6 +809,7 @@ public sealed partial class MT5Endpoints
     /// Returns a slice of the comments stored on the client record, in the order the server keeps them.
     /// The slice is set by `position` (zero-based index of the first comment) and `total`
     /// (number of comments to return), so a long thread is read page by page. Reading changes nothing.
+    /// `total` is at most 5,000.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -820,6 +835,7 @@ public sealed partial class MT5Endpoints
     /// Returns a slice of the comments stored on the document, in the order the server keeps them. The
     /// slice is set by `position` (zero-based index of the first comment) and `total` (number
     /// of comments to return), so a long thread is read page by page. Reading changes nothing.
+    /// `total` is at most 5,000.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -863,6 +879,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Writes several changed comments back in one call with the same rules as the single change:
     /// every record must be complete. One entry per comment is returned.
+    /// At most 1,000 items in `comments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -881,6 +898,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Same operation as `CommentUpdateBatch` with the same rules: every record must be complete
     /// and one entry per comment is returned.
+    /// At most 1,000 items in `comments` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1118,6 +1136,7 @@ public sealed partial class MT5Endpoints
     /// error code only. An empty body is rejected as invalid input.
     /// The operation is not idempotent — a repeat after an unclear outcome may add the deals a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1139,6 +1158,7 @@ public sealed partial class MT5Endpoints
     /// differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome may add the deals a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1181,6 +1201,7 @@ public sealed partial class MT5Endpoints
     /// check, one code per ticket. On a complete failure no array is returned.
     /// Deleting deals does not change balances or open positions, so the
     /// account may afterwards fail consistency checks.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1243,6 +1264,7 @@ public sealed partial class MT5Endpoints
     /// are required. The answer names the entry by its index.
     /// The operation is not idempotent — a repeat after an unclear outcome performs the trades a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1264,6 +1286,7 @@ public sealed partial class MT5Endpoints
     /// trade server and differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome performs the trades a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1282,6 +1305,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the deal history of one account for the requested time window.
     /// Both window bounds are optional: without them the whole history since 01.01.1970 is read.
+    /// `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1315,7 +1339,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="from">Window start; required; the window is limited to 31 days.</param>
     /// <param name="to">Window end; omitted means the current server time.</param>
@@ -1441,6 +1465,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Looks up deals by their ticket numbers passed in the query string.
     /// For long lists use the POST variant, which takes the tickets in the body.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1462,6 +1487,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Same lookup as the GET variant, but the ticket list travels in the JSON body,
     /// so it can be much longer without hitting URL length limits.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1482,6 +1508,7 @@ public sealed partial class MT5Endpoints
     /// are given in the query; an omitted window means the whole history. The page may be shorter
     /// than `total` at the end of the range — walk it by adding the returned count to
     /// `offset`.
+    /// `total` is at most 5,000 and `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1532,6 +1559,7 @@ public sealed partial class MT5Endpoints
     /// body is rejected as invalid input.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1553,6 +1581,7 @@ public sealed partial class MT5Endpoints
     /// differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `deals` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1834,6 +1863,7 @@ public sealed partial class MT5Endpoints
     /// document is returned with the identifier the server assigned, so a partial failure names the
     /// documents that were refused.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `documents` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1853,6 +1883,7 @@ public sealed partial class MT5Endpoints
     /// Same operation as `DocumentAddBatch` with the same rules: one entry per document is
     /// returned together with the identifier the server assigned.
     /// The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+    /// At most 1,000 items in `documents` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1890,6 +1921,7 @@ public sealed partial class MT5Endpoints
     /// Removes several documents in one call. The operation is not reversible and does not delete the
     /// attached files. One entry per identifier is returned, so a partial failure names the documents
     /// that survived.
+    /// At most 1,000 items in `documentIds` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -1947,6 +1979,7 @@ public sealed partial class MT5Endpoints
     /// Returns the versions of the document for the requested time window — the record as it was after
     /// every change. Both bounds are optional: without them the whole history is read. When an author is
     /// given, only the changes made by that manager account are returned. Reading changes nothing.
+    /// `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -1992,6 +2025,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Writes several changed documents back in one call with the same rules as the single change:
     /// every record must be complete. One entry per document is returned.
+    /// At most 1,000 items in `documents` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -2010,6 +2044,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Same operation as `DocumentUpdateBatch` with the same rules: every record must be complete
     /// and one entry per document is returned.
+    /// At most 1,000 items in `documents` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -2074,7 +2109,8 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Sets the currency the net total of the exposure table is expressed in. The value is a
     /// property of the trade server connection, not of a single request, so the change is visible
-    /// to every reader of the exposure table until it is set back. The trade server accepts only
+    /// to every reader of the exposure table until it is set back; to read in another
+    /// currency without changing the setting, pass `currency` to the read itself. The trade server accepts only
     /// currencies it knows; an unknown one is answered with a platform error.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
@@ -2094,16 +2130,22 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the exposure record of the asset: the volume the clients hold, the volume the
     /// company holds on its hedging account and the conversion rate of the net total. An unknown
-    /// asset answers with the platform error that explains it rather than an empty record.
+    /// asset answers with the platform error that explains it rather than an empty record. The
+    /// record carries the currency its net total is expressed in; `currency` reads in another
+    /// currency for this request only, as for the whole table.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Name of the asset.</param>
+    /// <param name="currency">Optional. Currency code to express the profit in for this request only; the platform's own setting is put back afterwards. Omitted means the current setting of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5Exposure?> ExposureGetAsync(string symbol, CallOptions? options = null)
+    public async Task<MT5Exposure?> ExposureGetAsync(string symbol, string? currency = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/ExposureGet/{Uri.EscapeDataString(symbol)}";
+        var qs = new List<string>();
+        if (currency is not null) qs.Add("currency=" + Uri.EscapeDataString(currency));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5ExposureApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -2113,15 +2155,23 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the whole exposure table: one record per asset with the volume the clients hold,
     /// the volume the company holds on its hedging account and the conversion rate of the net
-    /// total. The table ends with the net total record, which carries an empty asset name.
+    /// total. The table ends with the net total record, which carries an empty asset name. Every record carries the currency its net
+    /// total is expressed in. Pass `currency` to read in another currency without changing the
+    /// setting of the platform: concurrent reads and changes of the currency of one platform are
+    /// served one at a time, so the figures always match the currency named in the answer; a request
+    /// that waits too long for its turn is answered as busy and may be repeated.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
+    /// <param name="currency">Optional. Currency code to express the profit in for this request only; the platform's own setting is put back afterwards. Omitted means the current setting of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT5Exposure>> ExposureGetAllAsync(CallOptions? options = null)
+    public async Task<IReadOnlyList<MT5Exposure>> ExposureGetAllAsync(string? currency = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/ExposureGetAll";
+        var qs = new List<string>();
+        if (currency is not null) qs.Add("currency=" + Uri.EscapeDataString(currency));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5ExposureListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Exposure>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Exposure>();
@@ -2305,7 +2355,8 @@ public sealed partial class MT5Endpoints
     /// Writes the fields present in the body to the group with the given name. Only the fields
     /// the trading platform lets a manager change are accepted: the margin call level, the stop
     /// out level, the mode used to check them and the group trade options. A field left out of
-    /// the body keeps its current value, and a body without any field is rejected.
+    /// the body keeps its current value, and a body without any field is rejected. A stop out mode
+    /// or a trade option that is not one of the published values is refused as invalid.
     /// 
     /// &lt;br&gt;
     /// The configuration is read from the trade server first, the body is applied over it and the
@@ -2367,6 +2418,7 @@ public sealed partial class MT5Endpoints
     /// Returns the orders of a single account within a time window, closed and still
     /// pending ones alike. Omitted bounds mean the whole history: from 01.01.1970 to the
     /// latest moment. The result is not paginated: the whole window is returned at once.
+    /// `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2504,6 +2556,7 @@ public sealed partial class MT5Endpoints
     /// Returns the order history records with the given tickets, sent in the request body
     /// so a long list fits. The result is not paginated: the whole set is returned at
     /// once.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2524,6 +2577,7 @@ public sealed partial class MT5Endpoints
     /// the slice are given in the query; an omitted window means the whole history. The page may
     /// be shorter than `total` at the end of the range — walk it by adding the returned count
     /// to `offset`.
+    /// `total` is at most 5,000 and `from` must not be later than `to`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -2642,7 +2696,7 @@ public sealed partial class MT5Endpoints
     /// is refused as invalid. This check answers the licensing question alone — it changes nothing
     /// on the server.
     /// 
-    /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="body">Application license to verify.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2650,7 +2704,7 @@ public sealed partial class MT5Endpoints
     public async Task<MT5LicenseCheckResult?> LicenseCheckAsync(MT5LicenseCheckRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/LicenseCheck";
-        var result = await _connection.SendAsync<MT5LicenseCheckResultApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT5LicenseCheckResultApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2730,13 +2784,13 @@ public sealed partial class MT5Endpoints
     /// calls, notifications) or 16–17 (live update, outgoing mail). Any other value is refused.
     /// 
     /// 
-    /// The whole window is returned in one answer, so a wide window over a busy server is a large
-    /// response.
+    /// The whole window is returned in one answer, so it is limited to 31 days: a longer window is
+    /// refused as invalid, request a longer period a month at a time.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="from">Start of the window, seconds elapsed since 01.01.1970. Required and positive.</param>
-    /// <param name="to">End of the window, seconds elapsed since 01.01.1970. Required, positive, and not earlier than from.</param>
+    /// <param name="to">End of the window, seconds elapsed since 01.01.1970. Required, positive, not earlier than from and at most 31 days after it.</param>
     /// <param name="mode">Platform request mode of the journal.</param>
     /// <param name="type">Platform event type to request.</param>
     /// <param name="filter">Optional keyword of the journal search.</param>
@@ -2859,7 +2913,9 @@ public sealed partial class MT5Endpoints
     /// so it is not part of the request; the subject and the recipient are required, and a request
     /// without either is refused as invalid before the server is asked.
     /// 
-    /// The body and the attachments travel whole and are stored as sent. The platform substitutes
+    /// The body and the attachments travel whole and are stored as sent. The body is limited to
+    /// 1 MB, a message carries at most 10 files, and their contents together are limited to 10 MB; a
+    /// larger message is refused as invalid before the server is asked. The platform substitutes
     /// the account macros (login, name, currency, balance, credit, equity, margin, free margin,
     /// margin level, leverage) with the data of the recipient when the message is shown.
     /// Every call sends a new message: a repeated request after a timeout may deliver a second copy.
@@ -3183,11 +3239,12 @@ public sealed partial class MT5Endpoints
     /// &lt;br&gt;
     /// Drops every open session of every login in the body. Each login is processed on its own:
     /// the answer carries its outcome, so one login that could not be dropped does not hide the
-    /// result of the others. Duplicates in the body are collapsed, and logins without open
-    /// sessions are reported as "not found".
+    /// result of the others. Duplicates in the body are collapsed, logins without open
+    /// sessions are reported as "not found", and a login of 0 is refused as invalid.
     /// 
     /// &lt;br&gt;
-    /// The answer is a list with one entry per requested login, in request order. The call is
+    /// The answer is a list with one entry per distinct requested login, in the order each first
+    /// appears in the body. The call is
     /// safe to repeat: a login that was already dropped answers "not found" and changes nothing.
     /// 
     /// 
@@ -3293,6 +3350,7 @@ public sealed partial class MT5Endpoints
     /// rejected as invalid input.
     /// The operation is not idempotent — a repeat after an unclear outcome may add the orders a
     /// second time.
+    /// At most 1,000 items in `orders` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3314,6 +3372,7 @@ public sealed partial class MT5Endpoints
     /// differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome may add the orders a
     /// second time.
+    /// At most 1,000 items in `orders` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3356,6 +3415,7 @@ public sealed partial class MT5Endpoints
     /// the error code only. An empty body is rejected as invalid input.
     /// The operation is not idempotent — a repeat after an unclear outcome is refused for the
     /// tickets already cancelled.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3397,6 +3457,7 @@ public sealed partial class MT5Endpoints
     /// which orders were removed. On partial success the array carries a result for every
     /// ticket and the caller inspects them itself; on a complete failure no array is
     /// returned. A request without tickets is rejected as invalid input.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3440,7 +3501,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -3461,6 +3522,7 @@ public sealed partial class MT5Endpoints
     /// Returns the orders of the given accounts. The result is not paginated: the whole
     /// set is returned at once. Use the ticket-based form for a longer list than fits in
     /// the query string.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3503,6 +3565,7 @@ public sealed partial class MT5Endpoints
     /// Returns the orders with the given tickets. The result is not paginated: the whole
     /// set is returned at once. For a list longer than fits in the query string, use the
     /// request-body form.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3603,6 +3666,7 @@ public sealed partial class MT5Endpoints
     /// Returns the orders of the given accounts as the trade server holds them now. The result is
     /// not paginated: the whole set is returned at once. Use the ticket-based form for a longer
     /// list than fits in the query string.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3624,6 +3688,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the orders of the given symbol for the given accounts as the trade server holds
     /// them now. The result is not paginated: the whole set is returned at once.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3645,8 +3710,9 @@ public sealed partial class MT5Endpoints
     /// <summary>List orders by tickets (request body)</summary>
     /// <remarks>
     /// Same result as the ticket query form, but the tickets are sent in the request body,
-    /// so a much longer list can be requested. The result is not paginated: the whole set
+    /// so a longer list than the query string allows can be requested. The result is not paginated: the whole set
     /// is returned at once.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3710,6 +3776,7 @@ public sealed partial class MT5Endpoints
     /// input.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `orders` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3731,6 +3798,7 @@ public sealed partial class MT5Endpoints
     /// differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `orders` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3862,6 +3930,7 @@ public sealed partial class MT5Endpoints
     /// outcome to check, one code per ticket. On a complete failure no array is returned.
     /// Deleting positions does not touch the deal history, so the account may
     /// afterwards fail consistency checks.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -3935,6 +4004,7 @@ public sealed partial class MT5Endpoints
     /// <summary>Open positions by a list of logins</summary>
     /// <remarks>
     /// Returns all open positions of several accounts in one call.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -3994,6 +4064,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the open positions identified by the given tickets. This is the only way to address
     /// positions under the hedged margin mode.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4040,7 +4111,7 @@ public sealed partial class MT5Endpoints
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
-    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
+    /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`). Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
@@ -4080,6 +4151,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the open positions of the given accounts as the trade server holds them now. The
     /// result is not paginated: the whole set is returned at once.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4101,6 +4173,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the open positions of the given symbol for the given accounts as the trade server
     /// holds them now. The result is not paginated: the whole set is returned at once.
+    /// At most 1,000 items in `logins` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4123,6 +4196,7 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the open positions with the given tickets, sent in the request body so a long list
     /// fits. The result is not paginated: the whole set is returned at once.
+    /// At most 1,000 items in `tickets` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4142,7 +4216,8 @@ public sealed partial class MT5Endpoints
     /// Converts the volumes and prices of the listed positions by the ratio of the request (a
     /// corporate action, for example) and answers one result code per ticket, at the same index
     /// as in the request. Omit `adjustments` to let the server calculate the balance
-    /// adjustments itself; pass an array of zeros to skip them. A partial failure answers the
+    /// adjustments itself; pass an array of zeros to skip them. `newShares` and `oldShares`
+    /// must be greater than zero, their ratio at most 10,000 to 1 either way, and every adjustment a finite number. A partial failure answers the
     /// array as well.
     /// The operation is not idempotent — a repeat after an unclear outcome splits the positions a
     /// second time by the same ratio.
@@ -4189,6 +4264,7 @@ public sealed partial class MT5Endpoints
     /// its error code is answered instead. An empty body is rejected as invalid input.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `positions` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -4210,6 +4286,7 @@ public sealed partial class MT5Endpoints
     /// differ in the shape of the array they accept.
     /// The operation is not idempotent — a repeat after an unclear outcome applies the changes a
     /// second time.
+    /// At most 1,000 items in `positions` per request; split a longer list into several requests.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -4814,8 +4891,8 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns every action performed with the subscriptions of the account inside the given
     /// time range: joins, renewals, cancellations and edits, each with the payment it carried.
-    /// Both bounds are seconds since 1970-01-01 and are inclusive; the range is required.
-    /// The result is not paginated.
+    /// Both bounds are seconds since 1970-01-01 and are inclusive; the range is required, and
+    /// a start later than the end is refused as invalid. The result is not paginated.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
@@ -4842,13 +4919,15 @@ public sealed partial class MT5Endpoints
     /// group matching the mask, inside the given time range. The mask takes full group names
     /// including the path, several names separated by commas, and the wildcards `*` (any
     /// value) and `!` (exclude). Both bounds are seconds since 1970-01-01 and are
-    /// inclusive; the range is required.
+    /// inclusive. The result is not paginated, so the window is limited to 31 days: `from`
+    /// is required, `to` defaults to the current server time, and a missing start, a longer
+    /// window or a start later than the end is refused as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask: one or more comma-separated names with optional wildcards.</param>
-    /// <param name="from">Start of the period, in seconds since 1970-01-01.</param>
-    /// <param name="to">End of the period, in seconds since 1970-01-01.</param>
+    /// <param name="from">Start of the period, in seconds since 1970-01-01; required.</param>
+    /// <param name="to">End of the period, in seconds since 1970-01-01; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5SubscriptionHistory>> SubscriptionHistoryRequestByGroupAsync(string mask, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -4905,14 +4984,16 @@ public sealed partial class MT5Endpoints
     /// <summary>Subscription actions of several accounts for a period</summary>
     /// <remarks>
     /// Returns the actions performed with the subscriptions of every listed account inside the
-    /// given time range. Both bounds are seconds since 1970-01-01 and are inclusive; the range
-    /// is required. The result is not paginated.
+    /// given time range. Both bounds are seconds since 1970-01-01 and are inclusive. The result
+    /// is not paginated, so a request names at most 1,000 accounts and a window of at most 31
+    /// days: `from` is required, `to` defaults to the current server time, and a missing
+    /// start, a longer window or a start later than the end is refused as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
-    /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
-    /// <param name="from">Start of the period, in seconds since 1970-01-01.</param>
-    /// <param name="to">End of the period, in seconds since 1970-01-01.</param>
+    /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters; at most 1,000.</param>
+    /// <param name="from">Start of the period, in seconds since 1970-01-01; required.</param>
+    /// <param name="to">End of the period, in seconds since 1970-01-01; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5SubscriptionHistory>> SubscriptionHistoryRequestByLoginsAsync(IReadOnlyList<long>? logins = null, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -5260,7 +5341,8 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Sets the currency the profit of the summary positions is expressed in. The value is a
     /// property of the trade server connection, not of a single request, so the change is visible
-    /// to every reader of the summary and the exposure tables until it is set back. The trade
+    /// to every reader of the summary and the exposure tables until it is set back; to read in another
+    /// currency without changing the setting, pass `currency` to the read itself. The trade
     /// server accepts only currencies it knows; an unknown one is answered with a platform error.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
@@ -5280,16 +5362,22 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the summary record of the symbol: the client open interest, the hedging position of
     /// the company and the profit of both. An unknown symbol answers with the platform error that
-    /// explains it rather than an empty record.
+    /// explains it rather than an empty record. The record carries the currency its profit is
+    /// expressed in; `currency` reads in another currency for this request only, as for the
+    /// whole table.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol the record is calculated for.</param>
+    /// <param name="currency">Optional. Currency code to express the profit in for this request only; the platform's own setting is put back afterwards. Omitted means the current setting of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<MT5Summary?> SummaryGetAsync(string symbol, CallOptions? options = null)
+    public async Task<MT5Summary?> SummaryGetAsync(string symbol, string? currency = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SummaryGet/{Uri.EscapeDataString(symbol)}";
+        var qs = new List<string>();
+        if (currency is not null) qs.Add("currency=" + Uri.EscapeDataString(currency));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5SummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
@@ -5301,15 +5389,23 @@ public sealed partial class MT5Endpoints
     /// hedging position of the company and the profit of both. The table ends with the total
     /// record, which carries an empty symbol name. Profit figures of accounts whose deposit
     /// currency differs from the summary currency become available only after the trade server
-    /// has received a quote of the symbol needed for the conversion.
+    /// has received a quote of the symbol needed for the conversion. Every record carries the
+    /// currency its profit is expressed in. Pass `currency` to read in another currency without
+    /// changing the setting of the platform: concurrent reads and changes of the currency of one
+    /// platform are served one at a time, so the figures always match the currency named in the
+    /// answer; a request that waits too long for its turn is answered as busy and may be repeated.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
+    /// <param name="currency">Optional. Currency code to express the profit in for this request only; the platform's own setting is put back afterwards. Omitted means the current setting of the platform.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
-    public async Task<IReadOnlyList<MT5Summary>> SummaryGetAllAsync(CallOptions? options = null)
+    public async Task<IReadOnlyList<MT5Summary>> SummaryGetAllAsync(string? currency = null, CallOptions? options = null)
     {
         var url = $"api/v2/MT5/{_tradePlatform:D}/SummaryGetAll";
+        var qs = new List<string>();
+        if (currency is not null) qs.Add("currency=" + Uri.EscapeDataString(currency));
+        if (qs.Count > 0) url += "?" + string.Join("&", qs);
         var result = await _connection.SendAsync<MT5SummaryListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT5Summary>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT5Summary>();
@@ -5921,6 +6017,11 @@ public sealed partial class MT5Endpoints
     /// that part untouched; an empty list states that the account has none and closes the
     /// existing ones. The call answers as soon as the trade server has accepted it, and the
     /// resulting state of the account is reported to the platform journal.
+    /// 
+    /// &lt;br&gt;
+    /// Every number of the body (the balance and the prices of orders and positions) must be finite, and
+    /// an order or position that carries both a volume and its extended form must give the same volume
+    /// in both.
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
