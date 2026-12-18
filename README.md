@@ -93,7 +93,7 @@ dotnet add package MyWebApi.Sdk
 
 ## Environment presets
 
-Pick an environment at construction time — no URL configuration needed:
+Pick an environment at construction time — no URL configuration needed. When `CPluginWebApiClientOptions.Environment` is not set, the client uses `CPluginEnvironment.Prod`; set `CPluginEnvironment.Staging` for the free sandbox:
 
 | Environment | API base URL | Auth URL |
 |-------------|--------------|----------|

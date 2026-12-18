@@ -98,9 +98,8 @@ public class Mt4TextEncodingTests
     }
 
     [Fact]
-    public void Default_base_url_is_unchanged_by_the_spec_servers_list()
+    public void Presets_are_unchanged_by_the_spec_servers_list()
     {
-        Assert.Equal(CPluginEnvironment.Staging, new CPluginWebApiClientOptions().Environment);
         Assert.Equal("https://pre.mywebapi.com", CPluginEnvironments.Resolve(CPluginEnvironment.Staging, null, null).ApiBaseUrl);
         Assert.Equal("https://cloud.mywebapi.com", CPluginEnvironments.Resolve(CPluginEnvironment.Prod, null, null).ApiBaseUrl);
     }

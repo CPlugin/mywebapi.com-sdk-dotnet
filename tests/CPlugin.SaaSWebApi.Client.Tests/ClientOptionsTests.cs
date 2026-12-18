@@ -7,6 +7,15 @@ namespace CPlugin.SaaSWebApi.Client.Tests;
 public class ClientOptionsTests
 {
     [Fact]
+    public void Default_environment_is_production()
+    {
+        var options = new CPluginWebApiClientOptions { ClientId = "i", ClientSecret = "s" };
+        Assert.Equal(CPluginEnvironment.Prod, options.Environment);
+        Assert.Equal("https://cloud.mywebapi.com",
+            CPluginEnvironments.Resolve(options.Environment, options.ApiBaseUrl, options.Authority).ApiBaseUrl);
+    }
+
+    [Fact]
     public void Options_require_exactly_one_auth_mode()
     {
         var both = new CPluginWebApiClientOptions
