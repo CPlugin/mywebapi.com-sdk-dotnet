@@ -4,7 +4,11 @@ Versions follow [semver](https://semver.org/); while the major version is 0, a m
 
 ## 0.11.0
 
-You can now choose the text encoding of the 8-bit strings that MT4 v2 calls read and write. Nothing changes unless you set it, and no existing signature changed.
+You can now choose the text encoding of the 8-bit strings that MT4 v2 calls read and write. No existing signature changed. One default changed: a client configured without an environment now talks to production — see **Breaking**.
+
+### Breaking
+
+- **The default environment is `CPluginEnvironment.Prod`** (`https://cloud.mywebapi.com`, auth `https://auth.cplugin.net`); it was `CPluginEnvironment.Staging` (`https://pre.mywebapi.com`). It now matches the TypeScript and Python SDKs. Only code that builds `CPluginWebApiClientOptions` (or binds it from configuration) without setting `Environment` is affected: it used to reach the sandbox and now reaches production, where sandbox credentials are rejected. To keep the sandbox, set `Environment = CPluginEnvironment.Staging` (configuration: `"Environment": "Staging"`). The constructor `new CPluginWebApiClient(environment, clientId, clientSecret)` always names its environment and is not affected. The examples still choose the sandbox unless `CPLUGIN_WEBAPI_ENV=prod`.
 
 ### Added
 
@@ -16,7 +20,7 @@ You can now choose the text encoding of the 8-bit strings that MT4 v2 calls read
 ### Changed (documentation)
 
 - The XML documentation of many operations follows the revised server descriptions (wording only; no signature changed).
-- The server's OpenAPI document now lists its servers (production `https://cloud.mywebapi.com`, sandbox `https://pre.mywebapi.com`). The SDK's default environment is unchanged: `CPluginEnvironment.Staging`, `https://pre.mywebapi.com`; choose `CPluginEnvironment.Prod` explicitly.
+- The server's OpenAPI document now lists its servers (production `https://cloud.mywebapi.com`, sandbox `https://pre.mywebapi.com`). The SDK's default environment is now production (see **Breaking**).
 
 ## 0.10.0
 

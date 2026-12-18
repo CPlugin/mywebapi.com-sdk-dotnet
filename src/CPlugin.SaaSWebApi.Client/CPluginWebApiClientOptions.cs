@@ -17,9 +17,10 @@ namespace CPlugin.SaaSWebApi.Client;
 /// </remarks>
 public sealed record CPluginWebApiClientOptions
 {
-    /// <summary>Environment preset. Default: <see cref="CPluginEnvironment.Staging"/> —
-    /// safe default for first experiments; switch to <see cref="CPluginEnvironment.Prod"/> explicitly.</summary>
-    public CPluginEnvironment Environment { get; init; } = CPluginEnvironment.Staging;
+    /// <summary>Environment preset. Default: <see cref="CPluginEnvironment.Prod"/>
+    /// (<c>https://cloud.mywebapi.com</c>), the same as the TypeScript and Python SDKs; set
+    /// <see cref="CPluginEnvironment.Staging"/> to work against the free sandbox.</summary>
+    public CPluginEnvironment Environment { get; init; } = CPluginEnvironment.Prod;
 
     /// <summary>API base URL — required (and only used) when <see cref="Environment"/> is
     /// <see cref="CPluginEnvironment.Custom"/>.</summary>
