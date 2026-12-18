@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <Version>0.11.0</Version>
+    <Version>0.12.0</Version>
     <Authors>CPlugin</Authors>
     <Company>CPlugin</Company>
     <!-- * Project URL is the product site; the source repository is RepositoryUrl (shown on nuget.org as "Source repository"). -->
@@ -9,7 +9,7 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <!-- * Platform names only as nominative compatibility wording (owner decision 03.10.2026); package IDs stay neutral. -->
-    <PackageReleaseNotes>0.11.0: choose the text encoding of the 8-bit strings MT4 v2 calls read and write: CPluginWebApiClientOptions.Mt4TextEncoding for the whole client, CallOptions.Mt4TextEncoding per call (for example windows-1251 or utf-8). It is sent only on MT4 v2 calls, never on MT5 or v1 calls, and is not set by default. The generated documentation follows the current server wording; no other signature changed. Full notes: https://github.com/CPlugin/mywebapi.com-sdk-dotnet/blob/v0.11.0/CHANGELOG.md</PackageReleaseNotes>
+    <PackageReleaseNotes>0.12.0: the four MT5 report calls ExposureGetAsync, ExposureGetAllAsync, SummaryGetAsync and SummaryGetAllAsync take an optional report currency (new parameter before CallOptions); MT5Exposure and MT5Summary carry a Currency field. 64-bit ids keep their long type. Documentation follows the current server wording (limits of 1000 ids per request, paging details always present on paged answers). Full notes: https://github.com/CPlugin/mywebapi.com-sdk-dotnet/blob/v0.12.0/CHANGELOG.md</PackageReleaseNotes>
     <PackageTags>mt4;mt5;metatrader;metatrader4;metatrader5;mt4-api;mt5-api;broker;forex;trading;trading-platform;rest-api;websocket;signalr;real-time;sdk;openapi;cplugin;mywebapi;webapi</PackageTags>
     <!-- * SourceLink (built into the .NET 8+ SDK) + debug symbols for nuget.org. -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

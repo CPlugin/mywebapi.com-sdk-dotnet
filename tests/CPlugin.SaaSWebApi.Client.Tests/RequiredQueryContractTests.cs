@@ -41,6 +41,24 @@ public class RequiredQueryContractTests
     }
 
     [Fact]
+    public async Task Report_currency_is_sent_on_the_four_mt5_report_calls_and_omitted_by_default()
+    {
+        var (_, mt5, handler) = Endpoints();
+
+        await mt5.ExposureGetAsync("EURUSD", "EUR");
+        Assert.Contains("currency=EUR", handler.LastUri!.Query);
+        await mt5.ExposureGetAllAsync("USD");
+        Assert.Contains("currency=USD", handler.LastUri!.Query);
+        await mt5.SummaryGetAsync("EURUSD", "EUR");
+        Assert.Contains("currency=EUR", handler.LastUri!.Query);
+        await mt5.SummaryGetAllAsync("USD");
+        Assert.Contains("currency=USD", handler.LastUri!.Query);
+
+        await mt5.SummaryGetAllAsync();
+        Assert.DoesNotContain("currency", handler.LastUri!.Query);
+    }
+
+    [Fact]
     public async Task Required_symbol_is_sent()
     {
         var (mt4, _, handler) = Endpoints();

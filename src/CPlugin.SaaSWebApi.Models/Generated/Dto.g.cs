@@ -559,6 +559,9 @@ namespace CPlugin.SaaSWebApi.Models
         [System.Text.Json.Serialization.JsonPropertyName("comment")]
         public string? Comment { get; set; } = default!;
 
+        /// <summary>
+        /// A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long Login { get; set; } = default!;
 
@@ -9511,13 +9514,13 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Crc { get; set; } = default!;
 
         /// <summary>
-        /// Pending order expiration time. Default value means GTC.
+        /// Pending order expiration time. Default value means GTC. A later date than 2038-01-19 is refused: the platform stores the time in 32 bits.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expiration")]
         public System.DateTimeOffset? Expiration { get; set; } = default!;
 
         /// <summary>
-        /// Instant-execution price deviation tolerance (points)
+        /// Instant-execution price deviation tolerance (points); 0 or greater.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieDeviation")]
         public int? IeDeviation { get; set; } = default!;
@@ -9535,13 +9538,13 @@ namespace CPlugin.SaaSWebApi.Models
         public int? OrderBy { get; set; } = default!;
 
         /// <summary>
-        /// Order price
+        /// Order price; a finite number. For a `BrBalance` operation (trade command `Balance` or `Credit`) this field is the amount, in the currency of the account's group: a positive amount deposits, a negative one withdraws; 0 is refused.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public double? Price { get; set; } = default!;
 
         /// <summary>
-        /// Stop-loss price (0 = none)
+        /// Stop-loss price (0 = none); a finite number.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sl")]
         public double? Sl { get; set; } = default!;
@@ -9553,7 +9556,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Symbol { get; set; } = default!;
 
         /// <summary>
-        /// Take-profit price (0 = none)
+        /// Take-profit price (0 = none); a finite number.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tp")]
         public double? Tp { get; set; } = default!;
@@ -9577,7 +9580,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? TradeTransactionType { get; set; } = default!;
 
         /// <summary>
-        /// Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots.
+        /// Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots. Must be greater than 0 when opening or closing a position; never negative.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public int? Volume { get; set; } = default!;
@@ -10450,13 +10453,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Command { get; set; } = default!;
 
         /// <summary>
-        /// New leverage value (e.g. 100, 200, 500). Only used by `Leverage`.
+        /// New leverage value (e.g. 100, 200, 500); must be greater than 0. Only used by `Leverage`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("leverage")]
         public int? Leverage { get; set; } = default!;
 
         /// <summary>
-        /// List of account logins (account numbers) to apply the operation to. Must be non-empty.
+        /// List of account logins (account numbers) to apply the operation to. Must be non-empty, at most 1000 entries.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("logins")]
         public System.Collections.Generic.List<int>? Logins { get; set; } = default!;
@@ -10528,7 +10531,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Liabilities { get; set; } = default!;
 
         /// <summary>
-        /// Get and set the login of the client, to whom the trading account belongs.
+        /// Get and set the login of the client, to whom the trading account belongs. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long Login { get; set; } = default!;
@@ -10713,13 +10716,13 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Comment the file is linked to. Used only when a file is stored; empty means no comment link.
+        /// Comment the file is linked to. Used only when a file is stored; empty means no comment link. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commentID")]
         public long? CommentID { get; set; } = default!;
 
         /// <summary>
-        /// Document the file is linked to. Used only when a file is stored; empty means no document link.
+        /// Document the file is linked to. Used only when a file is stored; empty means no document link. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("documentID")]
         public long? DocumentID { get; set; } = default!;
@@ -10749,19 +10752,19 @@ namespace CPlugin.SaaSWebApi.Models
         public int? FileSize { get; set; } = default!;
 
         /// <summary>
-        /// File type name.&lt;br/&gt;One of: FILE_TYPE_OTHER, FILE_TYPE_FIRST, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP, FILE_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// File type name.&lt;br/&gt;One of: FILE_TYPE_OTHER, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("fileType")]
         public string? FileType { get; set; } = default!;
 
         /// <summary>
-        /// Attachment identifier. Assigned by the server when the file is stored.
+        /// Attachment identifier. Assigned by the server when the file is stored. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
         public long? RecordID { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the client the attachment belongs to (required when a file is stored).
+        /// Identifier of the client the attachment belongs to (required when a file is stored). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("relatedClient")]
         public long? RelatedClient { get; set; } = default!;
@@ -10822,7 +10825,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? FileSize { get; set; } = default!;
 
         /// <summary>
-        /// Attachment identifier.
+        /// Attachment identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
         public long? RecordID { get; set; } = default!;
@@ -10913,7 +10916,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? CreditUser { get; set; } = default!;
 
         /// <summary>
-        /// Account login the result belongs to.
+        /// Account login the result belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -11000,7 +11003,7 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// Identifier the entry was addressed to or created for: the record identifier on the document,
-        /// <br/>comment and attachment routes, and the account login on the account-binding routes.
+        /// <br/>comment and attachment routes, and the account login on the account-binding routes. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
@@ -11292,7 +11295,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? RawSize { get; set; } = default!;
 
         /// <summary>
-        /// Serial number of the certificate.
+        /// Serial number of the certificate. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("serialNumber")]
         public long? SerialNumber { get; set; } = default!;
@@ -11468,7 +11471,7 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// Tick volume: the number of incoming ticks that moved the quote during the bar.
-        /// <br/>Consecutive ticks with the same price count once.
+        /// <br/>Consecutive ticks with the same price count once. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tickVolume")]
         public long? TickVolume { get; set; } = default!;
@@ -11480,7 +11483,7 @@ namespace CPlugin.SaaSWebApi.Models
         public long? Time { get; set; } = default!;
 
         /// <summary>
-        /// Real traded volume executed during the bar.
+        /// Real traded volume executed during the bar. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
@@ -11581,7 +11584,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? AddressStreet { get; set; } = default!;
 
         /// <summary>
-        /// assigned manager
+        /// assigned manager A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("assignedManager")]
         public long? AssignedManager { get; set; } = default!;
@@ -11600,7 +11603,7 @@ namespace CPlugin.SaaSWebApi.Models
         public ClientOrigins? ClientOrigin { get; set; } = default!;
 
         /// <summary>
-        /// client origin login
+        /// client origin login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientOriginLogin")]
         public long? ClientOriginLogin { get; set; } = default!;
@@ -11686,7 +11689,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? CompanyWebsite { get; set; } = default!;
 
         /// <summary>
-        /// compliance approved by
+        /// compliance approved by A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("complianceApprovedBy")]
         public long? ComplianceApprovedBy { get; set; } = default!;
@@ -11945,7 +11948,7 @@ namespace CPlugin.SaaSWebApi.Models
         public WealthSource? PersonWealthSource { get; set; } = default!;
 
         /// <summary>
-        /// record id
+        /// record id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
         public long? RecordID { get; set; } = default!;
@@ -12038,13 +12041,13 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5AttachmentInfo>? Attachments { get; set; } = default!;
 
         /// <summary>
-        /// Result of the client contact the comment records.&lt;br/&gt;One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_FIRST, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL, COMMENT_RESULT_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Result of the client contact the comment records.&lt;br/&gt;One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commentResult")]
         public string? CommentResult { get; set; } = default!;
 
         /// <summary>
-        /// Comment type name.&lt;br/&gt;One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_FIRST, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD, COMMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Comment type name.&lt;br/&gt;One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("commentType")]
         public string? CommentType { get; set; } = default!;
@@ -12062,19 +12065,19 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Flags { get; set; } = default!;
 
         /// <summary>
-        /// Comment identifier. Assigned by the server on creation.
+        /// Comment identifier. Assigned by the server on creation. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
         public long? RecordID { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the client the comment belongs to (required).
+        /// Identifier of the client the comment belongs to (required). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("relatedClient")]
         public long? RelatedClient { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the document the comment belongs to; empty means the comment is on the client.
+        /// Identifier of the document the comment belongs to; empty means the comment is on the client. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("relatedDocument")]
         public long? RelatedDocument { get; set; } = default!;
@@ -12562,7 +12565,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ReportsSMTPPass { get; set; } = default!;
 
         /// <summary>
-        /// group trade server ID
+        /// group trade server ID A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
         public long? Server { get; set; } = default!;
@@ -12696,7 +12699,7 @@ namespace CPlugin.SaaSWebApi.Models
         public EnManagerLimit? LimitReports { get; set; } = default!;
 
         /// <summary>
-        /// Login of the manager.
+        /// Login of the manager. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -12721,7 +12724,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<EnManagerRights>? Right { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the trade server the manager belongs to.
+        /// Identifier of the trade server the manager belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
         public long? Server { get; set; } = default!;
@@ -12784,7 +12787,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<string>? Countries { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the configuration this one depends on; zero means no dependency.
+        /// Identifier of the configuration this one depends on; zero means no dependency. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dependsId")]
         public long? DependsId { get; set; } = default!;
@@ -12808,7 +12811,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<string>? Groups { get; set; } = default!;
 
         /// <summary>
-        /// Unique configuration identifier assigned by the server.
+        /// Unique configuration identifier assigned by the server. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
@@ -12826,7 +12829,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Name { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the directory the configuration is placed in; zero means the root directory.
+        /// Identifier of the directory the configuration is placed in; zero means the root directory. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("parentId")]
         public long? ParentId { get; set; } = default!;
@@ -13061,16 +13064,19 @@ namespace CPlugin.SaaSWebApi.Models
         public double? TickLast { get; set; } = default!;
 
         /// <summary>
-        /// confirmed volume
+        /// confirmed volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
+        /// <summary>
+        /// A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// confirmed volume on gateway with extended accuracy (1/100000000 lot)
+        /// confirmed volume on gateway with extended accuracy (1/100000000 lot) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
         public long? VolumeGatewayExt { get; set; } = default!;
@@ -13353,7 +13359,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? InterestRate { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account the report belongs to.
+        /// Login of the account the report belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -13511,13 +13517,13 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ContractSize { get; set; } = default!;
 
         /// <summary>
-        /// deal ticket
+        /// deal ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("deal")]
         public long Deal { get; set; } = default!;
 
         /// <summary>
-        /// processed dealer login (0-means auto)
+        /// processed dealer login (0-means auto) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dealer")]
         public long? Dealer { get; set; } = default!;
@@ -13542,7 +13548,7 @@ namespace CPlugin.SaaSWebApi.Models
         public EntryFlag? Entry { get; set; } = default!;
 
         /// <summary>
-        /// expert id (filled by expert advisor)
+        /// expert id (filled by expert advisor) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expertID")]
         public long? ExpertID { get; set; } = default!;
@@ -13560,7 +13566,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Fee { get; set; } = default!;
 
         /// <summary>
-        /// flags
+        /// flags A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("flags")]
         public long? Flags { get; set; } = default!;
@@ -13572,7 +13578,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Gateway { get; set; } = default!;
 
         /// <summary>
-        /// client login
+        /// client login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -13611,19 +13617,19 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ObsoleteValue { get; set; } = default!;
 
         /// <summary>
-        /// deal order ticket
+        /// deal order ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("order")]
         public long? Order { get; set; } = default!;
 
         /// <summary>
-        /// counterparty identification
+        /// counterparty identification A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("partyID")]
         public long? PartyID { get; set; } = default!;
 
         /// <summary>
-        /// position id
+        /// position id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionID")]
         public long? PositionID { get; set; } = default!;
@@ -13732,31 +13738,31 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Value { get; set; } = default!;
 
         /// <summary>
-        /// deal volume in units of 1/10,000 lot
+        /// deal volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
         /// <summary>
-        /// closed volume in units of 1/10,000 lot
+        /// closed volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeClosed")]
         public long? VolumeClosed { get; set; } = default!;
 
         /// <summary>
-        /// closed volume in units of 1/100,000,000 lot
+        /// closed volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeClosedExt")]
         public long? VolumeClosedExt { get; set; } = default!;
 
         /// <summary>
-        /// deal volume in units of 1/100,000,000 lot
+        /// deal volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// deal volume on gateway with extended accuracy (1/100000000 lot)
+        /// deal volume on gateway with extended accuracy (1/100000000 lot) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
         public long? VolumeGatewayExt { get; set; } = default!;
@@ -13836,7 +13842,7 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the manager account that approved the document.
+        /// Login of the manager account that approved the document. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("approvedBy")]
         public long? ApprovedBy { get; set; } = default!;
@@ -13879,31 +13885,31 @@ namespace CPlugin.SaaSWebApi.Models
         public string? DocumentName { get; set; } = default!;
 
         /// <summary>
-        /// Document status name.&lt;br/&gt;One of: DOCUMENT_STATUS_NEW, DOCUMENT_STATUS_FIRST, DOCUMENT_STATUS_APPROVED, DOCUMENT_STATUS_REJECTED, DOCUMENT_STATUS_ARCHIVED, DOCUMENT_STATUS_DELETED, DOCUMENT_STATUS_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Document status name.&lt;br/&gt;One of: DOCUMENT_STATUS_NEW, DOCUMENT_STATUS_APPROVED, DOCUMENT_STATUS_REJECTED, DOCUMENT_STATUS_ARCHIVED, DOCUMENT_STATUS_DELETED. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("documentStatus")]
         public string? DocumentStatus { get; set; } = default!;
 
         /// <summary>
-        /// Document subtype name.&lt;br/&gt;One of: DOCUMENT_SUBTYPE_OTHER, DOCUMENT_SUBTYPE_FIRST, DOCUMENT_SUBTYPE_ID_CARD, DOCUMENT_SUBTYPE_PASSPORT, DOCUMENT_SUBTYPE_DRIVERS, DOCUMENT_SUBTYPE_BANK_CARD, DOCUMENT_SUBTYPE_UTILITY_BILL, DOCUMENT_SUBTYPE_BANK_STATEMENT, DOCUMENT_SUBTYPE_TAX_STATEMENT, DOCUMENT_SUBTYPE_SELFIE, DOCUMENT_SUBTYPE_PROFILE_IMAGE, DOCUMENT_SUBTYPE_ID_DOC_PHOTO, DOCUMENT_SUBTYPE_AGREEMENT, DOCUMENT_SUBTYPE_CONTRACT, DOCUMENT_SUBTYPE_RESIDENCE_PERMIT, DOCUMENT_SUBTYPE_EMPLOYMENT_CERTIFICATE, DOCUMENT_SUBTYPE_DRIVERS_TRANSLATION, DOCUMENT_SUBTYPE_INVESTOR_DOC, DOCUMENT_SUBTYPE_VEHICLE_REG_CERTIFICATE, DOCUMENT_SUBTYPE_INCOME_SOURCE, DOCUMENT_SUBTYPE_PAYMENT_METHOD, DOCUMENT_SUBTYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Document subtype name.&lt;br/&gt;One of: DOCUMENT_SUBTYPE_OTHER, DOCUMENT_SUBTYPE_ID_CARD, DOCUMENT_SUBTYPE_PASSPORT, DOCUMENT_SUBTYPE_DRIVERS, DOCUMENT_SUBTYPE_BANK_CARD, DOCUMENT_SUBTYPE_UTILITY_BILL, DOCUMENT_SUBTYPE_BANK_STATEMENT, DOCUMENT_SUBTYPE_TAX_STATEMENT, DOCUMENT_SUBTYPE_SELFIE, DOCUMENT_SUBTYPE_PROFILE_IMAGE, DOCUMENT_SUBTYPE_ID_DOC_PHOTO, DOCUMENT_SUBTYPE_AGREEMENT, DOCUMENT_SUBTYPE_CONTRACT, DOCUMENT_SUBTYPE_RESIDENCE_PERMIT, DOCUMENT_SUBTYPE_EMPLOYMENT_CERTIFICATE, DOCUMENT_SUBTYPE_DRIVERS_TRANSLATION, DOCUMENT_SUBTYPE_INVESTOR_DOC, DOCUMENT_SUBTYPE_VEHICLE_REG_CERTIFICATE, DOCUMENT_SUBTYPE_INCOME_SOURCE, DOCUMENT_SUBTYPE_PAYMENT_METHOD. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("documentSubtype")]
         public string? DocumentSubtype { get; set; } = default!;
 
         /// <summary>
-        /// Document type name.&lt;br/&gt;One of: DOCUMENT_TYPE_OTHER, DOCUMENT_TYPE_FIRST, DOCUMENT_TYPE_PERSONAL_IDENTITY, DOCUMENT_TYPE_PERSONAL_ADDRESS, DOCUMENT_TYPE_REGISTERED_ADDRESS, DOCUMENT_TYPE_DIRECTORS_PASSPORT, DOCUMENT_TYPE_CERTIFICATE_OF_INCORPORATION, DOCUMENT_TYPE_CERTIFICATE_OF_DIRECTORS, DOCUMENT_TYPE_CERTIFICATE_OF_GOOD_STANDING, DOCUMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+        /// Document type name.&lt;br/&gt;One of: DOCUMENT_TYPE_OTHER, DOCUMENT_TYPE_PERSONAL_IDENTITY, DOCUMENT_TYPE_PERSONAL_ADDRESS, DOCUMENT_TYPE_REGISTERED_ADDRESS, DOCUMENT_TYPE_DIRECTORS_PASSPORT, DOCUMENT_TYPE_CERTIFICATE_OF_INCORPORATION, DOCUMENT_TYPE_CERTIFICATE_OF_DIRECTORS, DOCUMENT_TYPE_CERTIFICATE_OF_GOOD_STANDING. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("documentType")]
         public string? DocumentType { get; set; } = default!;
 
         /// <summary>
-        /// Document identifier. Assigned by the server on creation; sent to address an existing document.
+        /// Document identifier. Assigned by the server on creation; sent to address an existing document. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordID")]
         public long? RecordID { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the client the document belongs to (required).
+        /// Identifier of the client the document belongs to (required). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("relatedClient")]
         public long? RelatedClient { get; set; } = default!;
@@ -14020,6 +14026,12 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Exposure
     {
+
+        /// <summary>
+        /// Currency the net total of the record is expressed in.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
 
         /// <summary>
         /// Number of decimal places in the price of the asset.
@@ -14162,7 +14174,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Account { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the gateway configuration.
+        /// Identifier of the gateway configuration. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("gatewayId")]
         public long? GatewayId { get; set; } = default!;
@@ -14183,7 +14195,7 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Autonomous system number.
+        /// Autonomous system number. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("asn")]
         public long? Asn { get; set; } = default!;
@@ -14214,7 +14226,7 @@ namespace CPlugin.SaaSWebApi.Models
 
         /// <summary>
         /// Additional characteristics of the address as a bit mask: proxy, VPN, data centre, host of
-        /// <br/>attacks or spam, botnet member, search engine bot, blacklisted address, headless browser.
+        /// <br/>attacks or spam, botnet member, search engine bot, blacklisted address, headless browser. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("details")]
         public long? Details { get; set; } = default!;
@@ -14510,25 +14522,25 @@ namespace CPlugin.SaaSWebApi.Models
         public int? IeTimeoutDefault { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume of an instant execution order in the group.
+        /// Maximal volume of an instant execution order in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMax")]
         public long? IeVolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// Maximal instant execution volume without the group's override.
+        /// Maximal instant execution volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxDefault")]
         public long? IeVolumeMaxDefault { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume of an instant execution order with extended accuracy in the group.
+        /// Maximal volume of an instant execution order with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExt")]
         public long? IeVolumeMaxExt { get; set; } = default!;
 
         /// <summary>
-        /// Maximal instant execution volume with extended accuracy without the group's override.
+        /// Maximal instant execution volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExtDefault")]
         public long? IeVolumeMaxExtDefault { get; set; } = default!;
@@ -14947,97 +14959,97 @@ namespace CPlugin.SaaSWebApi.Models
         public EnTradeMode? TradeModeDefault { get; set; } = default!;
 
         /// <summary>
-        /// Maximal total volume of open orders and positions in the group.
+        /// Maximal total volume of open orders and positions in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimit")]
         public long? VolumeLimit { get; set; } = default!;
 
         /// <summary>
-        /// Volume limit without the group's override.
+        /// Volume limit without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimitDefault")]
         public long? VolumeLimitDefault { get; set; } = default!;
 
         /// <summary>
-        /// Volume limit with extended accuracy in the group.
+        /// Volume limit with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExt")]
         public long? VolumeLimitExt { get; set; } = default!;
 
         /// <summary>
-        /// Volume limit with extended accuracy without the group's override.
+        /// Volume limit with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExtDefault")]
         public long? VolumeLimitExtDefault { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume of a deal in the group.
+        /// Maximal volume of a deal in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
         public long? VolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume without the group's override.
+        /// Maximal volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMaxDefault")]
         public long? VolumeMaxDefault { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume with extended accuracy in the group.
+        /// Maximal volume with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExt")]
         public long? VolumeMaxExt { get; set; } = default!;
 
         /// <summary>
-        /// Maximal volume with extended accuracy without the group's override.
+        /// Maximal volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExtDefault")]
         public long? VolumeMaxExtDefault { get; set; } = default!;
 
         /// <summary>
-        /// Minimal volume of a deal in the group, in the platform's integer units.
+        /// Minimal volume of a deal in the group, in the platform's integer units. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
         public long? VolumeMin { get; set; } = default!;
 
         /// <summary>
-        /// Minimal volume without the group's override.
+        /// Minimal volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMinDefault")]
         public long? VolumeMinDefault { get; set; } = default!;
 
         /// <summary>
-        /// Minimal volume with extended accuracy in the group.
+        /// Minimal volume with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMinExt")]
         public long? VolumeMinExt { get; set; } = default!;
 
         /// <summary>
-        /// Minimal volume with extended accuracy without the group's override.
+        /// Minimal volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMinExtDefault")]
         public long? VolumeMinExtDefault { get; set; } = default!;
 
         /// <summary>
-        /// Volume change step in the group.
+        /// Volume change step in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStep")]
         public long? VolumeStep { get; set; } = default!;
 
         /// <summary>
-        /// Volume change step without the group's override.
+        /// Volume change step without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStepDefault")]
         public long? VolumeStepDefault { get; set; } = default!;
 
         /// <summary>
-        /// Volume change step with extended accuracy in the group.
+        /// Volume change step with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStepExt")]
         public long? VolumeStepExt { get; set; } = default!;
 
         /// <summary>
-        /// Volume change step with extended accuracy without the group's override.
+        /// Volume change step with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStepExtDefault")]
         public long? VolumeStepExtDefault { get; set; } = default!;
@@ -15522,7 +15534,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? BodySize { get; set; } = default!;
 
         /// <summary>
-        /// Login of the sender.
+        /// Login of the sender. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("from")]
         public long? From { get; set; } = default!;
@@ -15534,13 +15546,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? FromName { get; set; } = default!;
 
         /// <summary>
-        /// Message identifier.
+        /// Message identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the message this one answers; zero when it starts a thread.
+        /// Identifier of the message this one answers; zero when it starts a thread. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("parent")]
         public long? Parent { get; set; } = default!;
@@ -15558,7 +15570,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
-        /// Login of the recipient.
+        /// Login of the recipient. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("to")]
         public long? To { get; set; } = default!;
@@ -15678,13 +15690,13 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// First login of the range.
+        /// First login of the range. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("firstLogin")]
         public long? FirstLogin { get; set; } = default!;
 
         /// <summary>
-        /// Last login of the range.
+        /// Last login of the range. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lastLogin")]
         public long? LastLogin { get; set; } = default!;
@@ -15724,7 +15736,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Subject { get; set; } = default!;
 
         /// <summary>
-        /// Login of the recipient.
+        /// Login of the recipient. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("to")]
         public long? To { get; set; } = default!;
@@ -15772,7 +15784,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? LimitDays { get; set; } = default!;
 
         /// <summary>
-        /// Permissions the manager holds on the report, as the platform's bit mask.
+        /// Permissions the manager holds on the report, as the platform's bit mask. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("permissions")]
         public long? Permissions { get; set; } = default!;
@@ -15823,7 +15835,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Spread { get; set; } = default!;
 
         /// <summary>
-        /// Tick volume — the number of incoming ticks that moved the quote during the minute.
+        /// Tick volume — the number of incoming ticks that moved the quote during the minute. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tickVolume")]
         public long? TickVolume { get; set; } = default!;
@@ -15835,7 +15847,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? Time { get; set; } = default!;
 
         /// <summary>
-        /// Real traded volume executed during the minute.
+        /// Real traded volume executed during the minute. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
@@ -15935,13 +15947,13 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the last deal, as the data provider passed it.
+        /// Volume of the last deal, as the data provider passed it. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the last deal with extended accuracy; wins over `volume` when both are given.
+        /// Volume of the last deal with extended accuracy; wins over `volume` when both are given. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
@@ -16043,13 +16055,13 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the last deal, as the data provider passed it.
+        /// Volume of the last deal, as the data provider passed it. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the last deal with extended accuracy.
+        /// Volume of the last deal with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
@@ -16245,31 +16257,31 @@ namespace CPlugin.SaaSWebApi.Models
         public long? TimeMsc { get; set; } = default!;
 
         /// <summary>
-        /// Number of buy orders received during the session.
+        /// Number of buy orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeBuyOrders")]
         public long? TradeBuyOrders { get; set; } = default!;
 
         /// <summary>
-        /// Volume of buy orders received during the session.
+        /// Volume of buy orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeBuyVolume")]
         public long? TradeBuyVolume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of buy orders of the session with extended accuracy.
+        /// Volume of buy orders of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeBuyVolumeExt")]
         public long? TradeBuyVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// Number of deals of the session.
+        /// Number of deals of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeDeals")]
         public long? TradeDeals { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the effective contracts of the session.
+        /// Volume of the effective contracts of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeInterest")]
         public long? TradeInterest { get; set; } = default!;
@@ -16283,61 +16295,61 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<int>? TradeReserved { get; set; } = default!;
 
         /// <summary>
-        /// Number of sell orders received during the session.
+        /// Number of sell orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeSellOrders")]
         public long? TradeSellOrders { get; set; } = default!;
 
         /// <summary>
-        /// Volume of sell orders received during the session.
+        /// Volume of sell orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeSellVolume")]
         public long? TradeSellVolume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of sell orders of the session with extended accuracy.
+        /// Volume of sell orders of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeSellVolumeExt")]
         public long? TradeSellVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// Turnover of the session.
+        /// Turnover of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeTurnover")]
         public long? TradeTurnover { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the deals of the session.
+        /// Volume of the deals of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeVolume")]
         public long? TradeVolume { get; set; } = default!;
 
         /// <summary>
-        /// Volume of the deals of the session with extended accuracy.
+        /// Volume of the deals of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tradeVolumeExt")]
         public long? TradeVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// Highest deal volume of the session.
+        /// Highest deal volume of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeHigh")]
         public long? VolumeHigh { get; set; } = default!;
 
         /// <summary>
-        /// Highest deal volume of the session with extended accuracy.
+        /// Highest deal volume of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeHighExt")]
         public long? VolumeHighExt { get; set; } = default!;
 
         /// <summary>
-        /// Lowest deal volume of the session.
+        /// Lowest deal volume of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLow")]
         public long? VolumeLow { get; set; } = default!;
 
         /// <summary>
-        /// Lowest deal volume of the session with extended accuracy.
+        /// Lowest deal volume of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLowExt")]
         public long? VolumeLowExt { get; set; } = default!;
@@ -16459,7 +16471,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Flags { get; set; } = default!;
 
         /// <summary>
-        /// News item identifier.
+        /// News item identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
@@ -16661,13 +16673,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Group { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account the session belongs to.
+        /// Login of the account the session belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Session identifier, unique for the trade server while the session lives.
+        /// Session identifier, unique for the trade server while the session lives. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sessionId")]
         public long? SessionId { get; set; } = default!;
@@ -16694,7 +16706,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Code { get; set; } = default!;
 
         /// <summary>
-        /// Login whose connections were dropped.
+        /// Login whose connections were dropped. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -16881,7 +16893,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ContractSize { get; set; } = default!;
 
         /// <summary>
-        /// processed dealer login (0-means auto)
+        /// processed dealer login (0-means auto) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dealer")]
         public long? Dealer { get; set; } = default!;
@@ -16899,7 +16911,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DigitsCurrency { get; set; } = default!;
 
         /// <summary>
-        /// expert id (filled by expert advisor)
+        /// expert id (filled by expert advisor) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expertID")]
         public long? ExpertID { get; set; } = default!;
@@ -16911,7 +16923,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ExternalID { get; set; } = default!;
 
         /// <summary>
-        /// client login
+        /// client login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -16923,25 +16935,25 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ModificationFlags { get; set; } = default!;
 
         /// <summary>
-        /// order ticket
+        /// order ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("order")]
         public long? Order { get; set; } = default!;
 
         /// <summary>
-        /// counterparty identification
+        /// counterparty identification A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("partyID")]
         public long? PartyID { get; set; } = default!;
 
         /// <summary>
-        /// position by id
+        /// position by id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionByID")]
         public long? PositionByID { get; set; } = default!;
 
         /// <summary>
-        /// position id
+        /// position id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionID")]
         public long? PositionID { get; set; } = default!;
@@ -17056,25 +17068,25 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderTime? TypeTime { get; set; } = default!;
 
         /// <summary>
-        /// order current volume in units of 1/10,000 lot
+        /// order current volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrent")]
         public long? VolumeCurrent { get; set; } = default!;
 
         /// <summary>
-        /// order current volume in units of 1/100,000,000 lot
+        /// order current volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrentExt")]
         public long? VolumeCurrentExt { get; set; } = default!;
 
         /// <summary>
-        /// order initial volume in units of 1/10,000 lot
+        /// order initial volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeInitial")]
         public long? VolumeInitial { get; set; } = default!;
 
         /// <summary>
-        /// order initial volume in units of 1/100,000,000 lot
+        /// order initial volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeInitialExt")]
         public long? VolumeInitialExt { get; set; } = default!;
@@ -17186,7 +17198,7 @@ namespace CPlugin.SaaSWebApi.Models
         public System.Collections.Generic.List<MT5PluginParameter>? Parameters { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the trade server the module runs on.
+        /// Identifier of the trade server the module runs on. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("server")]
         public long? Server { get; set; } = default!;
@@ -17378,7 +17390,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ContractSize { get; set; } = default!;
 
         /// <summary>
-        /// The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server
+        /// The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dealer")]
         public long? Dealer { get; set; } = default!;
@@ -17396,13 +17408,13 @@ namespace CPlugin.SaaSWebApi.Models
         public int? DigitsCurrency { get; set; } = default!;
 
         /// <summary>
-        /// expert id (filled by expert advisor)
+        /// expert id (filled by expert advisor) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expertId")]
         public long? ExpertId { get; set; } = default!;
 
         /// <summary>
-        /// expert position id
+        /// expert position id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("expertPositionId")]
         public long? ExpertPositionId { get; set; } = default!;
@@ -17414,7 +17426,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? ExternalId { get; set; } = default!;
 
         /// <summary>
-        /// Gets the login of the client, to whom the trade position belongs
+        /// Gets the login of the client, to whom the trade position belongs A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -17432,7 +17444,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? ObsoleteValue { get; set; } = default!;
 
         /// <summary>
-        /// position ticket
+        /// position ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("position")]
         public long? Position { get; set; } = default!;
@@ -17531,19 +17543,19 @@ namespace CPlugin.SaaSWebApi.Models
         public System.DateTimeOffset? TimeUpdateMsc { get; set; } = default!;
 
         /// <summary>
-        /// position volume in units of 1/10,000 lot
+        /// position volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
 
         /// <summary>
-        /// position volume in units of 1/100,000,000 lot
+        /// position volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// volume on gateway with extended accuracy (1/100000000 lot)
+        /// volume on gateway with extended accuracy (1/100000000 lot) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeGatewayExt")]
         public long? VolumeGatewayExt { get; set; } = default!;
@@ -17770,13 +17782,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Ip { get; set; } = default!;
 
         /// <summary>
-        /// client login
+        /// client login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long Login { get; set; } = default!;
 
         /// <summary>
-        /// order ticket
+        /// order ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("order")]
         public long? Order { get; set; } = default!;
@@ -17788,13 +17800,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? OrderExternalID { get; set; } = default!;
 
         /// <summary>
-        /// position ticket
+        /// position ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("position")]
         public long? Position { get; set; } = default!;
 
         /// <summary>
-        /// position ticket for close-by
+        /// position ticket for close-by A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("positionBy")]
         public long? PositionBy { get; set; } = default!;
@@ -17812,7 +17824,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? PositionExternalID { get; set; } = default!;
 
         /// <summary>
-        /// price deviation details
+        /// price deviation details A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("priceDeviation")]
         public long? PriceDeviation { get; set; } = default!;
@@ -17866,14 +17878,14 @@ namespace CPlugin.SaaSWebApi.Models
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
         /// <br/>&lt;br /&gt;
         /// <br/>&lt;br /&gt;
-        /// <br/>            request result deal
+        /// <br/>            request result deal A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultDeal")]
         public long? ResultDeal { get; set; } = default!;
 
         /// <summary>
         /// request result deal
-        /// <br/>request dealer
+        /// <br/>request dealer A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultDealer")]
         public long? ResultDealer { get; set; } = default!;
@@ -17932,7 +17944,7 @@ namespace CPlugin.SaaSWebApi.Models
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
         /// <br/>&lt;br /&gt;
         /// <br/>&lt;br /&gt;
-        /// <br/>            request result order
+        /// <br/>            request result order A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultOrder")]
         public long? ResultOrder { get; set; } = default!;
@@ -17960,7 +17972,7 @@ namespace CPlugin.SaaSWebApi.Models
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
         /// <br/>&lt;br /&gt;
         /// <br/>&lt;br /&gt;
-        /// <br/>            request result confirmed volume
+        /// <br/>            request result confirmed volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultVolume")]
         public long? ResultVolume { get; set; } = default!;
@@ -17969,13 +17981,13 @@ namespace CPlugin.SaaSWebApi.Models
         /// &lt;strong&gt;Read-only: the trade server does not let this value be changed.&lt;/strong&gt;
         /// <br/>&lt;br /&gt;
         /// <br/>&lt;br /&gt;
-        /// <br/>            request result confirmed volume with extended accuracy
+        /// <br/>            request result confirmed volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("resultVolumeExt")]
         public long? ResultVolumeExt { get; set; } = default!;
 
         /// <summary>
-        /// source dealer login (for dealer transaction)
+        /// source dealer login (for dealer transaction) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourceLogin")]
         public long? SourceLogin { get; set; } = default!;
@@ -18032,25 +18044,25 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderTime? TypeTime { get; set; } = default!;
 
         /// <summary>
-        /// 1 lot = 10_000
+        /// 1 lot = 10_000 A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long Volume { get; set; } = default!;
 
         /// <summary>
-        /// current order volume
+        /// current order volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrent")]
         public long? VolumeCurrent { get; set; } = default!;
 
         /// <summary>
-        /// current order volume
+        /// current order volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeCurrentExt")]
         public long? VolumeCurrentExt { get; set; } = default!;
 
         /// <summary>
-        /// volume with extended accuracy, 1 lot = 100_000_000
+        /// volume with extended accuracy, 1 lot = 100_000_000 A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeExt")]
         public long? VolumeExt { get; set; } = default!;
@@ -18940,13 +18952,13 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Flags { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription record. Required when an existing record is updated.
+        /// Identifier of the subscription record. Required when an existing record is updated. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account the subscription belongs to.
+        /// Login of the account the subscription belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -18959,7 +18971,7 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5SubscriptionStatus? Status { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription configuration the account is subscribed to.
+        /// Identifier of the subscription configuration the account is subscribed to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("subscription")]
         public long? Subscription { get; set; } = default!;
@@ -19231,7 +19243,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Amount { get; set; } = default!;
 
         /// <summary>
-        /// Ticket of the balance deal through which the payment was made; zero when there was no payment.
+        /// Ticket of the balance deal through which the payment was made; zero when there was no payment. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("amountDeal")]
         public long? AmountDeal { get; set; } = default!;
@@ -19243,25 +19255,25 @@ namespace CPlugin.SaaSWebApi.Models
         public int? AmountDigits { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the action record. Required when an existing action is updated.
+        /// Identifier of the action record. Required when an existing action is updated. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public long? Id { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account the subscription belongs to.
+        /// Login of the account the subscription belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription record the action was performed on.
+        /// Identifier of the subscription record the action was performed on. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("record")]
         public long? Record { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription configuration the action was performed with.
+        /// Identifier of the subscription configuration the action was performed with. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("subscription")]
         public long? Subscription { get; set; } = default!;
@@ -19444,13 +19456,13 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the account.
+        /// Login of the account. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the subscription configuration.
+        /// Identifier of the subscription configuration. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("subscription")]
         public long? Subscription { get; set; } = default!;
@@ -19520,6 +19532,12 @@ namespace CPlugin.SaaSWebApi.Models
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.6.3.0 (NJsonSchema v11.5.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MT5Summary
     {
+
+        /// <summary>
+        /// Currency the profit figures of the record are expressed in.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
 
         /// <summary>
         /// Number of decimal places in the weighted average prices.
@@ -19606,25 +19624,25 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Symbol { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of client buy positions.
+        /// Total volume of client buy positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClients")]
         public long? VolumeBuyClients { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of client buy positions with extended precision.
+        /// Total volume of client buy positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeBuyClientsExt")]
         public long? VolumeBuyClientsExt { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of hedging buy positions.
+        /// Total volume of hedging buy positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverage")]
         public long? VolumeBuyCoverage { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of hedging buy positions with extended precision.
+        /// Total volume of hedging buy positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeBuyCoverageExt")]
         public long? VolumeBuyCoverageExt { get; set; } = default!;
@@ -19636,25 +19654,25 @@ namespace CPlugin.SaaSWebApi.Models
         public double? VolumeNet { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of client sell positions.
+        /// Total volume of client sell positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeSellClients")]
         public long? VolumeSellClients { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of client sell positions with extended precision.
+        /// Total volume of client sell positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeSellClientsExt")]
         public long? VolumeSellClientsExt { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of hedging sell positions.
+        /// Total volume of hedging sell positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverage")]
         public long? VolumeSellCoverage { get; set; } = default!;
 
         /// <summary>
-        /// Total volume of hedging sell positions with extended precision.
+        /// Total volume of hedging sell positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeSellCoverageExt")]
         public long? VolumeSellCoverageExt { get; set; } = default!;
@@ -19976,13 +19994,13 @@ namespace CPlugin.SaaSWebApi.Models
         public int? IeTimeout { get; set; } = default!;
 
         /// <summary>
-        /// instant execution max volume
+        /// instant execution max volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMax")]
         public long? IeVolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// instant execution max volume with extended accuracy
+        /// instant execution max volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ieVolumeMaxExt")]
         public long? IeVolumeMaxExt { get; set; } = default!;
@@ -20380,49 +20398,49 @@ namespace CPlugin.SaaSWebApi.Models
         public EnTradeMode? TradeMode { get; set; } = default!;
 
         /// <summary>
-        /// cumulative positions and orders limit
+        /// cumulative positions and orders limit A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimit")]
         public long? VolumeLimit { get; set; } = default!;
 
         /// <summary>
-        /// cumulative positions and orders limit with extended accuracy
+        /// cumulative positions and orders limit with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeLimitExt")]
         public long? VolumeLimitExt { get; set; } = default!;
 
         /// <summary>
-        /// maximal volume
+        /// maximal volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
         public long? VolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// maximal volume with extended accuracy
+        /// maximal volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMaxExt")]
         public long? VolumeMaxExt { get; set; } = default!;
 
         /// <summary>
-        /// minimal volume
+        /// minimal volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
         public long? VolumeMin { get; set; } = default!;
 
         /// <summary>
-        /// minimal volume with extended accuracy
+        /// minimal volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMinExt")]
         public long? VolumeMinExt { get; set; } = default!;
 
         /// <summary>
-        /// volume step
+        /// volume step A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStep")]
         public long? VolumeStep { get; set; } = default!;
 
         /// <summary>
-        /// volume step with extended accuracy
+        /// volume step with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeStepExt")]
         public long? VolumeStepExt { get; set; } = default!;
@@ -20727,13 +20745,13 @@ namespace CPlugin.SaaSWebApi.Models
         public EnTradeMode? TradeMode { get; set; } = default!;
 
         /// <summary>
-        /// Maximum trade volume, in MT5 volume units (1 lot = 10000 units).
+        /// Maximum trade volume, in MT5 volume units (1 lot = 10000 units). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMax")]
         public long? VolumeMax { get; set; } = default!;
 
         /// <summary>
-        /// Minimum trade volume, in MT5 volume units (1 lot = 10000 units).
+        /// Minimum trade volume, in MT5 volume units (1 lot = 10000 units). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volumeMin")]
         public long? VolumeMin { get; set; } = default!;
@@ -20912,7 +20930,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Introducing agent login.
+        /// Introducing agent login. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public long? Agent { get; set; } = default!;
@@ -20943,7 +20961,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? BalancePrevMonth { get; set; } = default!;
 
         /// <summary>
-        /// SSL certificate serial number (read-only).
+        /// SSL certificate serial number (read-only). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("certSerialNumber")]
         public long? CertSerialNumber { get; set; } = default!;
@@ -20955,7 +20973,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? City { get; set; } = default!;
 
         /// <summary>
-        /// External CRM client ID.
+        /// External CRM client ID. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientID")]
         public long? ClientID { get; set; } = default!;
@@ -21127,7 +21145,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? LimitPositionsValue { get; set; } = default!;
 
         /// <summary>
-        /// User login (identity, read-only).
+        /// User login (identity, read-only). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -21230,7 +21248,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Introducing agent login.
+        /// Introducing agent login. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public long? Agent { get; set; } = default!;
@@ -21242,7 +21260,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? City { get; set; } = default!;
 
         /// <summary>
-        /// External CRM client ID.
+        /// External CRM client ID. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientID")]
         public long? ClientID { get; set; } = default!;
@@ -21326,7 +21344,7 @@ namespace CPlugin.SaaSWebApi.Models
         public int? Leverage { get; set; } = default!;
 
         /// <summary>
-        /// Account login to create. Omit or send zero to let the trade server allocate one.
+        /// Account login to create. Omit or send zero to let the trade server allocate one. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -21527,7 +21545,7 @@ namespace CPlugin.SaaSWebApi.Models
         public MT5Result? Code { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account the result belongs to.
+        /// Login of the account the result belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -21631,7 +21649,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Introducing agent login.
+        /// Introducing agent login. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent")]
         public long? Agent { get; set; } = default!;
@@ -21643,7 +21661,7 @@ namespace CPlugin.SaaSWebApi.Models
         public string? City { get; set; } = default!;
 
         /// <summary>
-        /// External CRM client ID.
+        /// External CRM client ID. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientID")]
         public long? ClientID { get; set; } = default!;
@@ -21778,7 +21796,7 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the account to change.
+        /// Login of the account to change. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -22581,7 +22599,7 @@ namespace CPlugin.SaaSWebApi.Models
         public double? Balance { get; set; } = default!;
 
         /// <summary>
-        /// Login of the account whose data is synchronised.
+        /// Login of the account whose data is synchronised. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -22734,7 +22752,7 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Login of the account the hypothetical order would be placed on.
+        /// Login of the account the hypothetical order would be placed on. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("login")]
         public long? Login { get; set; } = default!;
@@ -22759,7 +22777,7 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderType? Type { get; set; } = default!;
 
         /// <summary>
-        /// Order volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one.
+        /// Order volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
@@ -22882,7 +22900,7 @@ namespace CPlugin.SaaSWebApi.Models
         public OrderType? Type { get; set; } = default!;
 
         /// <summary>
-        /// Position volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one.
+        /// Position volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("volume")]
         public long? Volume { get; set; } = default!;
@@ -23114,6 +23132,9 @@ namespace CPlugin.SaaSWebApi.Models
     public partial class UInt64ApiResponse
     {
 
+        /// <summary>
+        /// A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public long? Data { get; set; } = default!;
 

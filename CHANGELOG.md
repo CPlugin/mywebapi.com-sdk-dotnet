@@ -2,6 +2,25 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.12.0 (2026-12-18)
+
+The MT5 exposure and summary calls can now report in a currency of your choice. The service description was brought up to date; 64-bit ids keep the `long` type you already use.
+
+### Breaking
+
+- **A new optional `currency` parameter sits before `CallOptions`** in `ExposureGetAsync(symbol, currency, options)`, `ExposureGetAllAsync(currency, options)`, `SummaryGetAsync(symbol, currency, options)` and `SummaryGetAllAsync(currency, options)` (MT5). Code that passes `CallOptions` by name or does not pass it is unaffected; code that passes it as the second positional argument of the first and third call, or the first of the other two, must name it (`options: opts`). Compiled code must be rebuilt.
+
+### Added
+
+- **Report currency** for the four MT5 calls above: `currency` is the currency code the figures are reported in; `null` (default) keeps the manager's current currency. `MT5Exposure` and `MT5Summary` have a new `Currency` property naming the currency of the figures.
+
+### Changed
+
+- **64-bit ids are still `long`.** The service now declares logins, tickets and deal or order ids as unsigned 64-bit numbers. The SDK keeps `long` (and `List<long>`, `long?`) for all of them: changing the type would break every caller. Values above `long.MaxValue` are not used by the trade platforms in practice. Other languages: a JavaScript reader is exact only up to 2^53 - 1.
+- The request timeout default of the MT5 `LicenseCheck` call is 10 seconds (was 15) to follow the service.
+- Documentation of the generated methods and types follows the current service wording: at most 1,000 ids per request, paging details always present on paged answers, an MT4 user record update answers `Conflict` when the record changed in the meantime, and others.
+- Authentication is unchanged: the SDK obtains a token by client credentials and sends `Authorization: Bearer <token>` as before.
+
 ## 0.11.0
 
 You can now choose the text encoding of the 8-bit strings that MT4 v2 calls read and write. No existing signature changed. One default changed: a client configured without an environment now talks to production — see **Breaking**.
