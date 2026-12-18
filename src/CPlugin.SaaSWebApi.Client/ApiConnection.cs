@@ -34,17 +34,21 @@ internal sealed class ApiConnection
     internal const string RequestTimeoutHeader = "X-Request-Timeout";
     internal const string AppliedTimeoutHeader = "X-Request-Timeout-Applied";
     internal const string OutcomeHeader = "X-Request-Outcome";
+    internal const string Mt4TextEncodingHeader = "X-MT4-Text-Encoding";
 
     private readonly HttpClient _http;
     private readonly TimeSpan? _timeout;
     private readonly TimeSpan? _defaultRequestTimeout;
+    private readonly string? _defaultMt4TextEncoding;
 
     /// <param name="http">Authenticated HttpClient. Its own <see cref="HttpClient.Timeout"/> still
     /// applies — the SDK's clients set it to infinite and rely on <paramref name="timeout"/>.</param>
     /// <param name="timeout">Minimum client-side wait per request; null — no deadline of our own.</param>
     /// <param name="defaultRequestTimeout">Client-wide server deadline, used when a call sets none.</param>
-    public ApiConnection(HttpClient http, TimeSpan? timeout = null, TimeSpan? defaultRequestTimeout = null)
+    /// <param name="mt4TextEncoding">Client-wide <c>X-MT4-Text-Encoding</c>, sent on operations that accept it when a call sets none.</param>
+    public ApiConnection(HttpClient http, TimeSpan? timeout = null, TimeSpan? defaultRequestTimeout = null, string? mt4TextEncoding = null)
     {
+        _defaultMt4TextEncoding = string.IsNullOrEmpty(mt4TextEncoding) ? null : mt4TextEncoding;
         _http = http ?? throw new ArgumentNullException(nameof(http));
         _timeout = timeout;
         _defaultRequestTimeout = defaultRequestTimeout is { } d
@@ -67,7 +71,7 @@ internal sealed class ApiConnection
     /// </remarks>
     public async Task<ApiResponse<TEnv>> SendAsync<TEnv>(
         HttpMethod method, string relativeUrl, object? body, CallOptions? options, CancellationToken ct,
-        double? defaultRequestTimeoutSeconds = null)
+        double? defaultRequestTimeoutSeconds = null, bool acceptsMt4TextEncoding = false)
     {
         // * CallOptions.CancellationToken wins over the positional token when set —
         //   generated methods always pass `default` positionally.
@@ -88,6 +92,16 @@ internal sealed class ApiConnection
             req.Headers.TryAddWithoutValidation("Idempotency-Key", options!.IdempotencyKey);
         if (requested is { } rt)
             req.Headers.TryAddWithoutValidation(RequestTimeoutHeader, FormatSeconds(rt));
+
+        // * Only an operation that declares the header gets it (the MT4 v2 surface; MT5 and v1 ignore it),
+        //   per-call value over the client-wide one. The name is not validated here: the server answers
+        //   Validation for an empty or unsupported one and there is no fallback to guess.
+        if (acceptsMt4TextEncoding)
+        {
+            var encoding = options?.Mt4TextEncoding ?? _defaultMt4TextEncoding;
+            if (encoding is not null)
+                req.Headers.TryAddWithoutValidation(Mt4TextEncodingHeader, encoding);
+        }
 
         using var deadline = Deadline.Start(ClientTimeout(_timeout, serverDeadline), token);
         try

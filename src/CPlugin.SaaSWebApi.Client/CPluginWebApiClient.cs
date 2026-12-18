@@ -98,7 +98,7 @@ public sealed class CPluginWebApiClient : IDisposable
         }
 
         _timeout = options.Timeout;
-        _connection = new ApiConnection(_apiHttp, options.Timeout, options.RequestTimeout);
+        _connection = new ApiConnection(_apiHttp, options.Timeout, options.RequestTimeout, options.Mt4TextEncoding);
         Realtime = new RealtimeAccessor(this);
     }
 
@@ -112,7 +112,8 @@ public sealed class CPluginWebApiClient : IDisposable
         ClientAccessTokenProvider? tokenProvider,
         string? staticToken,
         TimeSpan timeout,
-        TimeSpan? requestTimeout)
+        TimeSpan? requestTimeout,
+        string? mt4TextEncoding = null)
     {
         _apiHttp = apiHttp ?? throw new ArgumentNullException(nameof(apiHttp));
         ApiBaseUrl = apiBaseUrl;
@@ -121,7 +122,7 @@ public sealed class CPluginWebApiClient : IDisposable
         StaticToken = staticToken;
         _owned = Array.Empty<IDisposable>();
         _timeout = timeout;
-        _connection = new ApiConnection(_apiHttp, timeout, requestTimeout);
+        _connection = new ApiConnection(_apiHttp, timeout, requestTimeout, mt4TextEncoding);
         Realtime = new RealtimeAccessor(this);
     }
 

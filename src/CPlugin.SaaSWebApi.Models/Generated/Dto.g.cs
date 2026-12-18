@@ -17677,13 +17677,13 @@ namespace CPlugin.SaaSWebApi.Models
     {
 
         /// <summary>
-        /// Address of the proxy server, up to 64 characters.
+        /// Address of the proxy server as host:port (IPv6 in brackets), up to 63 characters; a public address only.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("address")]
         public string? Address { get; set; } = default!;
 
         /// <summary>
-        /// Authentication string of the proxy server, up to 64 characters.
+        /// Authentication string of the proxy server, up to 63 characters.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("auth")]
         public string? Auth { get; set; } = default!;

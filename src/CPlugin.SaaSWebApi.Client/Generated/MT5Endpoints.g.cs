@@ -235,9 +235,12 @@ public sealed partial class MT5Endpoints
     /// rescaling.
     /// 
     /// &lt;br&gt;
-    /// `from` and `to` are optional: without `from` the window starts at
-    /// the beginning of the history, without `to` it ends at the current server
-    /// time. `limit` is 0 by default and returns the whole window; a positive value
+    /// `from` and `to` are optional: without `to` the window ends at the
+    /// current server time, without `from` it starts 366 days before the end. A window
+    /// longer than 366 days, or one whose `from` is later than `to`, is refused as
+    /// invalid: read longer history a year at a time. The start is moved back to the
+    /// beginning of its bar, so the first bar covers its whole period, not only the minutes
+    /// after `from`. `limit` is 0 by default and returns the whole window; a positive value
     /// caps the returned bars and sets `truncated`. There is no pagination: to read
     /// further, repeat the request with `from` moved past the last returned bar.
     /// 
@@ -252,7 +255,7 @@ public sealed partial class MT5Endpoints
     /// </remarks>
     /// <param name="symbol">Symbol name the chart data is requested for.</param>
     /// <param name="period">Bar period: M1, M5, M15, M30, H1, H4 or D1. Defaults to M1.</param>
-    /// <param name="from">Window start, as a trading time of the trade server. Optional — the beginning of the history when omitted.</param>
+    /// <param name="from">Window start, as a trading time of the trade server. Optional — 366 days before the end when omitted; moved back to the start of its bar.</param>
     /// <param name="to">Window end, as a trading time of the trade server. Optional — the current server time when omitted.</param>
     /// <param name="limit">Maximum number of bars returned; 0 means no limit. Defaults to 0.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -902,6 +905,10 @@ public sealed partial class MT5Endpoints
     /// that says so. The command is a request to the plugin, not a stored record: whether it is safe
     /// to repeat is decided by the plugin.
     /// 
+    /// A plugin can do anything the trade server allows, including changing balances and orders, so
+    /// the call needs the sensitive-settings update permission. The data is limited to 1 MiB
+    /// (1,048,576 bytes); a larger request is refused as invalid before anything is sent.
+    /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
     /// <param name="body">Data to send.</param>
@@ -947,14 +954,16 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the daily reports of every account in the groups matching the mask, for the
     /// requested period, with the positions and pending orders open at the end of each day.
-    /// The result is not paginated: the whole set is returned at once. Times are seconds since
+    /// The result is not paginated: the whole set is returned at once, so the window is limited
+    /// to 31 days: `from` is required, `to` defaults to the current server time, and a
+    /// missing start, a longer window or a start later than the end is refused as invalid. Times are seconds since
     /// 01.01.1970 as the trade server counts them.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — one group, several comma-separated groups, or a mask with `*` (any value) and `!` (exception), for example `demo*,!demoforex`.</param>
-    /// <param name="from">Window start in seconds since 01.01.1970; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end in seconds since 01.01.1970; omitted means no upper bound.</param>
+    /// <param name="from">Window start in seconds since 01.01.1970; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end in seconds since 01.01.1970; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Daily>> DailyRequestByGroupAsync(string mask, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -973,14 +982,16 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the daily reports of the listed accounts for the requested period, with the
     /// positions and pending orders open at the end of each day. The logins travel in the request
-    /// body; a request without logins is rejected as invalid input. Times are seconds since
+    /// body; a request without logins, or with more than 1,000, is rejected as invalid input. The
+    /// window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused as invalid. Times are seconds since
     /// 01.01.1970 as the trade server counts them.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="body">Logins of the accounts to read.</param>
-    /// <param name="from">Window start in seconds since 01.01.1970; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end in seconds since 01.01.1970; omitted means no upper bound.</param>
+    /// <param name="from">Window start in seconds since 01.01.1970; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end in seconds since 01.01.1970; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Daily>> DailyRequestByLoginsAsync(IReadOnlyList<long> body, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -1025,14 +1036,16 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the daily reports of every account in the groups matching the mask, for the
     /// requested period, without the positions and pending orders open at the end of each day.
-    /// The result is not paginated: the whole set is returned at once. Times are seconds since
+    /// The result is not paginated: the whole set is returned at once, so the window is limited
+    /// to 31 days: `from` is required, `to` defaults to the current server time, and a
+    /// missing start, a longer window or a start later than the end is refused as invalid. Times are seconds since
     /// 01.01.1970 as the trade server counts them.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — one group, several comma-separated groups, or a mask with `*` (any value) and `!` (exception), for example `demo*,!demoforex`.</param>
-    /// <param name="from">Window start in seconds since 01.01.1970; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end in seconds since 01.01.1970; omitted means no upper bound.</param>
+    /// <param name="from">Window start in seconds since 01.01.1970; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end in seconds since 01.01.1970; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Daily>> DailyRequestLightByGroupAsync(string mask, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -1051,14 +1064,16 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the daily reports of the listed accounts for the requested period, without the
     /// positions and pending orders open at the end of each day. The logins travel in the request
-    /// body; a request without logins is rejected as invalid input. Times are seconds since
+    /// body; a request without logins, or with more than 1,000, is rejected as invalid input. The
+    /// window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused as invalid. Times are seconds since
     /// 01.01.1970 as the trade server counts them.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="body">Logins of the accounts to read.</param>
-    /// <param name="from">Window start in seconds since 01.01.1970; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end in seconds since 01.01.1970; omitted means no upper bound.</param>
+    /// <param name="from">Window start in seconds since 01.01.1970; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end in seconds since 01.01.1970; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Daily>> DailyRequestLightByLoginsAsync(IReadOnlyList<long> body, long? @from = null, long? @to = null, CallOptions? options = null)
@@ -1290,18 +1305,20 @@ public sealed partial class MT5Endpoints
     /// <summary>List deals by group</summary>
     /// <remarks>
     /// Returns deals for all logins in groups matching the mask, ordered by Deal ID ascending.
-    /// Both window bounds are optional: without them the whole history since 01.01.1970 is
-    /// read. Use the cursor for the next page; a cursor that was not issued by this
+    /// Use the cursor for the next page; a cursor that was not issued by this
     /// call is answered as a `Validation` error. `limit` is optional and
     /// must be between 1 and 5000.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — exact group name or a wildcard like "real\*".</param>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
-    /// <param name="from">Window start; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end; omitted means no upper bound.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<Page<MT5Deal>> DealRequestByGroupAsync(string mask, int? limit = null, string? cursor = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -1322,13 +1339,16 @@ public sealed partial class MT5Endpoints
     /// <remarks>
     /// Returns the deals of the accounts matching the group mask, limited to the given symbols,
     /// for the requested time window. Several symbols may be listed comma-separated.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask, several groups or a negation list.</param>
     /// <param name="symbol">One or more comma-separated symbols.</param>
-    /// <param name="from">Window start; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end; omitted means no upper bound.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Deal>> DealRequestByGroupSymbolAsync(string mask, string symbol, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -1346,12 +1366,15 @@ public sealed partial class MT5Endpoints
     /// <summary>Deals by a list of logins</summary>
     /// <remarks>
     /// Returns the deals of several accounts in one call, for the requested time window.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid. At most 1,000 logins may be named in one request.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Account logins to read.</param>
-    /// <param name="from">Window start; omitted means 01.01.1970.</param>
-    /// <param name="to">Window end; omitted means no upper bound.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Deal>> DealRequestByLoginsAsync(IReadOnlyList<long>? logins = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -1370,15 +1393,18 @@ public sealed partial class MT5Endpoints
     /// <summary>Deals of several accounts by symbol</summary>
     /// <remarks>
     /// Returns the deals of the given symbol for the given accounts within a time window, read
-    /// from the trade server. Omitted bounds mean the whole history. The result is not paginated:
+    /// from the trade server. The result is not paginated:
     /// the whole window is returned at once.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid. At most 1,000 logins may be named in one request.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol name.</param>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
-    /// <param name="from">Window start; omit to start from 01.01.1970.</param>
-    /// <param name="to">Window end; omit to take everything up to the newest record.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Deal>> DealRequestByLoginsSymbolAsync(string symbol, IReadOnlyList<long>? logins = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -2364,14 +2390,16 @@ public sealed partial class MT5Endpoints
     /// <summary>Order history by group</summary>
     /// <remarks>
     /// Returns the orders of every login in the groups matching the mask within a time
-    /// window. Omitted bounds mean the whole history: from 01.01.1970 to the latest
-    /// moment. The result is not paginated: the whole window is returned at once.
+    /// window. The result is not paginated: the whole window is returned at once.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — one group, several comma-separated groups, or a mask with `*` (any value) and `!` (exception), for example `demo*,!demoforex`.</param>
-    /// <param name="from">Window start; omit to start from 01.01.1970.</param>
-    /// <param name="to">Window end; omit to take everything up to the newest order.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Order>> HistoryRequestByGroupAsync(string mask, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -2389,15 +2417,17 @@ public sealed partial class MT5Endpoints
     /// <summary>Order history by group and symbol</summary>
     /// <remarks>
     /// Returns the history orders of the given symbol for every login in the groups matching the
-    /// mask, within a time window. Omitted bounds mean the whole history: from 01.01.1970 to the
-    /// newest record. The result is not paginated: the whole window is returned at once.
+    /// mask, within a time window. The result is not paginated: the whole window is returned at once.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="mask">Group mask — one group, several comma-separated groups, or a mask with `*` (any value) and `!` (exception), for example `demo*,!demoforex`.</param>
     /// <param name="symbol">Symbol name.</param>
-    /// <param name="from">Window start; omit to start from 01.01.1970.</param>
-    /// <param name="to">Window end; omit to take everything up to the newest record.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Order>> HistoryRequestByGroupSymbolAsync(string mask, string symbol, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -2414,15 +2444,17 @@ public sealed partial class MT5Endpoints
 
     /// <summary>Order history of several accounts</summary>
     /// <remarks>
-    /// Returns the history orders of the given accounts within a time window. Omitted bounds mean
-    /// the whole history: from 01.01.1970 to the newest record. The result is not paginated: the
-    /// whole window is returned at once.
+    /// Returns the history orders of the given accounts within a time window. The result is not
+    /// paginated: the whole window is returned at once.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid. At most 1,000 logins may be named in one request.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
-    /// <param name="from">Window start; omit to start from 01.01.1970.</param>
-    /// <param name="to">Window end; omit to take everything up to the newest record.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Order>> HistoryRequestByLoginsAsync(IReadOnlyList<long>? logins = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -2441,15 +2473,17 @@ public sealed partial class MT5Endpoints
     /// <summary>Order history of several accounts by symbol</summary>
     /// <remarks>
     /// Returns the history orders of the given symbol for the given accounts within a time
-    /// window. Omitted bounds mean the whole history: from 01.01.1970 to the newest record. The
-    /// result is not paginated: the whole window is returned at once.
+    /// window. The result is not paginated: the whole window is returned at once.
+    /// The window is limited to 31 days: `from` is required, `to` defaults to the current
+    /// server time, and a missing start, a longer window or a start later than the end is refused
+    /// as invalid. At most 1,000 logins may be named in one request.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
     /// </remarks>
     /// <param name="symbol">Symbol name.</param>
     /// <param name="logins">Account logins, repeated as `logins=…&amp;logins=…` query parameters.</param>
-    /// <param name="from">Window start; omit to start from 01.01.1970.</param>
-    /// <param name="to">Window end; omit to take everything up to the newest record.</param>
+    /// <param name="from">Window start; required; the window is limited to 31 days.</param>
+    /// <param name="to">Window end; omitted means the current server time.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT5Order>> HistoryRequestByLoginsSymbolAsync(string symbol, IReadOnlyList<long>? logins = null, DateTimeOffset? @from = null, DateTimeOffset? @to = null, CallOptions? options = null)
@@ -4196,8 +4230,13 @@ public sealed partial class MT5Endpoints
     /// They take effect on the next connection: a connection that is already established keeps the
     /// route it was opened with.
     /// 
-    /// The address and the authentication string are limited to 63 characters each; a longer value
-    /// is refused as invalid. The authentication string is never returned by any read.
+    /// The address is `host:port` (an IPv6 address in brackets, `[2001:db8::1]:1080`) and
+    /// must be a public address: a host name is resolved when the call is made, and an address in a
+    /// private, loopback, link-local or reserved range is refused as invalid. It is required while the
+    /// proxy is enabled; an empty address with the proxy disabled clears it. The protocol is one of the
+    /// listed names, never a number. The address and the authentication string are limited to 63
+    /// characters each; a longer value is refused as invalid. The authentication string is never
+    /// returned by any read.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
     /// </remarks>
@@ -5651,7 +5690,8 @@ public sealed partial class MT5Endpoints
     /// saying the history is not synchronized — such a request may be repeated later.
     /// 
     /// &lt;br&gt;
-    /// The window is limited to one day and the answer to one million ticks, because the whole
+    /// The window is limited to one day, `from` must not be later than `to`, and the
+    /// answer is limited to one million ticks, because the whole
     /// history of that window is materialised by the trade server interface before the
     /// `limit` is applied. Ask for a day at a time and continue from the last tick returned;
     /// a longer window is refused rather than served at the risk of the service's memory.
@@ -5771,8 +5811,10 @@ public sealed partial class MT5Endpoints
     /// &lt;br&gt;
     /// `from` is required — ticks are far denser than bars, and a window without a
     /// start would scan the whole stored history. `to` is optional and defaults to
-    /// the current server time. `limit` is 0 by default and returns the whole window;
-    /// a positive value caps the returned ticks and sets `truncated`. There is no
+    /// the current server time. The window is limited to one day and `from` must not
+    /// be later than `to`; otherwise the call is refused as invalid. `limit` is 0
+    /// by default and returns the whole window; a positive value, at most 1,000,000, caps the
+    /// returned ticks and sets `truncated`. There is no
     /// pagination: to read further, repeat the request with `from` moved past the last
     /// returned tick.
     /// 

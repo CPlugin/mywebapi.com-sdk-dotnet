@@ -184,7 +184,7 @@ public static class ServiceCollectionExtensions
                     opts.ClientId!, opts.ClientSecret!, opts.Scopes);
             }
 
-            return new CPluginWebApiClient(http, apiBase, authority, provider, opts.Token, opts.Timeout, opts.RequestTimeout);
+            return new CPluginWebApiClient(http, apiBase, authority, provider, opts.Token, opts.Timeout, opts.RequestTimeout, opts.Mt4TextEncoding);
         });
 
         return services;
