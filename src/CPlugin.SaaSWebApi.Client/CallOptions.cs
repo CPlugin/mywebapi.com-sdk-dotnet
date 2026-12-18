@@ -36,6 +36,16 @@ public sealed class CallOptions
     /// maintenance 60 s; each method's documentation names its own). The client waits for the
     /// answer 30 s longer than this, whatever <see cref="CPluginWebApiClientOptions.Timeout"/> says.</remarks>
     /// <exception cref="ArgumentOutOfRangeException">Outside 1–300 s.</exception>
+    /// <summary>Text encoding of the 8-bit strings one MT4 v2 call reads and writes, for example
+    /// <c>windows-1251</c> or <c>utf-8</c>, sent as the <c>X-MT4-Text-Encoding</c> header.</summary>
+    /// <remarks>Null - <see cref="CPluginWebApiClientOptions.Mt4TextEncoding"/>, or else the codec the
+    /// trade platform connection is configured with. The choice applies to this call only, in both
+    /// directions. Only MT4 v2 operations send it: MT5 and v1 calls never carry the header. The SDK does
+    /// not check the name: an empty or unsupported one (UTF-16 and UTF-32 included) is answered by the
+    /// server with <see cref="ApiErrorCodes.Validation"/>. The header is part of the idempotency
+    /// fingerprint, so the same <see cref="IdempotencyKey"/> with another encoding is a <c>Conflict</c>.</remarks>
+    public string? Mt4TextEncoding { get; init; }
+
     public TimeSpan? RequestTimeout
     {
         get => _requestTimeout;

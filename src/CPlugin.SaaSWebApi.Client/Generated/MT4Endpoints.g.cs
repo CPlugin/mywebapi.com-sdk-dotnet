@@ -36,6 +36,8 @@ public sealed partial class MT4Endpoints
     /// treat "missing from response" as "diff = 0".
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="logins">Account logins (repeat query parameter)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -46,7 +48,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4BalanceDiffListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BalanceDiffListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4BalanceDiff>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4BalanceDiff>();
     }
@@ -66,6 +68,8 @@ public sealed partial class MT4Endpoints
     /// effect).
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -73,7 +77,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4BalanceDiff?> AdmBalanceCheckByLoginAsync(int login, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/AdmBalanceCheck/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4BalanceDiffApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BalanceDiffApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -95,6 +99,8 @@ public sealed partial class MT4Endpoints
     /// response was lost on the wire.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="logins">Account logins to fix (repeat query parameter)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -105,7 +111,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -134,6 +140,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="ticket">Order ticket (path)</param>
     /// <param name="body">The fields to change; an omitted one keeps its server value. `order` is ignored — the path is the source of truth.</param>
@@ -142,7 +150,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Trade?> AdmTradeRecordModifyAsync(int ticket, MT4TradeUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/AdmTradeRecordModify/{ticket.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -163,6 +171,8 @@ public sealed partial class MT4Endpoints
     /// failures.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="orders">Order tickets to delete (repeat the query              parameter — must be non-empty)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -173,7 +183,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (orders is not null) foreach (var v in orders) qs.Add("orders=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -188,6 +198,8 @@ public sealed partial class MT4Endpoints
     /// groups can return substantial payloads.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Account group name (max 16 chars)</param>
     /// <param name="openOnly">If true, only open trades are returned. Defaults to true.</param>
@@ -199,7 +211,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (openOnly is not null) qs.Add("openOnly=" + (openOnly.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -220,6 +232,8 @@ public sealed partial class MT4Endpoints
     /// payloads — pair with `Idempotency-Key` on retry.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Account group name (max 16 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -227,7 +241,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4User>> AdmUsersRequestSafeAsync(string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/AdmUsersRequestSafe/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -242,6 +256,8 @@ public sealed partial class MT4Endpoints
     /// Read-only operation.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="mode">Backup mode selector (0 = daily, 1 = weekly — server-defined)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -249,7 +265,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4BackupInfo>> BackupInfoOrdersAsync(int mode, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/BackupInfoOrders/{mode.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4BackupInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BackupInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4BackupInfo>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4BackupInfo>();
     }
@@ -268,6 +284,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="mode">Backup mode selector (0 = daily, 1 = weekly — server-defined)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -275,7 +293,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4BackupInfo>> BackupInfoUsersAsync(int mode, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/BackupInfoUsers/{mode.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4BackupInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BackupInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4BackupInfo>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4BackupInfo>();
     }
@@ -291,6 +309,8 @@ public sealed partial class MT4Endpoints
     /// restoring is `BackupRestoreOrders`, a separate destructive call.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="file">Backup file name (from `BackupInfoOrders`)</param>
     /// <param name="request">Filter request string (empty = all orders)</param>
@@ -304,7 +324,7 @@ public sealed partial class MT4Endpoints
         if (request is not null) qs.Add("request=" + Uri.EscapeDataString(request));
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -330,6 +350,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="file">Backup file name (from `BackupInfoUsers`)</param>
     /// <param name="request">Filter request string (empty = all users)</param>
@@ -343,7 +365,7 @@ public sealed partial class MT4Endpoints
         if (request is not null) qs.Add("request=" + Uri.EscapeDataString(request));
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -363,6 +385,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Array of trades to restore (1..10000 records)</param>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
@@ -374,7 +398,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeRestoreResultListApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeRestoreResultListApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4TradeRestoreResult>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4TradeRestoreResult>();
     }
@@ -410,6 +434,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Array of users to restore (1..10000 records)</param>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
@@ -421,7 +447,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -446,6 +472,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="ipFrom">Lower bound of the rule to delete</param>
     /// <param name="ipTo">Upper bound of the rule to delete</param>
@@ -460,7 +488,7 @@ public sealed partial class MT4Endpoints
         if (ipTo is not null) qs.Add("ipTo=" + ipTo.Value.ToString(CultureInfo.InvariantCulture));
         if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -476,6 +504,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="server">Server name of the entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -486,7 +516,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("server=" + Uri.EscapeDataString(server));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -502,6 +532,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="name">Name of the feeder to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -512,7 +544,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -528,6 +560,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="id">Stable internal Id of the gateway-account entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -538,7 +572,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (id is not null) qs.Add("id=" + id.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -554,6 +588,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="source">Source of the markup rule to delete</param>
     /// <param name="symbol">Symbol of the markup rule to delete</param>
@@ -566,7 +602,7 @@ public sealed partial class MT4Endpoints
         qs.Add("source=" + Uri.EscapeDataString(source));
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -582,6 +618,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="name">Name of the gateway rule to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -592,7 +630,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -608,6 +646,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="year">Year of the entry to delete</param>
     /// <param name="month">Month of the entry to delete</param>
@@ -626,7 +666,7 @@ public sealed partial class MT4Endpoints
         if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
         if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -642,6 +682,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="company">Company name of the LiveUpdate entry to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -652,7 +694,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("company=" + Uri.EscapeDataString(company));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -668,6 +710,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Login of the manager account to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -678,7 +722,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (login is not null) qs.Add("login=" + login.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -694,6 +738,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Name of the symbol to delete</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -704,7 +750,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -720,6 +766,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="server">Server name of the sync rule to delete</param>
     /// <param name="login">Login of the sync rule to delete</param>
@@ -732,7 +780,7 @@ public sealed partial class MT4Endpoints
         qs.Add("server=" + Uri.EscapeDataString(server));
         qs.Add("login=" + Uri.EscapeDataString(login));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -750,6 +798,8 @@ public sealed partial class MT4Endpoints
     /// page boundary between two equal-range rules does not drop the second.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -762,7 +812,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4AccessListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4AccessListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -777,13 +827,15 @@ public sealed partial class MT4Endpoints
     /// treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4Backup?> CfgRequestBackupAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestBackup";
-        var result = await _connection.SendAsync<MT4BackupApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BackupApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -801,13 +853,15 @@ public sealed partial class MT4Endpoints
     /// change common settings but not read the server's infrastructure can still use it.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4Common?> CfgRequestCommonAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestCommon";
-        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -823,6 +877,8 @@ public sealed partial class MT4Endpoints
     /// Internal Reserved padding and the Next pointer chain are dropped.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -835,7 +891,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4DataServerListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4DataServerListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -851,6 +907,8 @@ public sealed partial class MT4Endpoints
     /// NewsLangId. The answer can contain that credential, so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -863,7 +921,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4FeederListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4FeederListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -880,6 +938,8 @@ public sealed partial class MT4Endpoints
     /// The answer can contain that credential, so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -892,7 +952,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4GatewayAccountListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayAccountListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -909,6 +969,8 @@ public sealed partial class MT4Endpoints
     /// make a page boundary skip rows.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -921,7 +983,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4GatewayMarkupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayMarkupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -937,6 +999,8 @@ public sealed partial class MT4Endpoints
     /// by the routing fields, so two rules that share a name are both returned.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -949,7 +1013,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4GatewayRuleListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayRuleListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -966,13 +1030,15 @@ public sealed partial class MT4Endpoints
     /// response. Typical group counts are small, so no pagination is needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Group>> CfgRequestGroupAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestGroup";
-        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Group>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Group>();
     }
@@ -994,6 +1060,8 @@ public sealed partial class MT4Endpoints
     /// rows even inside same-(date,From) clusters.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -1006,7 +1074,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4HolidayListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4HolidayListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1022,6 +1090,8 @@ public sealed partial class MT4Endpoints
     /// for tractability; a dedicated per-file endpoint will follow.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -1034,7 +1104,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4LiveUpdateListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4LiveUpdateListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1049,6 +1119,8 @@ public sealed partial class MT4Endpoints
     /// rights, and the platform's unused and reserved blocks.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -1061,7 +1133,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4ManagerRightsListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ManagerRightsListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1076,13 +1148,15 @@ public sealed partial class MT4Endpoints
     /// `PluginParamGet` in one round-trip.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4PluginParam>> CfgRequestPluginAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestPlugin";
-        var result = await _connection.SendAsync<MT4PluginParamListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4PluginParamListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4PluginParam>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4PluginParam>();
     }
@@ -1096,13 +1170,15 @@ public sealed partial class MT4Endpoints
     /// structure. Pair with `Idempotency-Key` on retry.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4SymbolConfig>> CfgRequestSymbolAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestSymbol";
-        var result = await _connection.SendAsync<MT4SymbolConfigListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4SymbolConfig>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolConfig>();
     }
@@ -1116,6 +1192,8 @@ public sealed partial class MT4Endpoints
     /// list element.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1123,7 +1201,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolConfig?> CfgRequestSymbolBySymbolAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestSymbol/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1140,13 +1218,15 @@ public sealed partial class MT4Endpoints
     /// mutator expects.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4SymbolGroup>> CfgRequestSymbolGroupAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestSymbolGroup";
-        var result = await _connection.SendAsync<MT4SymbolGroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolGroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4SymbolGroup>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolGroup>();
     }
@@ -1164,6 +1244,8 @@ public sealed partial class MT4Endpoints
     /// so treat it as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -1176,7 +1258,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4SyncListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SyncListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1193,13 +1275,15 @@ public sealed partial class MT4Endpoints
     /// are not surfaced.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4ServerTime?> CfgRequestTimeAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgRequestTime";
-        var result = await _connection.SendAsync<MT4ServerTimeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ServerTimeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1216,6 +1300,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="ipFrom">Lower bound of the rule to move</param>
     /// <param name="ipTo">Upper bound of the rule to move</param>
@@ -1232,7 +1318,7 @@ public sealed partial class MT4Endpoints
         if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1248,6 +1334,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="server">Server name of the entry to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
@@ -1260,7 +1348,7 @@ public sealed partial class MT4Endpoints
         qs.Add("server=" + Uri.EscapeDataString(server));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1276,6 +1364,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="name">Name of the feeder to move</param>
     /// <param name="shift">Relative displacement (positive = down, negative = up)</param>
@@ -1288,7 +1378,7 @@ public sealed partial class MT4Endpoints
         qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1304,6 +1394,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="id">Stable internal Id of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1316,7 +1408,7 @@ public sealed partial class MT4Endpoints
         if (id is not null) qs.Add("id=" + id.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1332,6 +1424,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="source">Source of the rule to move</param>
     /// <param name="symbol">Symbol of the rule to move</param>
@@ -1346,7 +1440,7 @@ public sealed partial class MT4Endpoints
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1362,6 +1456,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="name">Name of the rule to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1374,7 +1470,7 @@ public sealed partial class MT4Endpoints
         qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1390,6 +1486,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Name of the group to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1402,7 +1500,7 @@ public sealed partial class MT4Endpoints
         qs.Add("group=" + Uri.EscapeDataString(group));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1418,6 +1516,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="year">Year of the entry to move</param>
     /// <param name="month">Month of the entry to move</param>
@@ -1438,7 +1538,7 @@ public sealed partial class MT4Endpoints
         if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1454,6 +1554,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="company">Company name of the entry to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1466,7 +1568,7 @@ public sealed partial class MT4Endpoints
         qs.Add("company=" + Uri.EscapeDataString(company));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1482,6 +1584,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Login of the manager account to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1494,7 +1598,7 @@ public sealed partial class MT4Endpoints
         if (login is not null) qs.Add("login=" + login.Value.ToString(CultureInfo.InvariantCulture));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1530,6 +1634,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="file">Plugin DLL file name of the entry to move (native `file`)</param>
     /// <param name="name">Plugin display name, when several entries share the file name</param>
@@ -1544,7 +1650,7 @@ public sealed partial class MT4Endpoints
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1560,6 +1666,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Name of the symbol to move</param>
     /// <param name="shift">Relative displacement</param>
@@ -1572,7 +1680,7 @@ public sealed partial class MT4Endpoints
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1588,6 +1696,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="server">Server name of the sync rule to move</param>
     /// <param name="login">Login of the sync rule to move</param>
@@ -1602,7 +1712,7 @@ public sealed partial class MT4Endpoints
         qs.Add("login=" + Uri.EscapeDataString(login));
         if (shift is not null) qs.Add("shift=" + shift.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1624,6 +1734,8 @@ public sealed partial class MT4Endpoints
     /// anything is written.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="ipFrom">Current lower bound of the rule to update</param>
@@ -1639,7 +1751,7 @@ public sealed partial class MT4Endpoints
         if (ipTo is not null) qs.Add("ipTo=" + ipTo.Value.ToString(CultureInfo.InvariantCulture));
         if (action is not null) qs.Add("action=" + action.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4AccessApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4AccessApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1660,6 +1772,8 @@ public sealed partial class MT4Endpoints
     /// Echoes the merged `MT4Backup` in the response.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement backup configuration. Server-derived timestamps and the watch password are preserved.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1667,7 +1781,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Backup?> CfgUpdateBackupAsync(MT4Backup body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateBackup";
-        var result = await _connection.SendAsync<MT4BackupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4BackupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1690,6 +1804,8 @@ public sealed partial class MT4Endpoints
     /// affects every connected client.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Fields to change. Omitted fields keep their server value.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1697,7 +1813,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Common?> CfgUpdateCommonAsync(MT4CommonUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateCommon";
-        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1716,6 +1832,8 @@ public sealed partial class MT4Endpoints
     /// `[0, uint.MaxValue]`.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="server">Current server name of the entry to update</param>
@@ -1727,7 +1845,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("server=" + Uri.EscapeDataString(server));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4DataServerApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4DataServerApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1743,6 +1861,8 @@ public sealed partial class MT4Endpoints
     /// is preserved server-side.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Name` identifies the feeder.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1750,7 +1870,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Feeder?> CfgUpdateFeederAsync(MT4Feeder body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateFeeder";
-        var result = await _connection.SendAsync<MT4FeederApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4FeederApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1769,6 +1889,8 @@ public sealed partial class MT4Endpoints
     /// Echoes the merged `MT4GatewayAccount` in the response.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Id` identifies the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1776,7 +1898,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4GatewayAccount?> CfgUpdateGatewayAccountAsync(MT4GatewayAccount body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateGatewayAccount";
-        var result = await _connection.SendAsync<MT4GatewayAccountApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayAccountApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1793,6 +1915,8 @@ public sealed partial class MT4Endpoints
     /// padding is preserved.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Source`+`Symbol` identify the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1800,7 +1924,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4GatewayMarkup?> CfgUpdateGatewayMarkupAsync(MT4GatewayMarkup body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateGatewayMarkup";
-        var result = await _connection.SendAsync<MT4GatewayMarkupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayMarkupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1816,6 +1940,8 @@ public sealed partial class MT4Endpoints
     /// `ExeReserved` 25-int) are preserved server-side.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Name` identifies the rule.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1823,7 +1949,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4GatewayRule?> CfgUpdateGatewayRuleAsync(MT4GatewayRule body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateGatewayRule";
-        var result = await _connection.SendAsync<MT4GatewayRuleApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GatewayRuleApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1845,6 +1971,8 @@ public sealed partial class MT4Endpoints
     /// account in the group at once.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Group name plus the fields to change; omitted fields keep their server value</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1852,7 +1980,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> CfgUpdateGroupAsync(MT4GroupUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateGroup";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1871,6 +1999,8 @@ public sealed partial class MT4Endpoints
     /// and `Next` pointer are preserved.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="year">Current year of the entry to update</param>
@@ -1890,7 +2020,7 @@ public sealed partial class MT4Endpoints
         if (@from is not null) qs.Add("from=" + @from.Value.ToString(CultureInfo.InvariantCulture));
         if (symbol is not null) qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4HolidayApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4HolidayApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1908,6 +2038,8 @@ public sealed partial class MT4Endpoints
     /// server-side.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Company` identifies the entry.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1915,7 +2047,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4LiveUpdate?> CfgUpdateLiveUpdateAsync(MT4LiveUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateLiveUpdate";
-        var result = await _connection.SendAsync<MT4LiveUpdateApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4LiveUpdateApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1938,6 +2070,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Login` identifies the manager.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1945,7 +2079,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4ManagerRights?> CfgUpdateManagerAsync(MT4ManagerRights body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateManager";
-        var result = await _connection.SendAsync<MT4ManagerRightsApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ManagerRightsApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -1965,6 +2099,8 @@ public sealed partial class MT4Endpoints
     /// respectively (an empty array is rejected). Returns a bare-bool envelope.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Plugin metadata + parameters to apply</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -1972,7 +2108,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> CfgUpdatePluginAsync(MT4PluginParam body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdatePlugin";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -1993,6 +2129,8 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (path parameter, max 12 chars, immutable identity)</param>
     /// <param name="body">Replacement fields. Omitted fields are preserved server-side.</param>
@@ -2001,7 +2139,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolConfig?> CfgUpdateSymbolAsync(string symbol, MT4SymbolConfigUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateSymbol/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2017,6 +2155,8 @@ public sealed partial class MT4Endpoints
     /// reserved padding or internal pointers, so the overlay is trivial.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement contents for the matched row</param>
     /// <param name="name">Current name of the group to update</param>
@@ -2028,7 +2168,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4SymbolGroupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolGroupApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2047,6 +2187,8 @@ public sealed partial class MT4Endpoints
     /// Echoes the merged `MT4Sync` in the response.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement fields; `Server`+`Login` identify the row.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2054,7 +2196,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Sync?> CfgUpdateSyncAsync(MT4Sync body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateSync";
-        var result = await _connection.SendAsync<MT4SyncApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SyncApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2078,6 +2220,8 @@ public sealed partial class MT4Endpoints
     /// Echoes the merged `MT4ServerTime` in the response.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Replacement access matrix. `AccessHours.Length` must be 168.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2085,7 +2229,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4ServerTime?> CfgUpdateTimeAsync(MT4ServerTime body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/CfgUpdateTime";
-        var result = await _connection.SendAsync<MT4ServerTimeApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ServerTimeApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2103,6 +2247,8 @@ public sealed partial class MT4Endpoints
     /// historical data series.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">OHLC bars to append. `Rates` must be non-empty.</param>
@@ -2115,7 +2261,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (period is not null) qs.Add("period=" + Uri.EscapeDataString(period.Value.ToString()));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2133,6 +2279,8 @@ public sealed partial class MT4Endpoints
     /// nudge audit logs with extra "operation requested" entries.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">Bars to delete; only `Time` is significant.</param>
@@ -2145,7 +2293,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (period is not null) qs.Add("period=" + Uri.EscapeDataString(period.Value.ToString()));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2161,6 +2309,8 @@ public sealed partial class MT4Endpoints
     /// inside the window.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="period">Bar period enum (M1, M5, M15, M30, H1, H4, D1, W1, MN1)</param>
@@ -2178,7 +2328,7 @@ public sealed partial class MT4Endpoints
         if (end is not null) qs.Add("end=" + Uri.EscapeDataString(end.Value.ToString("O", CultureInfo.InvariantCulture)));
         if (mode is not null) qs.Add("mode=" + Uri.EscapeDataString(mode.Value.ToString()));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4ChartBarListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ChartBarListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4ChartBar>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4ChartBar>();
     }
@@ -2194,6 +2344,8 @@ public sealed partial class MT4Endpoints
     /// Idempotency-Key strongly recommended.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="body">OHLC bars to overwrite (matched by `Time`).</param>
@@ -2206,7 +2358,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (period is not null) qs.Add("period=" + Uri.EscapeDataString(period.Value.ToString()));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2233,6 +2385,8 @@ public sealed partial class MT4Endpoints
     /// transient connection bounces.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
@@ -2249,7 +2403,7 @@ public sealed partial class MT4Endpoints
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4DailyReportListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4DailyReportListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4DailyReport>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4DailyReport>();
     }
@@ -2269,6 +2423,8 @@ public sealed partial class MT4Endpoints
     /// should parse keys back to int if needed.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required). An explicit non-`Z`              offset is converted to UTC and fixes the instant even in a repeated DST hour; a value              without an offset is taken as UTC.</param>
@@ -2285,7 +2441,7 @@ public sealed partial class MT4Endpoints
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<Int32MT4DailyReportListDictionaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<Int32MT4DailyReportListDictionaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2304,13 +2460,15 @@ public sealed partial class MT4Endpoints
     /// `error.managerCode` depending on server build.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4DailyReport>> DailySyncReadAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/DailySyncRead";
-        var result = await _connection.SendAsync<MT4DailyReportListApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4DailyReportListApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4DailyReport>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4DailyReport>();
     }
@@ -2332,6 +2490,8 @@ public sealed partial class MT4Endpoints
     /// from a subsequent `DailySyncRead` call.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2342,7 +2502,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (timestamp is not null) qs.Add("timestamp=" + timestamp.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2359,6 +2519,8 @@ public sealed partial class MT4Endpoints
     /// names are case-sensitive in the underlying API).
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Group name to look up (max 16 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2366,7 +2528,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> EnsureGroupNameExistAsync(string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/EnsureGroupNameExist/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2381,13 +2543,15 @@ public sealed partial class MT4Endpoints
     /// means the broker holds no open position at all.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4ExposureValue>> ExposureGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ExposureGet";
-        var result = await _connection.SendAsync<MT4ExposureValueListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ExposureValueListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4ExposureValue>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4ExposureValue>();
     }
@@ -2401,6 +2565,8 @@ public sealed partial class MT4Endpoints
     /// not-found code in the error envelope rather than a zeroed record.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="currency">Currency code to report (e.g. USD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2408,7 +2574,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4ExposureValue?> ExposureValueGetAsync(string currency, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ExposureValueGet/{Uri.EscapeDataString(currency)}";
-        var result = await _connection.SendAsync<MT4ExposureValueApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ExposureValueApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2432,6 +2598,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Binary payload</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2439,7 +2607,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4ExternalCommandBinaryResponse?> ExternalCommandBinaryAsync(MT4ExternalCommandBinaryRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ExternalCommandBinary";
-        var result = await _connection.SendAsync<MT4ExternalCommandBinaryResponseApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ExternalCommandBinaryResponseApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2468,6 +2636,8 @@ public sealed partial class MT4Endpoints
     /// semantics.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">The command as JSON, passed to the server plugin verbatim.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2475,7 +2645,7 @@ public sealed partial class MT4Endpoints
     public async Task<System.Text.Json.Nodes.JsonNode?> ExternalCommandJSONAsync(System.Text.Json.Nodes.JsonNode body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ExternalCommandJSON";
-        var result = await _connection.SendAsync<RawJsonApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<RawJsonApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2485,6 +2655,8 @@ public sealed partial class MT4Endpoints
     /// Partial update of a trading group: only the fields you send change. Same read-merge-write flow as the account patch: a patch must carry at least one known field, unknown keys and values of the wrong type are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Group name (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -2493,7 +2665,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Group?> GroupRecordAsync(string group, object body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/GroupRecord/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4GroupApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2509,6 +2681,8 @@ public sealed partial class MT4Endpoints
     /// an exact dictionary lookup.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Group name (max 16 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2516,7 +2690,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Group?> GroupRecordGetAsync(string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/GroupRecordGet/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4GroupApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2531,6 +2705,8 @@ public sealed partial class MT4Endpoints
     /// group is configured to trade it). Filter on the client side.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Group name (max 16 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2538,7 +2714,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4GroupSec>> GroupSecGroupsGetAsync(string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/GroupSecGroupsGet/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4GroupSecListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupSecListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4GroupSec>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4GroupSec>();
     }
@@ -2553,6 +2729,8 @@ public sealed partial class MT4Endpoints
     /// is part of the parent `MT4Group` record.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="group">Group name (max 16 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2560,7 +2738,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4GroupMargin>> GroupSecMarginsGetAsync(string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/GroupSecMarginsGet/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4GroupMarginListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupMarginListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4GroupMargin>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4GroupMargin>();
     }
@@ -2577,13 +2755,15 @@ public sealed partial class MT4Endpoints
     /// are small (dozens), so no pagination is needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Group>> GroupsGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/GroupsGet";
-        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Group>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Group>();
     }
@@ -2593,6 +2773,8 @@ public sealed partial class MT4Endpoints
     /// Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64. Each record is the complete group, mail-server credentials included, so treat the answer as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -2605,7 +2787,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4GroupListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2626,6 +2808,8 @@ public sealed partial class MT4Endpoints
     /// kick off a second full sweep.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2633,7 +2817,7 @@ public sealed partial class MT4Endpoints
     public async Task<int> HistoryCorrectAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/HistoryCorrect/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<Int32ApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<Int32ApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2652,6 +2836,8 @@ public sealed partial class MT4Endpoints
     /// for retry safety on slow links.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
     /// <param name="to">Window end (UTC, ISO 8601). Defaults to current server time.</param>
@@ -2668,7 +2854,7 @@ public sealed partial class MT4Endpoints
         if (mode is not null) qs.Add("mode=" + Uri.EscapeDataString(mode.Value.ToString()));
         if (filter is not null) qs.Add("filter=" + Uri.EscapeDataString(filter));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4ServerLogListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ServerLogListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4ServerLog>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4ServerLog>();
     }
@@ -2685,6 +2871,8 @@ public sealed partial class MT4Endpoints
     /// not reported as "license absent".
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="licenseName">License name to verify against the MT4 server's registry</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2692,7 +2880,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> LicenseCheckAsync(string licenseName, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/LicenseCheck/{Uri.EscapeDataString(licenseName)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2713,6 +2901,8 @@ public sealed partial class MT4Endpoints
     /// server applied the mode.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Mode to apply</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2720,7 +2910,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> LogsModeAsync(MT4LogsModeRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/LogsMode";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2739,6 +2929,8 @@ public sealed partial class MT4Endpoints
     /// (see `LogsMode`) for the entry to be kept.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Entry to file</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2746,7 +2938,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> LogsOutAsync(MT4LogsOutRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/LogsOut";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2759,13 +2951,15 @@ public sealed partial class MT4Endpoints
     /// Empty string when no mail has been received yet on the connection.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<string?> MailLastAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MailLast";
-        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2780,6 +2974,8 @@ public sealed partial class MT4Endpoints
     /// so this endpoint exists only in the sidecar build.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Mail content + recipient logins</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2787,7 +2983,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> MailSendAsync(MT4MailSendRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MailSend";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2801,14 +2997,18 @@ public sealed partial class MT4Endpoints
     /// `MT4MailBox` entries. Read-only; no batching parameters
     /// (the platform has no native pagination).
     /// 
+    /// If MT4 reports no result, the mailbox may be empty or the request may have failed. The read can be retried.
+    /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4MailBox>> MailsRequestAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MailsRequest";
-        var result = await _connection.SendAsync<MT4MailBoxListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4MailBoxListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4MailBox>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4MailBox>();
     }
@@ -2824,13 +3024,15 @@ public sealed partial class MT4Endpoints
     /// `ManagerCommonEx` when they are needed.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4CommonShort?> ManagerCommonAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ManagerCommon";
-        var result = await _connection.SendAsync<MT4CommonShortApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4CommonShortApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2846,13 +3048,15 @@ public sealed partial class MT4Endpoints
     /// server's infrastructure, not only its public identity.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<MT4Common?> ManagerCommonExAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ManagerCommonEx";
-        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4CommonApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2867,6 +3071,8 @@ public sealed partial class MT4Endpoints
     /// For a live round-trip use MarginLevelRequest.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2874,7 +3080,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4MarginLevel?> MarginLevelGetAsync(int login, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MarginLevelGet/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4MarginLevelApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4MarginLevelApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2888,6 +3094,8 @@ public sealed partial class MT4Endpoints
     /// request.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2895,7 +3103,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4MarginLevel?> MarginLevelRequestAsync(int login, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MarginLevelRequest/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4MarginLevelApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4MarginLevelApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2910,13 +3118,15 @@ public sealed partial class MT4Endpoints
     /// MarginLevelGet/MarginLevelRequest endpoints.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4MarginLevel>> MarginsGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/MarginsGet";
-        var result = await _connection.SendAsync<MT4MarginLevelListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4MarginLevelListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4MarginLevel>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4MarginLevel>();
     }
@@ -2936,6 +3146,8 @@ public sealed partial class MT4Endpoints
     /// instead of an empty body.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="key">News item id</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2943,7 +3155,7 @@ public sealed partial class MT4Endpoints
     public async Task<string?> NewsBodyGetAsync(int key, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsBodyGet/{key.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -2959,6 +3171,8 @@ public sealed partial class MT4Endpoints
     /// `true` meaning "request dispatched".
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="key">News item key (from NewsGet/NewsTopicGet)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -2966,7 +3180,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> NewsBodyRequestAsync(int key, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsBodyRequest/{key.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -2986,13 +3200,15 @@ public sealed partial class MT4Endpoints
     /// populate it via `NewsBodyRequest(key)`.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4NewsTopic>> NewsGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsGet";
-        var result = await _connection.SendAsync<MT4NewsTopicListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4NewsTopicListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4NewsTopic>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4NewsTopic>();
     }
@@ -3005,6 +3221,8 @@ public sealed partial class MT4Endpoints
     /// answers 404 for it.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">News topic + body + category + priority</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3012,7 +3230,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> NewsSendAsync(MT4NewsSendRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsSend";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3029,6 +3247,8 @@ public sealed partial class MT4Endpoints
     /// out of range.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="pos">Zero-based index into the cached news array</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3036,7 +3256,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4NewsTopic?> NewsTopicGetAsync(int pos, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsTopicGet/{pos.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4NewsTopicApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4NewsTopicApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3049,13 +3269,15 @@ public sealed partial class MT4Endpoints
     /// Useful as a cheap polling probe before fetching news bodies.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<int> NewsTotalAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NewsTotal";
-        var result = await _connection.SendAsync<Int32ApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<Int32ApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3076,6 +3298,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Recipient logins and the notification message</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3083,7 +3307,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> NotificationsSendAsync(MT4NotificationsSendRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/NotificationsSend";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3099,6 +3323,8 @@ public sealed partial class MT4Endpoints
     /// as an empty success.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -3111,7 +3337,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4OnlineListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4OnlineListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3127,6 +3353,8 @@ public sealed partial class MT4Endpoints
     /// for caller symmetry — cursor is the trailing login (ascending).
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -3139,7 +3367,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4OnlineListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4OnlineListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3160,6 +3388,8 @@ public sealed partial class MT4Endpoints
     /// cannot be distinguished from an unreported read.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start timestamp (UTC, ISO 8601), required. Snapshots with              `Ctm &gt;= from` are returned. Marshalled to the platform as              32-bit Unix seconds — values before 1970 or after 2038 are out of range.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3170,7 +3400,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("from=" + Uri.EscapeDataString(@from.ToString("O", CultureInfo.InvariantCulture)));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4PerformanceListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4PerformanceListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Performance>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Performance>();
     }
@@ -3183,6 +3413,8 @@ public sealed partial class MT4Endpoints
     /// answers 404 for it.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="pos">Zero-based plugin index from `PluginsGet`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3190,7 +3422,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4PluginParam?> PluginParamGetAsync(int pos, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/PluginParamGet/{pos.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4PluginParamApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4PluginParamApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3209,6 +3441,8 @@ public sealed partial class MT4Endpoints
     /// rejected), and those values are written unchanged.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Plugin + parameter set to apply</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3216,7 +3450,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> PluginUpdateAsync(MT4PluginParam body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/PluginUpdate";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3229,13 +3463,15 @@ public sealed partial class MT4Endpoints
     /// answers 404 for it.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Plugin>> PluginsGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/PluginsGet";
-        var result = await _connection.SendAsync<MT4PluginListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4PluginListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Plugin>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Plugin>();
     }
@@ -3264,6 +3500,8 @@ public sealed partial class MT4Endpoints
     /// transient connection bounces.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="from">Window start (UTC, ISO 8601 — required)</param>
     /// <param name="to">Window end (UTC, ISO 8601 — required)</param>
@@ -3280,7 +3518,7 @@ public sealed partial class MT4Endpoints
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (name is not null) qs.Add("name=" + Uri.EscapeDataString(name));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -3293,13 +3531,15 @@ public sealed partial class MT4Endpoints
     /// check that the token, the trade platform id and the connection work.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<DateTimeOffset> ServerTimeAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/ServerTime";
-        var result = await _connection.SendAsync<DateTimeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<DateTimeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3314,6 +3554,8 @@ public sealed partial class MT4Endpoints
     /// against an already-synced state.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3324,7 +3566,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3339,6 +3581,8 @@ public sealed partial class MT4Endpoints
     /// array of lines — to preserve formatting at the platform boundary.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="name">Feeder name (matched server-side; case-sensitive)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3346,7 +3590,7 @@ public sealed partial class MT4Endpoints
     public async Task<string?> SrvFeederLogAsync(string name, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SrvFeederLog/{Uri.EscapeDataString(name)}";
-        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3371,6 +3615,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -3383,7 +3629,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4ServerFeedListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4ServerFeedListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3397,6 +3643,8 @@ public sealed partial class MT4Endpoints
     /// the tick stream — typically a second or two. Idempotent.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3407,7 +3655,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3421,6 +3669,8 @@ public sealed partial class MT4Endpoints
     /// Affects connected client terminals — they may receive an update prompt.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3431,7 +3681,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3452,6 +3702,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="confirm">Required deliberateness flag — must equal `true`</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3462,7 +3714,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (confirm is not null) qs.Add("confirm=" + (confirm.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3477,6 +3729,8 @@ public sealed partial class MT4Endpoints
     /// has none configured answers with an empty string.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="maxChars">Buffer size for the currency code, in characters (4–256, default 64)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3487,7 +3741,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (maxChars is not null) qs.Add("maxChars=" + maxChars.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<StringApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3504,6 +3758,8 @@ public sealed partial class MT4Endpoints
     /// with the platform's not-found code in the error envelope.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3511,7 +3767,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolSummary?> SummaryGetAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SummaryGet/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3526,13 +3782,15 @@ public sealed partial class MT4Endpoints
     /// orders are included with zero volumes.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4SymbolSummary>> SummaryGetAllAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SummaryGetAll";
-        var result = await _connection.SendAsync<MT4SymbolSummaryListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolSummaryListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4SymbolSummary>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolSummary>();
     }
@@ -3548,6 +3806,8 @@ public sealed partial class MT4Endpoints
     /// list change (a symbol added or removed shifts the ones after it).
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="count">Zero-based position of the symbol in the server's symbol list</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3555,7 +3815,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolSummary?> SummaryGetByCountAsync(int count, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SummaryGetByCount/{count.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3571,6 +3831,8 @@ public sealed partial class MT4Endpoints
     /// invalid-data code in the error envelope.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="secType">Symbol group index</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3578,7 +3840,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolSummary?> SummaryGetByTypeAsync(int secType, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SummaryGetByType/{secType.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolSummaryApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3593,6 +3855,8 @@ public sealed partial class MT4Endpoints
     /// is safe to retry only with an `Idempotency-Key`.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3600,7 +3864,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> SymbolAddAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolAdd/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3626,6 +3890,8 @@ public sealed partial class MT4Endpoints
     /// and broker-side coordination.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Symbol attribute payload</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3633,7 +3899,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> SymbolChangeAsync(MT4SymbolChangeRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolChange";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3643,6 +3909,8 @@ public sealed partial class MT4Endpoints
     /// Partial update of a symbol configuration: only the fields you send change. The current configuration is read from the trade server, the patch is applied, and the result is written back. A patch must carry at least one known field; unknown keys, values of the wrong type and undeclared enum values are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -3651,7 +3919,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolConfig?> SymbolConfigAsync(string symbol, object body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolConfig/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3665,6 +3933,8 @@ public sealed partial class MT4Endpoints
     /// `SymbolAdd`.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3672,7 +3942,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> SymbolHideAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolHide/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3686,6 +3956,8 @@ public sealed partial class MT4Endpoints
     /// when the symbol is not loaded on the connected server.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3696,7 +3968,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4SymbolInfoApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolInfoApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3720,6 +3992,8 @@ public sealed partial class MT4Endpoints
     /// has been received yet; it is not an error.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -3732,7 +4006,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4SymbolInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3754,6 +4028,8 @@ public sealed partial class MT4Endpoints
     /// timestamp; pass adjusted prices to actually move the quote.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 11 chars)</param>
     /// <param name="bid">Bid price</param>
@@ -3768,7 +4044,7 @@ public sealed partial class MT4Endpoints
         if (bid is not null) qs.Add("bid=" + bid.Value.ToString("R", CultureInfo.InvariantCulture));
         if (ask is not null) qs.Add("ask=" + ask.Value.ToString("R", CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3784,6 +4060,8 @@ public sealed partial class MT4Endpoints
     /// to keep its response compact; this endpoint returns them.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3791,7 +4069,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4SymbolDaySessions>> SymbolSessionsGetAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolSessionsGet/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolDaySessionsListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolDaySessionsListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4SymbolDaySessions>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolDaySessions>();
     }
@@ -3808,13 +4086,15 @@ public sealed partial class MT4Endpoints
     /// dozens to hundreds of symbols with 50+ fields each.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4SymbolConfig>> SymbolsGetAllAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolsGetAll";
-        var result = await _connection.SendAsync<MT4SymbolConfigListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4SymbolConfig>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4SymbolConfig>();
     }
@@ -3828,6 +4108,8 @@ public sealed partial class MT4Endpoints
     /// configured on the server. Symbol names are case-sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars, e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3835,7 +4117,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4SymbolConfig?> SymbolsGetAllBySymbolAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolsGetAll/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4SymbolConfigApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3849,13 +4131,15 @@ public sealed partial class MT4Endpoints
     /// is a POST.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<bool> SymbolsRefreshAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/SymbolsRefresh";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3871,13 +4155,15 @@ public sealed partial class MT4Endpoints
     /// no quote has been received yet; it is not an error and not a failed read.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4TickInfo>> TickInfoLastAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TickInfoLast";
-        var result = await _connection.SendAsync<MT4TickInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TickInfoListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4TickInfo>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4TickInfo>();
     }
@@ -3894,6 +4180,8 @@ public sealed partial class MT4Endpoints
     /// Validation.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (e.g. "EURUSD", max 12 chars)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3901,7 +4189,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4TickInfo?> TickInfoLastBySymbolAsync(string symbol, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TickInfoLast/{Uri.EscapeDataString(symbol)}";
-        var result = await _connection.SendAsync<MT4TickInfoApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TickInfoApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -3916,6 +4204,8 @@ public sealed partial class MT4Endpoints
     /// `Idempotency-Key` for retry safety.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol name (max 12 chars)</param>
     /// <param name="start">Window start (UTC, ISO 8601)</param>
@@ -3931,7 +4221,7 @@ public sealed partial class MT4Endpoints
         if (end is not null) qs.Add("end=" + Uri.EscapeDataString(end.Value.ToString("O", CultureInfo.InvariantCulture)));
         if (flags is not null) qs.Add("flags=" + Uri.EscapeDataString(flags));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TickRecordListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TickRecordListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4TickRecord>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4TickRecord>();
     }
@@ -3948,6 +4238,8 @@ public sealed partial class MT4Endpoints
     /// error envelope.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Trade fields to price</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -3955,7 +4247,7 @@ public sealed partial class MT4Endpoints
     public async Task<double> TradeCalcProfitAsync(MT4TradeCalcProfitRequest body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradeCalcProfit";
-        var result = await _connection.SendAsync<DoubleApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<DoubleApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -3976,6 +4268,8 @@ public sealed partial class MT4Endpoints
     /// orders.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Trade transaction shape — same shape as `TradeTransaction`.</param>
     /// <param name="price">Reference price for the validation (typically current bid/ask).</param>
@@ -3987,7 +4281,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (price is not null) qs.Add("price=" + price.Value.ToString("R", CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4005,6 +4299,8 @@ public sealed partial class MT4Endpoints
     /// Idempotent on already-committed/already-rolled-back tickets.
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="order">Order ticket (positive int) to roll back.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4012,7 +4308,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> TradeClearRollbackAsync(int order, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradeClearRollback/{order.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4026,6 +4322,8 @@ public sealed partial class MT4Endpoints
     /// check `error` before using `data`.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="order">Order ticket number</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4033,7 +4331,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Trade?> TradeRecordGetAsync(int order, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradeRecordGet/{order.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4051,6 +4349,8 @@ public sealed partial class MT4Endpoints
     /// the ticket does not exist on the server.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="order">Order ticket number</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4058,7 +4358,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Trade?> TradeRecordRequestAsync(int order, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradeRecordRequest/{order.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4078,6 +4378,8 @@ public sealed partial class MT4Endpoints
     /// envelope in that case — match by `order` field on the client).
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="orders">Order tickets to request (repeat the query parameter)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4088,7 +4390,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (orders is not null) foreach (var v in orders) qs.Add("orders=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4136,6 +4438,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Transaction request body</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4143,7 +4447,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4TradeTransaction?> TradeTransactionAsync(MT4TradeTransaction body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradeTransaction";
-        var result = await _connection.SendAsync<MT4TradeTransactionApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeTransactionApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 5, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4153,6 +4457,8 @@ public sealed partial class MT4Endpoints
     /// Cached snapshot of all open trades on the platform, returned paginated. Sort key is the order ticket ascending. `?limit=` caps page size; without it all open trades come back in one page.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -4165,7 +4471,7 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4182,6 +4488,8 @@ public sealed partial class MT4Endpoints
     /// trades that linger in cache.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="ticket">Order ticket</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4189,7 +4497,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4Trade?> TradesGetByTicketAsync(int ticket, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradesGet/{ticket.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4205,6 +4513,8 @@ public sealed partial class MT4Endpoints
     /// a diagnostic, never as an empty success.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="group">Account group name (max 16 chars)</param>
@@ -4213,7 +4523,7 @@ public sealed partial class MT4Endpoints
     public async Task<IReadOnlyList<MT4Trade>> TradesGetByLoginAsync(int login, string group, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradesGetByLogin/{login.ToString(CultureInfo.InvariantCulture)}/{Uri.EscapeDataString(group)}";
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4228,13 +4538,15 @@ public sealed partial class MT4Endpoints
     /// an empty result is answered as `OutcomeUnknown`, never as an empty success.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4Trade>> TradesGetByMarketAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/TradesGetByMarket";
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4249,6 +4561,8 @@ public sealed partial class MT4Endpoints
     /// an empty success: repeat the request to confirm a quiet symbol.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="symbol">Symbol to filter by (e.g. EURUSD)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4259,7 +4573,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         qs.Add("symbol=" + Uri.EscapeDataString(symbol));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4277,6 +4591,8 @@ public sealed partial class MT4Endpoints
     /// is not critical.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -4291,19 +4607,27 @@ public sealed partial class MT4Endpoints
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (group is not null) qs.Add("group=" + Uri.EscapeDataString(group));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
 
     /// <summary>Snapshot all trades</summary>
     /// <remarks>
-    /// Atomic snapshot of all open/pending trades on the MT4 server.
+    /// Every open/pending trade on the MT4 server.
+    /// 
+    /// The ticket set is an atomic snapshot, but the records are read afterwards, in requests of
+    /// at most 10,000 tickets. A record therefore reflects the moment its own request was served,
+    /// and records of one answer can come from slightly different moments; a ticket that closed
+    /// between the snapshot and its request is absent. A request that reports no usable outcome
+    /// fails the call instead of returning a partial list.
     /// 
     /// Served only by the 32-bit companion host (its address is on the home page); the main API
     /// answers 404 for it.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to return every record; when the set is larger than the bound the call is refused instead of returning a partial snapshot.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4314,7 +4638,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4338,6 +4662,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4348,7 +4674,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4366,6 +4692,8 @@ public sealed partial class MT4Endpoints
     /// caller drains what another started. Serialize imports per trade platform.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4376,7 +4704,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (timestamp is not null) qs.Add("timestamp=" + timestamp.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4392,6 +4720,8 @@ public sealed partial class MT4Endpoints
     /// shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="fromTime">Window start (UTC, ISO 8601). Optional.</param>
@@ -4405,7 +4735,7 @@ public sealed partial class MT4Endpoints
         if (fromTime is not null) qs.Add("fromTime=" + Uri.EscapeDataString(fromTime.Value.ToString("O", CultureInfo.InvariantCulture)));
         if (toTime is not null) qs.Add("toTime=" + Uri.EscapeDataString(toTime.Value.ToString("O", CultureInfo.InvariantCulture)));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4TradeListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4Trade>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4Trade>();
     }
@@ -4436,6 +4766,8 @@ public sealed partial class MT4Endpoints
     /// same answer across attempts.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="body">Candidate password (JSON-encoded string body)</param>
@@ -4444,7 +4776,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> UserPasswordCheckAsync(int login, string body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserPasswordCheck/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4473,6 +4805,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="body">New password (JSON-encoded string body)</param>
@@ -4487,7 +4821,7 @@ public sealed partial class MT4Endpoints
         if (changeInvestor is not null) qs.Add("changeInvestor=" + (changeInvestor.Value ? "true" : "false"));
         if (cleanPubkey is not null) qs.Add("cleanPubkey=" + (cleanPubkey.Value ? "true" : "false"));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4507,6 +4841,8 @@ public sealed partial class MT4Endpoints
     /// the body — they keep their stored values.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (immutable identity)</param>
     /// <param name="body">JSON Merge Patch: an object with only the fields to change.</param>
@@ -4515,7 +4851,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4User?> UserRecordAsync(int login, object body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserRecord/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4UserApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserApiResponse>(new HttpMethod("PATCH"), url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4533,6 +4869,8 @@ public sealed partial class MT4Endpoints
     /// not contain the requested login.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4540,7 +4878,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4User?> UserRecordGetAsync(int login, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserRecordGet/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4570,6 +4908,8 @@ public sealed partial class MT4Endpoints
     /// burning a second login id from the broker's sequence.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">New account fields. Login=0 for server-assigned id.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4577,7 +4917,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4User?> UserRecordNewAsync(MT4UserCreate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserRecordNew";
-        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4593,6 +4933,8 @@ public sealed partial class MT4Endpoints
     /// credentials and must be handled as sensitive.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="login">Account login (positive integer)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4600,7 +4942,7 @@ public sealed partial class MT4Endpoints
     public async Task<MT4User?> UserRecordRequestAsync(int login, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserRecordRequest/{login.ToString(CultureInfo.InvariantCulture)}";
-        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info);
     }
@@ -4623,6 +4965,8 @@ public sealed partial class MT4Endpoints
     /// trading immediately, and a blind retry can overwrite concurrent edits.
     /// 
     /// **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Account login plus the fields to change; omitted fields keep their server value</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4630,7 +4974,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> UserRecordUpdateAsync(MT4UserUpdate body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UserRecordUpdate";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 15, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4649,6 +4993,8 @@ public sealed partial class MT4Endpoints
     /// envelope is not an error envelope in that case.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="logins">Account logins to request (repeat the query param)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4659,7 +5005,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (logins is not null) foreach (var v in logins) qs.Add("logins=" + v.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -4681,13 +5027,15 @@ public sealed partial class MT4Endpoints
     /// guaranteed live answer is required.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
     /// <exception cref="ApiError">The response envelope carried an error.</exception>
     public async Task<IReadOnlyList<MT4User>> UsersGetAsync(CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UsersGet";
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -4709,6 +5057,8 @@ public sealed partial class MT4Endpoints
     /// destructive on customer-visible state.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="body">Operation envelope (Command, NewGroup/Leverage, Logins).</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4716,7 +5066,7 @@ public sealed partial class MT4Endpoints
     public async Task<bool> UsersGroupOpAsync(MT4UsersGroupOp body, CallOptions? options = null)
     {
         var url = $"api/v2/MT4/{_tradePlatform:D}/UsersGroupOp";
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, body, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }
@@ -4731,6 +5081,8 @@ public sealed partial class MT4Endpoints
     /// long as the new login is greater than the previous page's last login.
     /// 
     /// **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Maximum number of items to return in one page. Omit to return all items in a single page. Maximum allowed value is 5000.</param>
     /// <param name="cursor">Opaque continuation token. Pass the value from the previous response's `meta.paging.nextCursor` to fetch the next page; omit for the first page. A token is accepted only by the call that issued it: a corrupt, truncated or foreign token answers a `Validation` error instead of restarting from the first page.</param>
@@ -4743,19 +5095,27 @@ public sealed partial class MT4Endpoints
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (cursor is not null) qs.Add("cursor=" + Uri.EscapeDataString(cursor));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 10, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.UnwrapPage(env.Data, env.Error, env.Meta, result.Info);
     }
 
     /// <summary>Snapshot all users</summary>
     /// <remarks>
-    /// Atomic snapshot of all registered users on the MT4 server.
+    /// Every registered user of the MT4 server.
+    /// 
+    /// The login set is an atomic snapshot, but the records are read afterwards, in requests of
+    /// at most 10,000 logins. A record therefore reflects the moment its own request was served,
+    /// and records of one answer can come from slightly different moments; a login that disappears
+    /// between the snapshot and its request is absent. A request that reports no usable outcome
+    /// fails the call instead of returning a partial list.
     /// 
     /// Served only by the 32-bit companion host (its address is on the home page); the main API
     /// answers 404 for it.
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to return every record; when the set is larger than the bound the call is refused instead of returning a partial snapshot.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4766,7 +5126,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -4790,6 +5150,8 @@ public sealed partial class MT4Endpoints
     /// 
     /// 
     /// **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="limit">Optional safety bound (1..1000000). Omit to drain and return the whole session; when the session is larger than the bound the call is refused with an explicit message instead of dropping records.</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4800,7 +5162,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (limit is not null) qs.Add("limit=" + limit.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30).ConfigureAwait(false);
+        var result = await _connection.SendAsync<MT4UserListApiResponse>(HttpMethod.Get, url, null, options, default, defaultRequestTimeoutSeconds: 30, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return (IReadOnlyList<MT4User>?)EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? Array.Empty<MT4User>();
     }
@@ -4820,6 +5182,8 @@ public sealed partial class MT4Endpoints
     /// caller drains what another started. Serialize imports per trade platform.
     /// 
     /// **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+    /// 
+    /// **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
     /// </remarks>
     /// <param name="timestamp">Unix-epoch-second cutoff (server-local time;              0 = pull all)</param>
     /// <param name="options">Per-call options: idempotency key, sparse fieldsets, request timeout, cancellation.</param>
@@ -4830,7 +5194,7 @@ public sealed partial class MT4Endpoints
         var qs = new List<string>();
         if (timestamp is not null) qs.Add("timestamp=" + timestamp.Value.ToString(CultureInfo.InvariantCulture));
         if (qs.Count > 0) url += "?" + string.Join("&", qs);
-        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60).ConfigureAwait(false);
+        var result = await _connection.SendAsync<BooleanApiResponse>(HttpMethod.Post, url, null, options, default, defaultRequestTimeoutSeconds: 60, acceptsMt4TextEncoding: true).ConfigureAwait(false);
         var env = result.Envelope;
         return EnvelopeGuard.Unwrap(env.Data, env.Error, env.Meta, result.Info) ?? default;
     }

@@ -139,6 +139,8 @@ internal sealed class Operation
     // * Server-side deadline for the operation (`X-Request-Timeout` default), seconds.
     //   Null for operations the server does not guard with a deadline.
     public required double? DefaultTimeoutSeconds;
+    // * The operation declares the optional `X-MT4-Text-Encoding` header (MT4 v2 only).
+    public required bool AcceptsMt4TextEncoding;
 
     // * Client-side basis for an operation the spec does not guard with a deadline (none in the
     //   current spec; the server would ignore X-Request-Timeout there): the longest per-kind
@@ -153,6 +155,7 @@ internal sealed class Operation
         var pathParams = new List<Param>();
         var queryParams = new List<Param>();
         double? defaultTimeout = null;
+        var acceptsMt4TextEncoding = false;
         if (op.TryGetProperty("parameters", out var prms))
         {
             foreach (var p in prms.EnumerateArray())
@@ -166,6 +169,13 @@ internal sealed class Operation
                     //   documented default sizes the client-side wait (see ApiConnection).
                     if (p.GetProperty("schema").TryGetProperty("default", out var dflt))
                         defaultTimeout = dflt.GetDouble();
+                    continue;
+                }
+                if (where == "header" && pName == "X-MT4-Text-Encoding")
+                {
+                    // * Not a method parameter: CallOptions.Mt4TextEncoding / the client-wide default
+                    //   set the header; the generated call only says the operation reads it.
+                    acceptsMt4TextEncoding = true;
                     continue;
                 }
                 var required = p.TryGetProperty("required", out var rq) && rq.GetBoolean();
@@ -216,6 +226,7 @@ internal sealed class Operation
             Summary = op.TryGetProperty("summary", out var s) ? s.GetString() : null,
             Description = op.TryGetProperty("description", out var de) ? de.GetString() : null,
             DefaultTimeoutSeconds = defaultTimeout,
+            AcceptsMt4TextEncoding = acceptsMt4TextEncoding,
         };
     }
 
@@ -329,7 +340,8 @@ internal sealed class Operation
         var envelopeType = DataCsType == "System.Text.Json.Nodes.JsonNode" ? "RawJsonApiResponse" : EnvelopeType;
         var timeoutArg = ", defaultRequestTimeoutSeconds: "
             + (DefaultTimeoutSeconds ?? UnguardedDefaultSeconds).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
-        sb.Append($"        var result = await _connection.SendAsync<{envelopeType}>({httpMethod}, url, {bodyArg}, options, default{timeoutArg}).ConfigureAwait(false);\n");
+        var encodingArg = AcceptsMt4TextEncoding ? ", acceptsMt4TextEncoding: true" : "";
+        sb.Append($"        var result = await _connection.SendAsync<{envelopeType}>({httpMethod}, url, {bodyArg}, options, default{timeoutArg}{encodingArg}).ConfigureAwait(false);\n");
         sb.Append("        var env = result.Envelope;\n");
 
         sb.Append(Paged

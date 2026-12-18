@@ -59,6 +59,14 @@ public sealed record CPluginWebApiClientOptions
     /// read 10 s, change 15 s, history 30 s, maintenance 60 s.</remarks>
     public TimeSpan? RequestTimeout { get; init; }
 
+    /// <summary>Client-wide text encoding of the 8-bit strings MT4 v2 calls read and write, for example
+    /// <c>windows-1251</c> or <c>utf-8</c>, sent as <c>X-MT4-Text-Encoding</c> on every MT4 v2 call
+    /// that sets no <see cref="CallOptions.Mt4TextEncoding"/> of its own.</summary>
+    /// <remarks>Null (default) - no header: the server uses the codec the trade platform connection is
+    /// configured with. Never sent on MT5 or v1 calls. The name is not checked by the SDK; the server
+    /// answers <see cref="ApiErrorCodes.Validation"/> for an empty or unsupported one.</remarks>
+    public string? Mt4TextEncoding { get; init; }
+
     /// <summary><c>true</c> when a bearer token was provided directly (static-token mode).</summary>
     public bool UsesStaticToken => !string.IsNullOrEmpty(Token);
 
