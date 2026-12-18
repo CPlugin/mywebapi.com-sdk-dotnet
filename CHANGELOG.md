@@ -2,6 +2,22 @@
 
 Versions follow [semver](https://semver.org/); while the major version is 0, a minor release may contain breaking changes, listed under **Breaking**.
 
+## 0.11.0
+
+You can now choose the text encoding of the 8-bit strings that MT4 v2 calls read and write. Nothing changes unless you set it, and no existing signature changed.
+
+### Added
+
+- **`CPluginWebApiClientOptions.Mt4TextEncoding`** (`string?`, default `null`): the encoding every MT4 v2 call uses, for example `"windows-1251"` or `"utf-8"`. The SDK sends it as the `X-MT4-Text-Encoding` header.
+- **`CallOptions.Mt4TextEncoding`** (`string?`): the same for one call; it wins over the client-wide value.
+- The header is sent on MT4 v2 calls only (all 175 MT4 methods); MT5 and v1 calls never carry it, even when a value is set. When neither value is set, no header is sent and the trade platform connection's configured codec is used.
+- The SDK does not check the name. An empty or unsupported name (UTF-16 and UTF-32 included) is answered by the server with `ApiErrorCodes.Validation`, and there is no fallback. The encoding is part of the `Idempotency-Key` fingerprint: the same key with a different encoding is answered with `Conflict`. See the README section "Text encoding of MT4 strings".
+
+### Changed (documentation)
+
+- The XML documentation of many operations follows the revised server descriptions (wording only; no signature changed).
+- The server's OpenAPI document now lists its servers (production `https://cloud.mywebapi.com`, sandbox `https://pre.mywebapi.com`). The SDK's default environment is unchanged: `CPluginEnvironment.Staging`, `https://pre.mywebapi.com`; choose `CPluginEnvironment.Prod` explicitly.
+
 ## 0.10.0
 
 The endpoint surface and the realtime payloads both follow the current server. The REST models and facades are regenerated from the merged v2 document of the target server — 456 operations, the 443 of the x64 document plus the 13 of the MT4 companion host — and the hub payloads now carry the whole record the server sends instead of a subset: accounts with their credentials, records with their reserved blocks and per-application data, and 64-bit identifiers as decimal strings that survive a JavaScript client unchanged. One breaking change: the MT5 margin-call payload's login is unsigned.

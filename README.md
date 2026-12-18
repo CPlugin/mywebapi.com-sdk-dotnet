@@ -261,6 +261,29 @@ The SDK never repeats a change or a trade on its own: not on `OutcomeUnknown`, n
 
 SignalR hub method calls addressed to a platform, and the v2 hub connection itself, fail after 60 s on the server side; subscriptions and streams are not affected.
 
+## Text encoding of MT4 strings
+
+MT4 stores names, comments and symbols as 8-bit text. By default the server decodes and encodes them with the codec configured on the trade platform connection. When a platform holds text in another encoding (for example Cyrillic comments in `windows-1251`), choose the encoding per call or for the whole client. The SDK sends it as the `X-MT4-Text-Encoding` header on **MT4 v2 calls only**; MT5 and v1 calls never carry it.
+
+```csharp
+// * Every MT4 v2 call that sets none of its own.
+using var client = new CPluginWebApiClient(new CPluginWebApiClientOptions
+{
+    Environment     = CPluginEnvironment.Prod,
+    ClientId        = clientId,
+    ClientSecret    = clientSecret,
+    Mt4TextEncoding = "windows-1251",
+});
+
+// * One call; it wins over the client-wide value.
+var user = await mt4.UserGetAsync(login, new CallOptions { Mt4TextEncoding = "utf-8" });
+```
+
+- The choice applies to that call only and to both directions: the strings you send and the strings you read back.
+- Not set (the default): no header is sent and the connection's configured codec is used.
+- The SDK does not check the name. An empty or unsupported name, UTF-16 and UTF-32 included, is answered by the server with `ApiErrorCodes.Validation`; there is no fallback to another encoding.
+- The encoding is part of the `Idempotency-Key` fingerprint: the same key with a different encoding is answered with `Conflict`, so keep one encoding per key.
+
 ## Real-time / SignalR
 
 Both v2 hubs are first-class (`Microsoft.AspNetCore.SignalR.Client`). The `Realtime` accessor shares the REST client's cached token — no second OAuth round-trip:
